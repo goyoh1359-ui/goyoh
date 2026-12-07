@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GOYOH Health Connect | Neighborhood Primary Care Membership in Bengaluru</title>
-  <meta name="description" content="Cashless neighborhood clinic visits, annual full-body checkup, and unlimited doctor video consultations in Bengaluru starting at ₹1,799/year." />
+  <title>GOYOH | Prepaid Annual Primary Care Package in Bengaluru</title>
+  <meta name="description" content="Pay once for the whole year. Get cashless neighborhood clinic visits, 1 home full-body checkup, and unlimited doctor video calls starting at ₹1,799/year." />
   <style>
     :root {
       --primary: #0f766e;
       --primary-dark: #115e59;
       --primary-light: #f0fdfa;
       --accent: #f59e0b;
-      --text: #1e293b;
-      --muted: #64748b;
+      --text: #0f172a;
+      --muted: #475569;
       --bg: #ffffff;
       --surface: #f8fafc;
       --border: #e2e8f0;
@@ -33,7 +33,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
       color: var(--text);
       background: var(--bg);
-      line-height: 1.6;
+      line-height: 1.55;
     }
 
     a {
@@ -43,7 +43,7 @@
 
     .container {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 0 20px;
     }
@@ -53,7 +53,7 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.97);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
     }
@@ -62,7 +62,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 70px;
+      height: 68px;
     }
 
     .brand {
@@ -91,7 +91,7 @@
       display: flex;
       gap: 24px;
       font-size: 0.95rem;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--muted);
     }
 
@@ -104,9 +104,9 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 12px 22px;
+      padding: 12px 20px;
       border-radius: 10px;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.95rem;
       cursor: pointer;
       border: none;
@@ -141,114 +141,277 @@
       background: #15803d;
     }
 
-    /* Hero */
+    /* Hero - Visual Prepaid Package Concept */
     .hero {
       background: linear-gradient(180deg, var(--primary-light) 0%, #ffffff 100%);
-      padding: 64px 0 56px;
+      padding: 40px 0 48px;
       border-bottom: 1px solid var(--border);
     }
 
-    .hero-grid {
+    .hero-top {
       display: grid;
-      grid-template-columns: 1.25fr 0.95fr;
-      gap: 40px;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 36px;
       align-items: center;
+      margin-bottom: 32px;
     }
 
-    .pill {
-      display: inline-block;
-      background: #ccfbf1;
-      color: var(--primary-dark);
+    .prepaid-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      color: #fff;
       font-weight: 700;
       font-size: 0.82rem;
       padding: 6px 14px;
       border-radius: 999px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+    }
+
+    .prepaid-pill span {
+      background: var(--accent);
+      color: #0f172a;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
     }
 
     .hero h1 {
-      font-size: 2.55rem;
-      line-height: 1.18;
+      font-size: 2.38rem;
+      line-height: 1.15;
       letter-spacing: -0.03em;
-      margin-bottom: 16px;
-      color: #0f172a;
+      margin-bottom: 12px;
     }
 
-    .hero p {
-      font-size: 1.1rem;
+    .hero-sub {
+      font-size: 1.05rem;
       color: var(--muted);
-      margin-bottom: 28px;
-      max-width: 580px;
+      margin-bottom: 18px;
+      max-width: 560px;
+    }
+
+    /* Visual Comparison Strip: Without vs With GOYOH Prepaid */
+    .compare-mini {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 22px;
+      max-width: 540px;
+    }
+
+    .compare-bad {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      color: #991b1b;
+    }
+
+    .compare-good {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      color: #065f46;
     }
 
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
-      margin-bottom: 28px;
-    }
-
-    .trust-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #334155;
-    }
-
-    .trust-strip span {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .hero-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
-    }
-
-    .hero-card h3 {
-      font-size: 1.15rem;
-      margin-bottom: 14px;
-      color: #0f172a;
-    }
-
-    .value-list {
-      list-style: none;
-      display: grid;
       gap: 12px;
-      margin-bottom: 20px;
     }
 
-    .value-list li {
+    /* Visual Prepaid Digital Pass Mockup on Right */
+    .pass-visual-wrap {
       display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 0.95rem;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    .check {
-      color: var(--primary);
+    .prepaid-pass-card {
+      background: linear-gradient(135deg, #0f766e 0%, #0f172a 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pass-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      padding-bottom: 12px;
+    }
+
+    .pass-brand {
       font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: 0.02em;
     }
 
-    .savings-box {
-      background: var(--primary-light);
-      border: 1px dashed var(--primary);
-      padding: 14px;
+    .pass-status {
+      background: #22c55e;
+      color: #052e16;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .pass-title {
+      font-size: 0.82rem;
+      color: #99f6e4;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    .pass-plan-name {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin: 2px 0 14px;
+    }
+
+    .pass-wallet {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .wallet-item strong {
+      display: block;
+      font-size: 1.15rem;
+      color: #fff;
+    }
+
+    .wallet-item span {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      line-height: 1.25;
+      display: block;
+    }
+
+    .pass-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    .qr-box {
+      background: #fff;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    .quick-tiers-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .tier-chip {
+      background: #fff;
+      border: 1.5px solid var(--border);
       border-radius: 10px;
-      font-size: 0.9rem;
+      padding: 8px 6px;
+      font-size: 0.8rem;
+    }
+
+    .tier-chip.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .tier-chip strong {
+      display: block;
+      font-size: 0.98rem;
       color: var(--primary-dark);
-      font-weight: 600;
+    }
+
+    /* 3 Visual Pillars Strip */
+    .offer-strip-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+    }
+
+    .offer-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .offer-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .offer-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 1.45rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .offer-card h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .offer-card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .offer-badge {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: #ccfbf1;
+      padding: 2px 9px;
+      border-radius: 6px;
     }
 
     /* Sections */
     section {
-      padding: 68px 0;
+      padding: 64px 0;
     }
 
     .section-alt {
@@ -260,19 +423,18 @@
     .section-head {
       text-align: center;
       max-width: 680px;
-      margin: 0 auto 44px;
+      margin: 0 auto 40px;
     }
 
     .section-head h2 {
-      font-size: 2rem;
+      font-size: 1.95rem;
       letter-spacing: -0.02em;
-      margin-bottom: 10px;
-      color: #0f172a;
+      margin-bottom: 8px;
     }
 
     .section-head p {
       color: var(--muted);
-      font-size: 1.02rem;
+      font-size: 1rem;
     }
 
     /* Pricing */
@@ -286,7 +448,7 @@
       background: #fff;
       border: 1.5px solid var(--border);
       border-radius: var(--radius);
-      padding: 28px;
+      padding: 26px;
       display: flex;
       flex-direction: column;
       position: relative;
@@ -311,24 +473,23 @@
     }
 
     .plan-for {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: var(--primary);
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .plan-name {
       font-size: 1.35rem;
       font-weight: 800;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .plan-price {
-      font-size: 2.2rem;
+      font-size: 2.15rem;
       font-weight: 800;
-      color: #0f172a;
       margin-bottom: 4px;
     }
 
@@ -339,20 +500,20 @@
     }
 
     .plan-sub {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--muted);
-      margin-bottom: 20px;
-      padding-bottom: 16px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
 
     .plan-features {
       list-style: none;
       display: grid;
-      gap: 11px;
-      margin-bottom: 24px;
+      gap: 10px;
+      margin-bottom: 22px;
       flex-grow: 1;
-      font-size: 0.94rem;
+      font-size: 0.93rem;
     }
 
     .plan-features li {
@@ -360,12 +521,17 @@
       gap: 8px;
     }
 
+    .check {
+      color: var(--primary);
+      font-weight: 800;
+    }
+
     .b2b-banner {
       margin-top: 32px;
       background: #0f172a;
       color: #fff;
       border-radius: var(--radius);
-      padding: 28px 32px;
+      padding: 26px 30px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -374,20 +540,20 @@
     }
 
     .b2b-banner h3 {
-      font-size: 1.3rem;
-      margin-bottom: 6px;
+      font-size: 1.25rem;
+      margin-bottom: 4px;
     }
 
     .b2b-banner p {
       color: #cbd5e1;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       max-width: 640px;
     }
 
     /* Clinics Directory */
     .filter-bar {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       margin-bottom: 24px;
       justify-content: center;
@@ -398,7 +564,7 @@
       border-radius: 999px;
       border: 1px solid var(--border);
       background: #fff;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       color: var(--muted);
       cursor: pointer;
@@ -438,19 +604,19 @@
     }
 
     .clinic-card h4 {
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       margin-bottom: 4px;
     }
 
     .clinic-doc {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       color: #334155;
       margin-bottom: 8px;
     }
 
     .clinic-meta {
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: var(--muted);
       margin-bottom: 14px;
     }
@@ -484,17 +650,17 @@
       font-weight: 800;
       display: grid;
       place-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .checkup-box {
       background: #fff;
       border: 1.5px solid var(--border);
       border-radius: var(--radius);
-      padding: 32px;
+      padding: 30px;
       display: grid;
       grid-template-columns: 1.2fr 0.8fr;
-      gap: 32px;
+      gap: 30px;
       align-items: center;
     }
 
@@ -510,8 +676,20 @@
       border: 1px solid var(--border);
       padding: 6px 12px;
       border-radius: 8px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 600;
+    }
+
+    .value-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      font-size: 0.92rem;
+    }
+
+    .value-list li {
+      display: flex;
+      gap: 8px;
     }
 
     /* FAQ */
@@ -533,9 +711,6 @@
       font-weight: 700;
       cursor: pointer;
       list-style: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
     }
 
     details p {
@@ -548,7 +723,7 @@
     footer {
       background: #0f172a;
       color: #cbd5e1;
-      padding: 52px 0 32px;
+      padding: 50px 0 30px;
       font-size: 0.9rem;
     }
 
@@ -556,7 +731,7 @@
       display: grid;
       grid-template-columns: 1.4fr 1fr 1fr;
       gap: 32px;
-      margin-bottom: 32px;
+      margin-bottom: 30px;
     }
 
     footer h4 {
@@ -570,7 +745,6 @@
       padding-top: 20px;
       font-size: 0.82rem;
       color: #94a3b8;
-      line-height: 1.55;
     }
 
     /* Modal */
@@ -621,8 +795,7 @@
       margin-bottom: 5px;
     }
 
-    .form-group input,
-    .form-group select {
+    .form-group input {
       width: 100%;
       padding: 11px 12px;
       border: 1px solid var(--border);
@@ -630,8 +803,9 @@
       font-size: 0.95rem;
     }
 
-    @media (max-width: 900px) {
-      .hero-grid,
+    @media (max-width: 920px) {
+      .hero-top,
+      .offer-cards,
       .pricing-grid,
       .clinic-grid,
       .steps-grid,
@@ -645,7 +819,7 @@
       }
 
       .hero h1 {
-        font-size: 2rem;
+        font-size: 1.9rem;
       }
     }
   </style>
@@ -660,46 +834,123 @@
         <span>GOYOH</span>
       </a>
       <nav class="nav-links">
-        <a href="#plans">Plans</a>
+        <a href="#plans">Prepaid Packs</a>
         <a href="#clinics">Partner Clinics</a>
         <a href="#checkup">Full-Body Checkup</a>
         <a href="#how-it-works">How It Works</a>
         <a href="#faq">FAQ</a>
       </nav>
-      <a href="#plans" class="btn btn-primary">Get Membership</a>
+      <a href="#plans" class="btn btn-primary">Buy Prepaid Pack</a>
     </div>
   </header>
 
-  <!-- Hero -->
+  <!-- Hero Section: Visual Prepaid Pass + Clear Value -->
   <section class="hero">
-    <div class="container hero-grid">
-      <div>
-        <span class="pill">Now Live in Kengeri & RR Nagar, Bengaluru</span>
-        <h1>Everyday Healthcare for Your Family & PG Stay — Zero Clinic Fee Shock.</h1>
-        <p>
-          One affordable annual membership covering cashless visits at trusted neighborhood clinics, an annual full-body blood checkup at home, and unlimited doctor video consultations.
-        </p>
-        <div class="hero-actions">
-          <a href="#plans" class="btn btn-primary">View Annual Plans (From ₹1,799)</a>
-          <a href="https://wa.me/919999999999?text=Hi%20GOYOH,%20I%20want%20to%20know%20more%20about%20the%20annual%20health%20membership." target="_blank" class="btn btn-whatsapp">Chat on WhatsApp</a>
+    <div class="container">
+      <div class="hero-top">
+        <div>
+          <div class="prepaid-pill">
+            <span>PREPAID HEALTH PACK</span> Pay Once • ₹0 at Partner Clinics All Year
+          </div>
+          <h1>Like a Prepaid Recharge — For Your Family & PG Healthcare.</h1>
+          <p class="hero-sub">
+            Recharge once for the full year (from ₹1,799) and get a <strong>GOYOH Digital Health Pass</strong> preloaded with nearby clinic visits, a home full-body checkup, and unlimited doctor video calls.
+          </p>
+
+          <div class="compare-mini">
+            <div class="compare-bad">
+              <strong>✗ Without GOYOH:</strong><br/>
+              Pay ₹400 clinic fee + ₹1,200 blood test every single time you fall sick.
+            </div>
+            <div class="compare-good">
+              <strong>✓ With GOYOH Prepaid:</strong><br/>
+              Show your Pass at 15+ clinics in Kengeri & RR Nagar and pay <strong>₹0</strong>.
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <a href="#plans" class="btn btn-primary">Choose Prepaid Pack (From ₹1,799)</a>
+            <a href="https://wa.me/919999999999?text=Hi%20GOYOH,%20I%20want%20to%20buy%20a%20prepaid%20annual%20health%20pack." target="_blank" class="btn btn-whatsapp">WhatsApp Us</a>
+          </div>
         </div>
-        <div class="trust-strip">
-          <span>✓ 15+ Nearby Partner Clinics</span>
-          <span>✓ Free Home Lab Collection</span>
-          <span>✓ Instant Digital Member Pass</span>
+
+        <!-- Visual Prepaid Digital Pass Card Mockup -->
+        <div class="pass-visual-wrap">
+          <div class="prepaid-pass-card">
+            <div class="pass-header">
+              <div class="pass-brand">GOYOH PREPAID PASS</div>
+              <div class="pass-status">● Active 365 Days</div>
+            </div>
+            <div class="pass-title">Sample Family Health Wallet</div>
+            <div class="pass-plan-name">Family Care Pack • ₹2,999/yr</div>
+
+            <div class="pass-wallet">
+              <div class="wallet-item">
+                <strong>5 Visits</strong>
+                <span>Prepaid Clinic Consults (₹0 fee)</span>
+              </div>
+              <div class="wallet-item">
+                <strong>1 Checkup</strong>
+                <span>60+ Tests at Home Included</span>
+              </div>
+              <div class="wallet-item">
+                <strong>Unlimited</strong>
+                <span>Doctor Video Calls All Year</span>
+              </div>
+            </div>
+
+            <div class="pass-footer">
+              <span>Valid at 15+ Kengeri & RR Nagar Clinics</span>
+              <span class="qr-box">ID: GYH-2026</span>
+            </div>
+          </div>
+
+          <!-- Instant 3-Tier Price Preview -->
+          <div class="quick-tiers-bar">
+            <div class="tier-chip">
+              1 Person (PG)
+              <strong>₹1,799/yr</strong>
+            </div>
+            <div class="tier-chip active">
+              3 Family Members
+              <strong>₹2,999/yr</strong>
+            </div>
+            <div class="tier-chip">
+              4 Family Members
+              <strong>₹3,999/yr</strong>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="hero-card">
-        <h3>Why Bengaluru Households & PG Residents Choose GOYOH</h3>
-        <ul class="value-list">
-          <li><span class="check">✓</span><span><strong>Cashless Local Clinic Visits:</strong> Walk into any partner clinic near home without paying ₹300–₹500 consultation fees each time.</span></li>
-          <li><span class="check">✓</span><span><strong>1 Annual Full-Body Checkup:</strong> 60+ essential lab parameters with free morning home sample collection.</span></li>
-          <li><span class="check">✓</span><span><strong>Unlimited Doctor Video Calls:</strong> Speak to a Registered Medical Practitioner from home before rushing to a clinic.</span></li>
-          <li><span class="check">✓</span><span><strong>Zero Waiting Period:</strong> Activate your digital pass within 10 minutes and use it from Day 1.</span></li>
-        </ul>
-        <div class="savings-box">
-          One fever visit + blood test easily costs ₹1,500+ in a single weekend. GOYOH covers your whole year starting at ₹150/month.
+      <!-- 3 Big Visual Pillars -->
+      <div class="offer-strip-label">Preloaded Inside Every GOYOH Prepaid Package:</div>
+      <div class="offer-cards">
+        <div class="offer-card">
+          <div class="offer-icon">🏥</div>
+          <div>
+            <h3>Prepaid Clinic Visits (₹0 Fee)</h3>
+            <p>Walk into any 15+ partner clinics in your neighborhood, show your Pass ID, and consult without paying doctor fees.</p>
+            <span class="offer-badge">3 to 6 Visits Preloaded</span>
+          </div>
+        </div>
+
+        <div class="offer-card">
+          <div class="offer-icon">🩸</div>
+          <div>
+            <h3>Home Full-Body Checkup</h3>
+            <p>60+ blood & urine tests (Sugar, Thyroid, Liver, Kidney, CBC, Cholesterol) with free morning home sample collection.</p>
+            <span class="offer-badge">1 Checkup Preloaded</span>
+          </div>
+        </div>
+
+        <div class="offer-card">
+          <div class="offer-icon">📱</div>
+          <div>
+            <h3>Unlimited Doctor Video Calls</h3>
+            <p>Consult a qualified doctor on WhatsApp/video from home for fever, cold, stomach issues, or lab report review.</p>
+            <span class="offer-badge">Instant Tele-Care</span>
+          </div>
         </div>
       </div>
     </div>
@@ -709,67 +960,67 @@
   <section id="plans">
     <div class="container">
       <div class="section-head">
-        <h2>Simple, Transparent Annual Plans</h2>
-        <p>Choose a solo plan for your PG stay or cover your whole family under one shared membership.</p>
+        <h2>Choose Your Prepaid Annual Package</h2>
+        <p>One-time annual payment. Instant Digital Pass on WhatsApp within 10 minutes.</p>
       </div>
 
       <div class="pricing-grid">
         <!-- 1 Member -->
         <div class="plan-card">
           <div class="plan-for">For PG Residents & Singles</div>
-          <div class="plan-name">Individual Care</div>
+          <div class="plan-name">Individual Prepaid</div>
           <div class="plan-price">₹1,799 <span>/ year</span></div>
-          <div class="plan-sub">Just ₹150/month • Covers 1 Registered Member</div>
+          <div class="plan-sub">Just ₹150/month • 1 Registered Member</div>
           <ul class="plan-features">
-            <li><span class="check">✓</span><span><strong>3 Cashless Clinic Visits</strong> at any partner clinic</span></li>
-            <li><span class="check">✓</span><span><strong>1 Full-Body Checkup</strong> (60+ tests, home collection)</span></li>
+            <li><span class="check">✓</span><span><strong>3 Prepaid Clinic Visits</strong> (₹0 at partner clinic)</span></li>
+            <li><span class="check">✓</span><span><strong>1 Full-Body Checkup</strong> (60+ tests at home)</span></li>
             <li><span class="check">✓</span><span><strong>Unlimited Video Consultations</strong> (up to 12/yr FUP)</span></li>
-            <li><span class="check">✓</span><span>Up to 15% partner discount on extra lab tests</span></li>
+            <li><span class="check">✓</span><span>Up to 15% discount on extra lab tests</span></li>
           </ul>
-          <button class="btn btn-outline" onclick="openEnrollModal('Individual Care (1 Member)', '1799')">Choose Individual Plan</button>
+          <button class="btn btn-outline" onclick="openEnrollModal('Individual Prepaid (1 Member)', '1799')">Buy ₹1,799 Pack</button>
         </div>
 
         <!-- 3 Members -->
         <div class="plan-card popular">
           <span class="popular-tag">Most Popular</span>
           <div class="plan-for">For Small Families (3 Members)</div>
-          <div class="plan-name">Family Care</div>
+          <div class="plan-name">Family Care Prepaid</div>
           <div class="plan-price">₹2,999 <span>/ year</span></div>
           <div class="plan-sub">~₹1,000/person/yr • Covers 3 Family Members</div>
           <ul class="plan-features">
-            <li><span class="check">✓</span><span><strong>5 Shared Cashless Clinic Visits</strong> across 3 members</span></li>
+            <li><span class="check">✓</span><span><strong>5 Shared Prepaid Clinic Visits</strong> across 3 members</span></li>
             <li><span class="check">✓</span><span><strong>1 Full-Body Checkup</strong> (for 1 primary member)</span></li>
             <li><span class="check">✓</span><span><strong>Unlimited Video Consultations</strong> (up to 20/yr FUP)</span></li>
-            <li><span class="check">✓</span><span>Extra family full-body checkups at just ₹699 each</span></li>
+            <li><span class="check">✓</span><span>Extra family full-body checkups at just ₹699</span></li>
           </ul>
-          <button class="btn btn-primary" onclick="openEnrollModal('Family Care (3 Members)', '2999')">Choose Family Care</button>
+          <button class="btn btn-primary" onclick="openEnrollModal('Family Care Prepaid (3 Members)', '2999')">Buy ₹2,999 Pack</button>
         </div>
 
         <!-- 4 Members -->
         <div class="plan-card">
           <div class="plan-for">For Complete Families (4 Members)</div>
-          <div class="plan-name">Family Plus</div>
+          <div class="plan-name">Family Plus Prepaid</div>
           <div class="plan-price">₹3,999 <span>/ year</span></div>
           <div class="plan-sub">~₹1,000/person/yr • Covers 4 Family Members</div>
           <ul class="plan-features">
-            <li><span class="check">✓</span><span><strong>6 Shared Cashless Clinic Visits</strong> across 4 members</span></li>
+            <li><span class="check">✓</span><span><strong>6 Shared Prepaid Clinic Visits</strong> across 4 members</span></li>
             <li><span class="check">✓</span><span><strong>1 Full-Body Checkup</strong> (for 1 primary member)</span></li>
             <li><span class="check">✓</span><span><strong>Unlimited Video Consultations</strong> (up to 24/yr FUP)</span></li>
-            <li><span class="check">✓</span><span>Extra family full-body checkups at just ₹699 each</span></li>
+            <li><span class="check">✓</span><span>Extra family full-body checkups at just ₹699</span></li>
           </ul>
-          <button class="btn btn-outline" onclick="openEnrollModal('Family Plus (4 Members)', '3999')">Choose Family Plus</button>
+          <button class="btn btn-outline" onclick="openEnrollModal('Family Plus Prepaid (4 Members)', '3999')">Buy ₹3,999 Pack</button>
         </div>
       </div>
 
       <!-- B2B Corporate Strip -->
       <div class="b2b-banner">
         <div>
-          <h3>Running an Office, School, Shop, or Startup (10+ Staff)?</h3>
+          <h3>Prepaid Employee Health Packs for Offices, Schools & Shops (10+ Staff)</h3>
           <p>
-            Give your team cashless clinic visits, annual full-body checkups, and doctor video access starting at <strong>₹1,499/employee/year</strong> with a single GST invoice.
+            Recharge annual primary care for your entire team starting at <strong>₹1,499/employee/year</strong> with a single GST invoice.
           </p>
         </div>
-        <button class="btn btn-primary" onclick="openEnrollModal('B2B Corporate / SME Pack (10+ Seats)', '1499')">Request Corporate Quote</button>
+        <button class="btn btn-primary" onclick="openEnrollModal('B2B Corporate / SME Prepaid Pack (10+ Seats)', '1499')">Get Corporate Quote</button>
       </div>
     </div>
   </section>
@@ -778,8 +1029,8 @@
   <section id="clinics" class="section-alt">
     <div class="container">
       <div class="section-head">
-        <h2>Trusted Neighborhood Partner Clinics</h2>
-        <p>Walk in with your GOYOH Digital Member ID—no consultation bill at the counter. (Update this list with your onboarded local clinics.)</p>
+        <h2>Where You Can Use Your Prepaid Pass</h2>
+        <p>Show your GOYOH Digital Pass at any listed clinic—zero consultation bill at the desk.</p>
       </div>
 
       <div class="filter-bar">
@@ -795,7 +1046,7 @@
             <span class="clinic-area">Kengeri Satellite Town</span>
             <h4>Sri Sai Family Clinic</h4>
             <div class="clinic-doc">Dr. Ramesh Kumar (MBBS) • General Physician</div>
-            <div class="clinic-meta">Timings: 9:30 AM – 1:30 PM, 5:30 PM – 9:00 PM<br/>Near Kengeri Bus Terminal</div>
+            <div class="clinic-meta">9:30 AM – 1:30 PM, 5:30 PM – 9:00 PM<br/>Near Kengeri Bus Terminal</div>
           </div>
           <a href="https://maps.google.com/?q=Kengeri+Bengaluru" target="_blank" class="map-link">View on Google Maps →</a>
         </div>
@@ -805,7 +1056,7 @@
             <span class="clinic-area">Kengeri Upanagara</span>
             <h4>Arogya Child & Adult Care</h4>
             <div class="clinic-doc">Dr. Kavitha Rao (MBBS, DCH) • Pediatrician & GP</div>
-            <div class="clinic-meta">Timings: 10:00 AM – 2:00 PM, 6:00 PM – 8:30 PM<br/>80 Feet Road, Kengeri</div>
+            <div class="clinic-meta">10:00 AM – 2:00 PM, 6:00 PM – 8:30 PM<br/>80 Feet Road, Kengeri</div>
           </div>
           <a href="https://maps.google.com/?q=Kengeri+Upanagara+Bengaluru" target="_blank" class="map-link">View on Google Maps →</a>
         </div>
@@ -815,7 +1066,7 @@
             <span class="clinic-area">RR Nagar</span>
             <h4>Rajarajeshwari Polyclinic</h4>
             <div class="clinic-doc">Dr. Suresh Hegde (MBBS, MD) • General Medicine</div>
-            <div class="clinic-meta">Timings: 9:00 AM – 1:00 PM, 5:00 PM – 8:30 PM<br/>BEML Layout 3rd Stage, RR Nagar</div>
+            <div class="clinic-meta">9:00 AM – 1:00 PM, 5:00 PM – 8:30 PM<br/>BEML Layout 3rd Stage, RR Nagar</div>
           </div>
           <a href="https://maps.google.com/?q=RR+Nagar+Bengaluru" target="_blank" class="map-link">View on Google Maps →</a>
         </div>
@@ -825,7 +1076,7 @@
             <span class="clinic-area">RR Nagar</span>
             <h4>Namma Mane Health Clinic</h4>
             <div class="clinic-doc">Dr. Ananya Sharma (MBBS) • Family Physician</div>
-            <div class="clinic-meta">Timings: 10:00 AM – 1:30 PM, 5:30 PM – 9:00 PM<br/>Ideal Homes Township, RR Nagar</div>
+            <div class="clinic-meta">10:00 AM – 1:30 PM, 5:30 PM – 9:00 PM<br/>Ideal Homes Township, RR Nagar</div>
           </div>
           <a href="https://maps.google.com/?q=Ideal+Homes+RR+Nagar+Bengaluru" target="_blank" class="map-link">View on Google Maps →</a>
         </div>
@@ -835,7 +1086,7 @@
             <span class="clinic-area">Nagarbhavi</span>
             <h4>Spandana Primary Care Clinic</h4>
             <div class="clinic-doc">Dr. Prakash Gowda (MBBS) • General Physician</div>
-            <div class="clinic-meta">Timings: 9:30 AM – 1:30 PM, 6:00 PM – 9:00 PM<br/>Nagarbhavi 2nd Stage</div>
+            <div class="clinic-meta">9:30 AM – 1:30 PM, 6:00 PM – 9:00 PM<br/>Nagarbhavi 2nd Stage</div>
           </div>
           <a href="https://maps.google.com/?q=Nagarbhavi+Bengaluru" target="_blank" class="map-link">View on Google Maps →</a>
         </div>
@@ -845,7 +1096,7 @@
             <span class="clinic-area">Nagarbhavi / Ullal</span>
             <h4>CarePlus Neighborhood Clinic</h4>
             <div class="clinic-doc">Dr. Meena Nair (MBBS) • General & Women's Health</div>
-            <div class="clinic-meta">Timings: 10:00 AM – 2:00 PM, 5:30 PM – 8:30 PM<br/>Ullal Main Road</div>
+            <div class="clinic-meta">10:00 AM – 2:00 PM, 5:30 PM – 8:30 PM<br/>Ullal Main Road</div>
           </div>
           <a href="https://maps.google.com/?q=Ullal+Main+Road+Bengaluru" target="_blank" class="map-link">View on Google Maps →</a>
         </div>
@@ -858,30 +1109,30 @@
     <div class="container">
       <div class="checkup-box">
         <div>
-          <span class="pill">Included in Every Annual Plan</span>
-          <h2 style="font-size: 1.75rem; margin-bottom: 10px;">60+ Parameter Full-Body Checkup at Your Doorstep</h2>
+          <span class="pill">Included in Every Prepaid Pack</span>
+          <h2 style="font-size: 1.7rem; margin-bottom: 10px;">60+ Parameter Full-Body Checkup at Home</h2>
           <p style="color: var(--muted);">
-            Book your morning sample collection right after enrolling. Certified phlebotomists collect samples from your home or PG, and a GOYOH doctor reviews your report on video.
+            Book your morning blood sample collection from your home or PG right after enrolling, followed by a free doctor video review of your lab report.
           </p>
           <div class="param-tags">
             <span>Complete Blood Count (CBC)</span>
-            <span>Fasting Blood Sugar & HbA1c</span>
+            <span>Blood Sugar & HbA1c</span>
             <span>Lipid Profile (Cholesterol)</span>
-            <span>Liver Function Test (LFT)</span>
-            <span>Kidney Function Test (KFT)</span>
+            <span>Liver Function (LFT)</span>
+            <span>Kidney Function (KFT)</span>
             <span>Thyroid Profile (T3, T4, TSH)</span>
-            <span>Routine Urine Analysis</span>
+            <span>Urine Routine</span>
           </div>
         </div>
         <div style="background: var(--primary-light); padding: 24px; border-radius: 12px;">
-          <h4 style="margin-bottom: 10px; color: var(--primary-dark);">Checkup Highlights</h4>
+          <h4 style="margin-bottom: 10px; color: var(--primary-dark);">What's Included</h4>
           <ul class="value-list" style="margin-bottom: 16px;">
             <li><span class="check">✓</span><span>Free morning home sample collection</span></li>
-            <li><span class="check">✓</span><span>Digital lab report within 24–36 hours</span></li>
+            <li><span class="check">✓</span><span>Digital report on WhatsApp in 24–36 hrs</span></li>
             <li><span class="check">✓</span><span>Free 10-min doctor report review call</span></li>
-            <li><span class="check">✓</span><span>Additional family member panels at ₹699</span></li>
+            <li><span class="check">✓</span><span>Extra family member checkups at ₹699</span></li>
           </ul>
-          <a href="#plans" class="btn btn-primary" style="width: 100%;">Unlock With Any Plan</a>
+          <a href="#plans" class="btn btn-primary" style="width: 100%;">Unlock With Any Pack</a>
         </div>
       </div>
     </div>
@@ -891,29 +1142,29 @@
   <section id="how-it-works" class="section-alt">
     <div class="container">
       <div class="section-head">
-        <h2>How GOYOH Works in 3 Simple Steps</h2>
-        <p>No paperwork, no reimbursement delays, and no complicated apps to learn.</p>
+        <h2>How Prepaid Care Works in 3 Steps</h2>
+        <p>Pay once upfront, use cash-free all year.</p>
       </div>
       <div class="steps-grid">
         <div class="step-card">
           <div class="step-num">1</div>
-          <h3>Pick Your Plan & Activate</h3>
-          <p style="color: var(--muted); font-size: 0.94rem; margin-top: 8px;">
-            Select your 1-member, 3-member, or 4-member pack and complete UPI payment. Receive your Digital Member Pass on WhatsApp within 10 minutes.
+          <h3>Pay Once & Get Your Pass</h3>
+          <p style="color: var(--muted); font-size: 0.93rem; margin-top: 8px;">
+            Choose your 1, 3, or 4-member pack and pay via UPI. Receive your GOYOH Digital Pass on WhatsApp within 10 minutes.
           </p>
         </div>
         <div class="step-card">
           <div class="step-num">2</div>
-          <h3>Book Checkup or Video Consult</h3>
-          <p style="color: var(--muted); font-size: 0.94rem; margin-top: 8px;">
-            Schedule your included home full-body checkup in Week 1, or message our WhatsApp care desk anytime for a quick doctor video consultation.
+          <h3>Book Checkup or Video Call</h3>
+          <p style="color: var(--muted); font-size: 0.93rem; margin-top: 8px;">
+            Redeem your prepaid home full-body checkup anytime, or message WhatsApp for an instant doctor video call.
           </p>
         </div>
         <div class="step-card">
           <div class="step-num">3</div>
-          <h3>Walk Into Any Partner Clinic</h3>
-          <p style="color: var(--muted); font-size: 0.94rem; margin-top: 8px;">
-            When an in-person visit is needed, visit any listed neighborhood clinic, show your Member ID at the counter, and consult cash-free.
+          <h3>Walk Into Partner Clinic (₹0 Fee)</h3>
+          <p style="color: var(--muted); font-size: 0.93rem; margin-top: 8px;">
+            Show your Pass ID at any listed clinic—1 visit is deducted from your prepaid balance and you pay ₹0 at the counter.
           </p>
         </div>
       </div>
@@ -929,19 +1180,19 @@
       <div class="faq-list">
         <details>
           <summary>Is GOYOH a health insurance policy?</summary>
-          <p>No. GOYOH is a prepaid primary-care and wellness membership covering routine outpatient clinic visits, doctor teleconsultations, and preventive diagnostic checkups. It complements—not replaces—hospitalization health insurance.</p>
+          <p>No. GOYOH is a prepaid primary-care and wellness package covering routine outpatient clinic visits, doctor video consultations, and preventive checkups. It complements hospitalization insurance.</p>
         </details>
         <details>
-          <summary>How are clinic visits counted in the 3-member and 4-member plans?</summary>
-          <p>Clinic visits are pooled across your registered family members for 12 months (5 total visits in Family Care; 6 total visits in Family Plus). Any registered member can use them at any listed GOYOH partner clinic.</p>
+          <summary>How are prepaid clinic visits deducted in 3-member and 4-member packs?</summary>
+          <p>Your prepaid visit balance (5 visits in Family Care; 6 visits in Family Plus) is shared across registered family members for 365 days at any listed GOYOH partner clinic.</p>
         </details>
         <details>
-          <summary>Does each family member get a separate full-body checkup?</summary>
-          <p>Each annual plan includes 1 complete full-body checkup (60+ parameters) for 1 registered member. Additional family members can book the same full-body checkup anytime at a discounted member rate of ₹699.</p>
+          <summary>Does each family member get a free full-body checkup?</summary>
+          <p>Each annual package includes 1 complete full-body checkup (60+ parameters) for 1 registered member. Other family members can book the same panel anytime for ₹699.</p>
         </details>
         <details>
           <summary>What are the rules for "Unlimited Video Consultations"?</summary>
-          <p>Members can consult a Registered Medical Practitioner via video/phone for routine primary care symptoms and report reviews under a fair-usage policy (up to 12 calls/year for 1-Member, 20 calls/year for 3-Member, and 24 calls/year for 4-Member plans).</p>
+          <p>Members can consult a Registered Medical Practitioner via video/phone for routine symptoms and report reviews under a fair-usage policy (up to 12 calls/yr for 1-Member, 20 calls/yr for 3-Member, and 24 calls/yr for 4-Member plans).</p>
         </details>
       </div>
     </div>
@@ -953,25 +1204,25 @@
       <div class="footer-grid">
         <div>
           <h4>GOYOH Health Connect Pvt. Ltd.</h4>
-          <p>Neighborhood primary-care memberships connecting families, PG residents, and local businesses with trusted doctors and diagnostic labs in Bengaluru.</p>
-          <p style="margin-top: 10px;">Registered Office: Sonnenahalli, Kengeri, Bengaluru, Karnataka</p>
+          <p>Prepaid neighborhood primary-care memberships connecting families, PG residents, and local businesses with trusted doctors and labs in Bengaluru.</p>
+          <p style="margin-top: 10px;">Office: Sonnenahalli, Kengeri, Bengaluru, Karnataka</p>
         </div>
         <div>
           <h4>Quick Links</h4>
-          <p><a href="#plans">Annual Plans</a></p>
+          <p><a href="#plans">Prepaid Packs</a></p>
           <p><a href="#clinics">Partner Clinics</a></p>
           <p><a href="#checkup">Full-Body Checkup</a></p>
           <p><a href="#faq">Terms & FAQs</a></p>
         </div>
         <div>
-          <h4>Care Desk & Support</h4>
+          <h4>Support & Care Desk</h4>
           <p>WhatsApp / Call: +91 99999 99999</p>
           <p>Email: care@goyoh.in</p>
-          <p>Support Hours: 8:00 AM – 9:00 PM (Mon–Sun)</p>
+          <p>Hours: 8:00 AM – 9:00 PM (Mon–Sun)</p>
         </div>
       </div>
       <div class="disclaimer">
-        <strong>Important Disclosure:</strong> GOYOH is a prepaid outpatient primary-care and preventive wellness membership service and is not an insurance product under IRDAI. In-person consultations are valid at listed partner clinics subject to plan visit limits. Teleconsultations are provided by Registered Medical Practitioners in accordance with applicable telemedicine guidelines in India and are not intended for medical emergencies.
+        <strong>Disclosure:</strong> GOYOH is a prepaid outpatient primary-care and preventive wellness membership package and is not an insurance product under IRDAI. In-person consultations are valid at listed partner clinics subject to plan visit limits. Teleconsultations are provided by Registered Medical Practitioners in accordance with Indian telemedicine guidelines and are not for medical emergencies.
       </div>
     </div>
   </footer>
@@ -980,7 +1231,7 @@
   <div class="modal-backdrop" id="enrollModal">
     <div class="modal">
       <button class="close-modal" onclick="closeEnrollModal()">×</button>
-      <h3 style="margin-bottom: 4px;">Activate Your GOYOH Membership</h3>
+      <h3 style="margin-bottom: 4px;">Activate Your Prepaid Pack</h3>
       <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 18px;" id="selectedPlanLabel">Selected Plan</p>
 
       <form onsubmit="submitEnrollment(event)">
@@ -993,15 +1244,15 @@
           <input type="tel" id="memberPhone" required placeholder="10-digit mobile number" pattern="[0-9]{10}" />
         </div>
         <div class="form-group">
-          <label>Your Bengaluru Neighborhood / Area *</label>
+          <label>Your Bengaluru Area *</label>
           <input type="text" id="memberArea" required placeholder="e.g., Kengeri, RR Nagar, Nagarbhavi" />
         </div>
         <div class="form-group">
-          <label>Additional Covered Member Names (If Family / Corporate)</label>
+          <label>Additional Member Names (If Family / Corporate)</label>
           <input type="text" id="extraMembers" placeholder="e.g., Priya (32), Aarav (6)" />
         </div>
         <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">
-          Proceed to UPI Payment & WhatsApp Pass
+          Proceed to UPI Payment & Digital Pass
         </button>
       </form>
     </div>
@@ -1042,16 +1293,14 @@
       const area = document.getElementById("memberArea").value.trim();
       const extra = document.getElementById("extraMembers").value.trim() || "None";
 
-      // Replace 919999999999 with your official GOYOH WhatsApp number
-      // Or replace the redirect URL below with your Razorpay Payment Page link
       const message = encodeURIComponent(
-        `Hi GOYOH! I want to activate my membership:\n` +
+        `Hi GOYOH! I want to buy a prepaid annual health pack:\n` +
         `• Plan: ${currentPlan} (₹${currentPrice}/yr)\n` +
         `• Primary Name: ${name}\n` +
         `• Phone: ${phone}\n` +
         `• Area: ${area}\n` +
         `• Family/Extra Members: ${extra}\n` +
-        `Please share the UPI payment link to activate my Digital Member Pass.`
+        `Please share the UPI payment link to activate my Digital Pass.`
       );
 
       window.open(`https://wa.me/919999999999?text=${message}`, "_blank");
