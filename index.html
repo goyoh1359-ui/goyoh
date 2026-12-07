@@ -103,7 +103,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       padding: 13px 22px;
       border-radius: 10px;
       font-weight: 600;
@@ -545,21 +545,28 @@
     }
 
     .nearby-card h4 {
-      font-size: 1.1rem;
+      font-size: 1.12rem;
       font-weight: 800;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       color: var(--text);
     }
 
-    .nearby-spec {
+    .nearby-doc {
       font-size: 0.9rem;
-      font-weight: 600;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .nearby-spec {
+      font-size: 0.86rem;
+      font-weight: 500;
       color: #334155;
       margin-bottom: 10px;
     }
 
     .nearby-meta {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
       line-height: 1.55;
       padding-bottom: 16px;
@@ -567,13 +574,44 @@
       border-bottom: 1px dashed var(--border);
     }
 
-    .unlock-note {
-      font-size: 0.8rem;
-      color: var(--muted);
-      display: flex;
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-dir {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #ccfbf1;
+      padding: 10px 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: inline-flex;
       align-items: center;
-      gap: 6px;
-      margin-bottom: 12px;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .btn-dir:hover {
+      background: #ccfbf1;
+    }
+
+    .btn-pass-sm {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-pass-sm:hover {
+      background: var(--primary-dark);
     }
 
     .nearby-footer-cta {
@@ -637,6 +675,15 @@
       line-height: 1.6;
     }
 
+    .admin-trigger {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: #64748b;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
     /* Modal */
     .modal-bg {
       position: fixed;
@@ -647,6 +694,7 @@
       justify-content: center;
       padding: 20px;
       z-index: 200;
+      overflow-y: auto;
     }
 
     .modal-bg.open {
@@ -656,17 +704,19 @@
     .modal-box {
       background: #fff;
       border-radius: var(--radius);
-      max-width: 440px;
+      max-width: 460px;
       width: 100%;
-      padding: 30px;
+      padding: 28px;
       position: relative;
       box-shadow: 0 24px 48px rgba(0, 0, 0, 0.18);
+      max-height: 92vh;
+      overflow-y: auto;
     }
 
     .close-btn {
       position: absolute;
-      top: 18px;
-      right: 20px;
+      top: 16px;
+      right: 18px;
       background: none;
       border: none;
       font-size: 1.4rem;
@@ -675,22 +725,46 @@
     }
 
     .field {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .field label {
       display: block;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
-    .field input {
+    .field input,
+    .field select {
       width: 100%;
-      padding: 11px 14px;
+      padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
+    }
+
+    .saved-clinic-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+
+    .del-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     @media (max-width: 900px) {
@@ -883,7 +957,7 @@
     <div class="container">
       <div class="section-header" style="margin-bottom: 24px;">
         <h2>Onboarded Clinics Near Your Location</h2>
-        <p>Tap below to detect your GPS location and see exact distance to nearby partner clinics.</p>
+        <p>Tap below to detect your GPS location, see exact distance, and open Google Maps directions.</p>
       </div>
 
       <div class="location-controls">
@@ -904,7 +978,7 @@
       <div class="nearby-grid" id="nearbyClinicsGrid"></div>
 
       <p class="nearby-footer-cta">
-        Exact clinic name, Google Maps pin & Pass ID are sent on WhatsApp immediately upon pass activation.
+        Show your active GOYOH Digital Pass ID at any listed partner clinic for ₹0 consultation fee.
       </p>
     </div>
   </section>
@@ -921,8 +995,8 @@
           <p>No. GOYOH is a prepaid primary-care and wellness package covering routine outpatient clinic visits, doctor video consultations, and preventive checkups. It complements hospitalization insurance.</p>
         </details>
         <details>
-          <summary>How do I get the exact location of my nearby partner clinic?</summary>
-          <p>As soon as you activate your GOYOH Digital Pass, you receive the exact clinic names, Google Maps links, and timings near your location on WhatsApp.</p>
+          <summary>How do I use my GOYOH Pass at a partner clinic?</summary>
+          <p>Tap "Directions" to reach your nearest partner clinic, show your GOYOH Digital Pass ID at the reception desk, and consult the doctor with ₹0 consultation fee.</p>
         </details>
         <details>
           <summary>How do prepaid clinic visits work for 3-member and 4-member packs?</summary>
@@ -957,6 +1031,7 @@
           <p>WhatsApp / Call: +91 9353473594</p>
           <p>Email: goyoh@goyoh.in</p>
           <p>8:00 AM – 9:00 PM (Mon–Sun)</p>
+          <span class="admin-trigger" onclick="openClinicAdminModal()">+ Manage Onboarded Clinics</span>
         </div>
       </div>
       <div class="legal">
@@ -996,16 +1071,78 @@
     </div>
   </div>
 
+  <!-- Admin Clinic Entry & Google Maps Pin Modal -->
+  <div class="modal-bg" id="clinicAdminModal">
+    <div class="modal-box" style="max-width: 520px;">
+      <button class="close-btn" onclick="closeClinicAdminModal()">×</button>
+      <h3 style="margin-bottom: 4px;">Add Onboarded Clinic & Google Maps Pin</h3>
+      <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 16px;">
+        Fill clinic details and paste the Google Maps link or Latitude, Longitude.
+      </p>
+
+      <form onsubmit="addNewClinic(event)">
+        <div class="field">
+          <label>Clinic Name *</label>
+          <input type="text" id="admClinicName" required placeholder="e.g., Sri Lakshmi Family Clinic" />
+        </div>
+        <div class="field">
+          <label>Doctor Name & Qualification *</label>
+          <input type="text" id="admDoctorName" required placeholder="e.g., Dr. Kiran Kumar (MBBS)" />
+        </div>
+        <div class="field">
+          <label>Specialty *</label>
+          <input type="text" id="admSpecialty" required placeholder="e.g., General Physician & Fever Care" />
+        </div>
+        <div class="field">
+          <label>BTM Area *</label>
+          <select id="admArea">
+            <option value="BTM 1st Stage">BTM 1st Stage</option>
+            <option value="BTM 2nd Stage">BTM 2nd Stage</option>
+            <option value="NS Palya">NS Palya</option>
+            <option value="Kuvempu Nagar">Kuvempu Nagar</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Google Maps Link OR Latitude, Longitude *</label>
+          <input type="text" id="admGmapsInput" required placeholder="e.g., 12.9166, 77.6101 or paste Google Maps URL" />
+        </div>
+        <div class="field">
+          <label>Landmark / Street *</label>
+          <input type="text" id="admLandmark" required placeholder="e.g., Near 29th Main, BTM 1st Stage" />
+        </div>
+        <div class="field">
+          <label>Clinic Timings *</label>
+          <input type="text" id="admTimings" required value="9:30 AM – 1:30 PM • 5:30 PM – 9:00 PM" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 4px;">
+          + Add Clinic & Update Map Directions
+        </button>
+      </form>
+
+      <div style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <strong style="font-size: 0.9rem;">Saved Clinics (<span id="clinicCount">0</span>)</strong>
+          <button type="button" class="btn btn-ghost" style="padding: 6px 12px; font-size: 0.8rem;" onclick="copyClinicsJson()">
+            Copy Data for HTML
+          </button>
+        </div>
+        <div id="adminClinicList"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     let currentPlan = "";
     let currentPrice = "";
     let activeArea = "BTM 1st Stage";
     let userCoords = null;
 
-    // Master list of onboarded BTM clinics with real GPS coordinates (clinic names stay private)
-    const onboardedClinics = [
+    // Default onboarded clinics (replace or add via "+ Manage Onboarded Clinics" in footer)
+    const defaultClinics = [
       {
         id: 1,
+        clinicName: "BTM 1st Stage Partner Clinic",
+        doctorName: "Duty General Physician",
         area: "BTM 1st Stage",
         lat: 12.9166,
         lng: 77.6101,
@@ -1015,6 +1152,8 @@
       },
       {
         id: 2,
+        clinicName: "BTM 1st Stage Family Care",
+        doctorName: "Duty Family Physician",
         area: "BTM 1st Stage",
         lat: 12.9189,
         lng: 77.6142,
@@ -1024,6 +1163,8 @@
       },
       {
         id: 3,
+        clinicName: "BTM 2nd Stage Partner Clinic",
+        doctorName: "Duty General Physician",
         area: "BTM 2nd Stage",
         lat: 12.9122,
         lng: 77.6085,
@@ -1033,15 +1174,8 @@
       },
       {
         id: 4,
-        area: "BTM 2nd Stage",
-        lat: 12.9095,
-        lng: 77.6048,
-        specialty: "General Medicine & Diabetology",
-        landmark: "7th Cross / Lake Road Side, BTM 2nd Stage",
-        timings: "10:00 AM – 1:30 PM • 6:00 PM – 8:30 PM"
-      },
-      {
-        id: 5,
+        clinicName: "NS Palya Partner Clinic",
+        doctorName: "Duty General Physician",
         area: "NS Palya",
         lat: 12.9068,
         lng: 77.6019,
@@ -1050,7 +1184,9 @@
         timings: "9:30 AM – 1:30 PM • 6:00 PM – 9:00 PM"
       },
       {
-        id: 6,
+        id: 5,
+        clinicName: "Kuvempu Nagar Partner Clinic",
+        doctorName: "Duty General Physician",
         area: "Kuvempu Nagar",
         lat: 12.9141,
         lng: 77.6032,
@@ -1060,7 +1196,8 @@
       }
     ];
 
-    // Approximate pocket centers for fallback when GPS is not enabled
+    let onboardedClinics = JSON.parse(localStorage.getItem("goyoh_btm_clinics")) || defaultClinics;
+
     const areaCenters = {
       "BTM 1st Stage": { lat: 12.9172, lng: 77.6115 },
       "BTM 2nd Stage": { lat: 12.9112, lng: 77.6072 },
@@ -1068,7 +1205,6 @@
       "Kuvempu Nagar": { lat: 12.9140, lng: 77.6035 }
     };
 
-    // Haversine formula to calculate distance in km
     function getDistanceKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
       const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -1099,10 +1235,12 @@
       }
 
       const grid = document.getElementById("nearbyClinicsGrid");
-      grid.innerHTML = nearestThree.map((clinic, idx) => {
+      grid.innerHTML = nearestThree.map(clinic => {
         const displayDist = clinic.distanceKm < 0.2
           ? "0.2 km away"
           : `${clinic.distanceKm.toFixed(1)} km away`;
+
+        const gmapsDirectionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${clinic.lat},${clinic.lng}`;
 
         return `
           <div class="nearby-card">
@@ -1111,17 +1249,20 @@
                 <span class="distance-pill">📍 ${displayDist}</span>
                 <span class="fee-pill">₹0 Pass Fee</span>
               </div>
-              <h4>Partner GP Clinic #${idx + 1}</h4>
+              <h4>${clinic.clinicName}</h4>
+              <div class="nearby-doc">${clinic.doctorName}</div>
               <div class="nearby-spec">${clinic.specialty}</div>
               <div class="nearby-meta">
                 ${clinic.landmark}<br/>
                 ${clinic.timings}
               </div>
             </div>
-            <div>
-              <div class="unlock-note">🔒 Clinic name & map link unlock on pass</div>
-              <button class="btn btn-ghost" style="width: 100%; padding: 10px 14px; font-size: 0.88rem;" onclick="openAreaPlanModal()">
-                Use Pass Here →
+            <div class="card-actions">
+              <a href="${gmapsDirectionsUrl}" target="_blank" rel="noopener" class="btn-dir">
+                Directions ↗
+              </a>
+              <button class="btn-pass-sm" onclick="openPassForClinic('${clinic.clinicName.replace(/'/g, "\\'")}', '${clinic.area}')">
+                Use Pass →
               </button>
             </div>
           </div>
@@ -1151,7 +1292,7 @@
           statusEl.textContent = "✓ Live location detected — sorted by closest onboarded clinics";
           renderClinicsFromPoint(userCoords.lat, userCoords.lng, true);
         },
-        (error) => {
+        () => {
           btnEl.disabled = false;
           statusEl.textContent = "Location permission denied — select your BTM pocket below:";
           const fallback = areaCenters[activeArea];
@@ -1172,7 +1313,8 @@
       renderClinicsFromPoint(center.lat, center.lng, false);
     }
 
-    function openAreaPlanModal() {
+    function openPassForClinic(clinicName, area) {
+      document.getElementById("memberArea").value = `${area} (Preferred: ${clinicName})`;
       openEnrollModal("Family Care Pack (3 Members)", "2999");
     }
 
@@ -1211,7 +1353,101 @@
       closeEnrollModal();
     }
 
-    // Load default BTM 1st Stage clinics on page open
+    // Extract Latitude & Longitude from either "12.9166, 77.6101" or a Google Maps URL
+    function parseLatLng(input) {
+      const coordMatch = input.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+      if (coordMatch) {
+        return { lat: parseFloat(coordMatch[1]), lng: parseFloat(coordMatch[2]) };
+      }
+      const atMatch = input.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+      if (atMatch) {
+        return { lat: parseFloat(atMatch[1]), lng: parseFloat(atMatch[2]) };
+      }
+      return null;
+    }
+
+    function openClinicAdminModal() {
+      const pin = prompt("Enter Admin PIN to manage clinics:");
+      if (pin !== "2026") {
+        if (pin !== null) alert("Incorrect PIN.");
+        return;
+      }
+      renderAdminClinicList();
+      document.getElementById("clinicAdminModal").classList.add("open");
+    }
+
+    function closeClinicAdminModal() {
+      document.getElementById("clinicAdminModal").classList.remove("open");
+    }
+
+    function addNewClinic(e) {
+      e.preventDefault();
+      const clinicName = document.getElementById("admClinicName").value.trim();
+      const doctorName = document.getElementById("admDoctorName").value.trim();
+      const specialty = document.getElementById("admSpecialty").value.trim();
+      const area = document.getElementById("admArea").value;
+      const rawLocation = document.getElementById("admGmapsInput").value.trim();
+      const landmark = document.getElementById("admLandmark").value.trim();
+      const timings = document.getElementById("admTimings").value.trim();
+
+      const coords = parseLatLng(rawLocation);
+      if (!coords) {
+        alert("Could not read Latitude/Longitude. Please right-click the clinic pin in Google Maps, click the coordinates to copy (e.g., 12.9166, 77.6101), and paste them here.");
+        return;
+      }
+
+      onboardedClinics.push({
+        id: Date.now(),
+        clinicName,
+        doctorName,
+        area,
+        lat: coords.lat,
+        lng: coords.lng,
+        specialty,
+        landmark,
+        timings
+      });
+
+      localStorage.setItem("goyoh_btm_clinics", JSON.stringify(onboardedClinics));
+      e.target.reset();
+      document.getElementById("admTimings").value = "9:30 AM – 1:30 PM • 5:30 PM – 9:00 PM";
+      renderAdminClinicList();
+
+      const center = userCoords || areaCenters[activeArea];
+      renderClinicsFromPoint(center.lat, center.lng, Boolean(userCoords));
+    }
+
+    function deleteClinic(id) {
+      onboardedClinics = onboardedClinics.filter(c => c.id !== id);
+      localStorage.setItem("goyoh_btm_clinics", JSON.stringify(onboardedClinics));
+      renderAdminClinicList();
+
+      const center = userCoords || areaCenters[activeArea];
+      renderClinicsFromPoint(center.lat, center.lng, Boolean(userCoords));
+    }
+
+    function renderAdminClinicList() {
+      document.getElementById("clinicCount").textContent = onboardedClinics.length;
+      const listEl = document.getElementById("adminClinicList");
+      listEl.innerHTML = onboardedClinics.map(c => `
+        <div class="saved-clinic-item">
+          <div>
+            <strong>${c.clinicName}</strong> (${c.area})<br/>
+            <span style="color: var(--muted);">${c.doctorName} • ${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}</span>
+          </div>
+          <button type="button" class="del-btn" onclick="deleteClinic(${c.id})">Remove</button>
+        </div>
+      `).join("");
+    }
+
+    function copyClinicsJson() {
+      const code = `const defaultClinics = ${JSON.stringify(onboardedClinics, null, 2)};`;
+      navigator.clipboard.writeText(code).then(() => {
+        alert("Copied! Paste this over 'const defaultClinics = [...]' in index.html whenever you redeploy so all visitors see your updated clinics.");
+      });
+    }
+
+    // Initial render
     renderClinicsFromPoint(areaCenters["BTM 1st Stage"].lat, areaCenters["BTM 1st Stage"].lng, false);
   </script>
 </body>
