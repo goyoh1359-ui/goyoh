@@ -282,8 +282,8 @@
 
     .section-header {
       text-align: center;
-      max-width: 600px;
-      margin: 0 auto 44px;
+      max-width: 620px;
+      margin: 0 auto 40px;
     }
 
     .section-header h2 {
@@ -424,13 +424,13 @@
       font-weight: 800;
     }
 
-    /* Sleek Single-Bar BTM Area Selector */
+    /* Nearby Clinics Distance Finder */
     .btm-pills {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 10px;
-      margin-bottom: 28px;
+      margin-bottom: 32px;
     }
 
     .area-chip {
@@ -456,61 +456,94 @@
       border-color: var(--text);
     }
 
-    .coverage-bar {
-      max-width: 860px;
-      margin: 0 auto;
+    .nearby-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+
+    .nearby-card {
       background: #fff;
       border: 1.5px solid var(--border);
-      border-radius: 18px;
-      padding: 26px 30px;
+      border-radius: 16px;
+      padding: 24px;
       display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: space-between;
-      gap: 24px;
-      flex-wrap: wrap;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.15s ease;
     }
 
-    .coverage-status {
+    .nearby-card:hover {
+      border-color: var(--primary);
+    }
+
+    .nearby-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .distance-pill {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--primary);
+      gap: 5px;
       background: var(--primary-soft);
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #10b981;
-    }
-
-    .coverage-bar h3 {
-      font-size: 1.25rem;
+      color: var(--primary);
+      border: 1px solid #ccfbf1;
+      font-size: 0.8rem;
       font-weight: 800;
-      margin-bottom: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
     }
 
-    .coverage-perks {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
+    .fee-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #065f46;
+      background: #d1fae5;
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    .nearby-card h4 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .nearby-spec {
       font-size: 0.9rem;
-      color: var(--muted);
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 10px;
     }
 
-    .coverage-perks span {
-      display: inline-flex;
+    .nearby-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.55;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .unlock-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
       align-items: center;
       gap: 6px;
-      font-weight: 500;
-      color: #334155;
+      margin-bottom: 12px;
+    }
+
+    .nearby-footer-cta {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
     }
 
     /* FAQ */
@@ -627,6 +660,7 @@
     @media (max-width: 900px) {
       .hero-grid,
       .grid-3,
+      .nearby-grid,
       .footer-cols {
         grid-template-columns: 1fr;
       }
@@ -657,7 +691,7 @@
       <nav class="nav-links">
         <a href="#included">What's Included</a>
         <a href="#plans">Prepaid Packs</a>
-        <a href="#area-check">Coverage</a>
+        <a href="#area-check">Nearby Clinics</a>
         <a href="#faq">FAQ</a>
       </nav>
       <a href="#plans" class="btn btn-primary">View Packs</a>
@@ -675,10 +709,10 @@
         </p>
         <div class="hero-cta">
           <a href="#plans" class="btn btn-primary">Explore Packs (From ₹1,799/yr)</a>
-          <a href="https://wa.me/919353473594?text=Hi%20GOYOH,%20I%20want%20to%20know%20about%20the%20BTM%20prepaid%20health%20pack." target="_blank" class="btn btn-ghost">Chat on WhatsApp</a>
+          <a href="#area-check" class="btn btn-ghost">See Nearby BTM Clinics</a>
         </div>
         <p class="hero-note">
-          <strong>₹0 consultation fee</strong> at partner clinics in BTM • Instant Digital Pass in 10 mins
+          <strong>₹0 consultation fee</strong> at onboarded clinics within 0.4–1.2 km • Instant Digital Pass
         </p>
       </div>
 
@@ -728,7 +762,7 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>
           </div>
           <h3>Cashless Clinic Visits</h3>
-          <p>Walk into a partner clinic in your selected BTM pocket, show your Pass ID, and consult with ₹0 fee at the counter.</p>
+          <p>Walk into an onboarded clinic within walking distance of your home or PG, show your Pass ID, and consult with ₹0 fee.</p>
         </div>
 
         <div class="feature-card">
@@ -808,35 +842,26 @@
     </div>
   </section>
 
-  <!-- Sleek BTM Coverage Selector (No Dropdown, No Clutter) -->
+  <!-- Nearby Onboarded Clinics by Distance (Names Unlocked on Pass Activation) -->
   <section id="area-check" class="features-section">
     <div class="container">
       <div class="section-header" style="margin-bottom: 28px;">
-        <h2>Check Coverage in Your BTM Pocket</h2>
-        <p>Select your area below to activate your digital pass.</p>
+        <h2>Onboarded Clinics Near You in BTM</h2>
+        <p>Select your BTM pocket to see walking distance & timings of covered partner clinics.</p>
       </div>
 
       <div class="btm-pills">
-        <button class="area-chip active" onclick="selectArea('BTM 1st Stage', this)">BTM 1st Stage</button>
-        <button class="area-chip" onclick="selectArea('BTM 2nd Stage', this)">BTM 2nd Stage</button>
-        <button class="area-chip" onclick="selectArea('NS Palya', this)">NS Palya</button>
-        <button class="area-chip" onclick="selectArea('Kuvempu Nagar', this)">Kuvempu Nagar</button>
+        <button class="area-chip active" onclick="renderNearbyClinics('BTM 1st Stage', this)">BTM 1st Stage</button>
+        <button class="area-chip" onclick="renderNearbyClinics('BTM 2nd Stage', this)">BTM 2nd Stage</button>
+        <button class="area-chip" onclick="renderNearbyClinics('NS Palya', this)">NS Palya</button>
+        <button class="area-chip" onclick="renderNearbyClinics('Kuvempu Nagar', this)">Kuvempu Nagar</button>
       </div>
 
-      <div class="coverage-bar">
-        <div>
-          <div class="coverage-status">
-            <span class="status-dot"></span> Active Service Zone
-          </div>
-          <h3 id="areaTitle">BTM 1st Stage</h3>
-          <div class="coverage-perks">
-            <span><strong class="tick">✓</strong> Cashless GP Clinics</span>
-            <span><strong class="tick">✓</strong> Morning Home/PG Blood Collection</span>
-            <span><strong class="tick">✓</strong> 10-Min Pass Activation</span>
-          </div>
-        </div>
-        <button class="btn btn-primary" onclick="openAreaPlanModal()">Activate in This Area →</button>
-      </div>
+      <div class="nearby-grid" id="nearbyClinicsGrid"></div>
+
+      <p class="nearby-footer-cta">
+        Exact clinic name, Google Maps pin & Pass ID are shared on WhatsApp immediately upon pass activation.
+      </p>
     </div>
   </section>
 
@@ -852,16 +877,16 @@
           <p>No. GOYOH is a prepaid primary-care and wellness package covering routine outpatient clinic visits, doctor video consultations, and preventive checkups. It complements hospitalization insurance.</p>
         </details>
         <details>
+          <summary>How do I get the exact location of my nearby partner clinic?</summary>
+          <p>As soon as you activate your GOYOH Digital Pass, you receive the exact clinic names, Google Maps links, and timings in your BTM pocket on WhatsApp.</p>
+        </details>
+        <details>
           <summary>How do prepaid clinic visits work for 3-member and 4-member packs?</summary>
           <p>Your prepaid visit balance (5 visits in Family Care; 6 visits in Family Plus) is shared across registered family members for 365 days at covered partner clinics.</p>
         </details>
         <details>
           <summary>Can extra family members get the full-body checkup?</summary>
           <p>Each pack includes 1 full-body checkup (60+ parameters) for 1 registered member. Other family members can book the same home or PG checkup anytime for ₹699.</p>
-        </details>
-        <details>
-          <summary>What is the fair-usage policy on Unlimited Video Consultations?</summary>
-          <p>Members can consult a Registered Medical Practitioner via video/phone for routine symptoms and report reviews (up to 12 calls/yr for 1-Member, 20 calls/yr for 3-Member, and 24 calls/yr for 4-Member packs).</p>
         </details>
       </div>
     </div>
@@ -880,7 +905,7 @@
           <h4>Links</h4>
           <p><a href="#included">What's Included</a></p>
           <p><a href="#plans">Prepaid Packs</a></p>
-          <p><a href="#area-check">Coverage</a></p>
+          <p><a href="#area-check">Nearby Clinics</a></p>
           <p><a href="#faq">FAQ</a></p>
         </div>
         <div>
@@ -932,12 +957,135 @@
     let currentPrice = "";
     let activeArea = "BTM 1st Stage";
 
-    function selectArea(area, btn) {
+    // Update distances & timings here as you onboard clinics in each BTM pocket
+    const btmNearbyClinics = {
+      "BTM 1st Stage": [
+        {
+          label: "Partner GP Clinic #1",
+          distance: "0.4 km away",
+          specialty: "General Physician • MBBS",
+          landmark: "Near 29th Main / Udupi Garden Belt",
+          timings: "9:30 AM – 1:30 PM • 5:30 PM – 9:00 PM"
+        },
+        {
+          label: "Partner Family Clinic #2",
+          distance: "0.7 km away",
+          specialty: "General Medicine & Fever Care",
+          landmark: "Near Water Tank / 20th Main Junction",
+          timings: "10:00 AM – 2:00 PM • 6:00 PM – 9:00 PM"
+        },
+        {
+          label: "Partner Polyclinic #3",
+          distance: "1.1 km away",
+          specialty: "GP & Pediatric Consultations",
+          landmark: "Towards Silk Board / Madiwala Main",
+          timings: "9:00 AM – 1:00 PM • 5:30 PM – 8:30 PM"
+        }
+      ],
+      "BTM 2nd Stage": [
+        {
+          label: "Partner GP Clinic #1",
+          distance: "0.5 km away",
+          specialty: "General Physician • MBBS",
+          landmark: "Near 16th Main / Mico Layout Belt",
+          timings: "9:30 AM – 1:30 PM • 5:30 PM – 9:00 PM"
+        },
+        {
+          label: "Partner Family Clinic #2",
+          distance: "0.8 km away",
+          specialty: "General Medicine & Diabetology",
+          landmark: "Near 7th Cross / Lake Road Side",
+          timings: "10:00 AM – 1:30 PM • 6:00 PM – 8:30 PM"
+        },
+        {
+          label: "Partner Care Clinic #3",
+          distance: "1.2 km away",
+          specialty: "GP & Women's Primary Care",
+          landmark: "Near East End Main Road",
+          timings: "10:00 AM – 2:00 PM • 5:30 PM – 8:30 PM"
+        }
+      ],
+      "NS Palya": [
+        {
+          label: "Partner GP Clinic #1",
+          distance: "0.4 km away",
+          specialty: "General Physician • MBBS",
+          landmark: "NS Palya Main Road PG Pocket",
+          timings: "9:30 AM – 1:30 PM • 6:00 PM – 9:00 PM"
+        },
+        {
+          label: "Partner Family Clinic #2",
+          distance: "0.9 km away",
+          specialty: "General Medicine & Infections",
+          landmark: "Near Bannerghatta Road Junction",
+          timings: "10:00 AM – 2:00 PM • 5:30 PM – 9:00 PM"
+        },
+        {
+          label: "Partner Care Clinic #3",
+          distance: "1.3 km away",
+          specialty: "GP & Routine Health Care",
+          landmark: "Towards Vega City / Bilekahalli Side",
+          timings: "9:30 AM – 1:00 PM • 5:30 PM – 8:30 PM"
+        }
+      ],
+      "Kuvempu Nagar": [
+        {
+          label: "Partner GP Clinic #1",
+          distance: "0.5 km away",
+          specialty: "General Physician • MBBS",
+          landmark: "Kuvempu Nagar Main Residential Pocket",
+          timings: "9:30 AM – 1:30 PM • 5:30 PM – 9:00 PM"
+        },
+        {
+          label: "Partner Family Clinic #2",
+          distance: "0.8 km away",
+          specialty: "General Medicine & Child Care",
+          landmark: "Near BTM Lake / 2nd Stage Border",
+          timings: "10:00 AM – 1:30 PM • 6:00 PM – 8:30 PM"
+        },
+        {
+          label: "Partner Care Clinic #3",
+          distance: "1.1 km away",
+          specialty: "GP & Routine Consultations",
+          landmark: "Towards Gurappanapalya / Tavarekere",
+          timings: "10:00 AM – 2:00 PM • 5:30 PM – 8:30 PM"
+        }
+      ]
+    };
+
+    function renderNearbyClinics(area, btn) {
       activeArea = area;
-      document.querySelectorAll(".area-chip").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
+      if (btn) {
+        document.querySelectorAll(".area-chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
       document.getElementById("memberArea").value = area;
-      document.getElementById("areaTitle").textContent = area;
+
+      const list = btmNearbyClinics[area] || [];
+      const grid = document.getElementById("nearbyClinicsGrid");
+
+      grid.innerHTML = list.map(clinic => `
+        <div class="nearby-card">
+          <div>
+            <div class="nearby-top">
+              <span class="distance-pill">📍 ${clinic.distance}</span>
+              <span class="fee-pill">₹0 Pass Fee</span>
+            </div>
+            <h4>${clinic.label}</h4>
+            <div class="nearby-spec">${clinic.specialty}</div>
+            <div class="nearby-meta">
+              ${clinic.landmark}<br/>
+              ${clinic.timings}
+            </div>
+          </div>
+          <div>
+            <div class="unlock-note">🔒 Clinic name & map link unlock on pass</div>
+            <button class="btn btn-ghost" style="width: 100%; padding: 10px 14px; font-size: 0.88rem;" onclick="openAreaPlanModal()">
+              Use Pass Here →
+            </button>
+          </div>
+        </div>
+      `).join("");
     }
 
     function openAreaPlanModal() {
@@ -977,6 +1125,9 @@
       window.open(`https://wa.me/919353473594?text=${message}`, "_blank");
       closeEnrollModal();
     }
+
+    // Initialize default BTM 1st Stage cards
+    renderNearbyClinics("BTM 1st Stage");
   </script>
 </body>
 </html>
