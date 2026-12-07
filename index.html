@@ -424,31 +424,6 @@
       font-weight: 800;
     }
 
-    /* B2B Box */
-    .b2b-box {
-      margin-top: 40px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-      flex-wrap: wrap;
-    }
-
-    .b2b-box h3 {
-      font-size: 1.25rem;
-      margin-bottom: 6px;
-    }
-
-    .b2b-box p {
-      color: var(--muted);
-      font-size: 0.95rem;
-      max-width: 620px;
-    }
-
     /* Area Selector Panel */
     .area-panel {
       max-width: 820px;
@@ -683,7 +658,7 @@
         <div class="eyebrow">Prepaid Annual Health Pack • BTM, Bengaluru</div>
         <h1>Pay Once. Use Everyday Healthcare All Year.</h1>
         <p class="hero-lead">
-          A simple prepaid pass for families, PG residents, and teams in BTM—covering cashless nearby clinic visits, a home full-body checkup, and unlimited doctor video calls.
+          A simple prepaid pass for families and PG residents in BTM—covering cashless nearby clinic visits, a home full-body checkup, and unlimited doctor video calls.
         </p>
         <div class="hero-cta">
           <a href="#plans" class="btn btn-primary">Explore Packs (From ₹1,799/yr)</a>
@@ -817,15 +792,6 @@
           <button class="btn btn-ghost" onclick="openEnrollModal('Family Plus Pack (4 Members)', '3999')">Select ₹3,999 Pack</button>
         </div>
       </div>
-
-      <!-- B2B Strip -->
-      <div class="b2b-box">
-        <div>
-          <h3>Prepaid Health Packs for Offices, Schools & Shops (10+ Staff)</h3>
-          <p>Cover your team with cashless clinic visits, annual full-body checkups, and doctor video calls starting at <strong>₹1,499/employee/year</strong> with a GST invoice.</p>
-        </div>
-        <button class="btn btn-primary" onclick="openEnrollModal('B2B Corporate Pack (10+ Seats)', '1499')">Request B2B Quote</button>
-      </div>
     </div>
   </section>
 
@@ -898,7 +864,7 @@
       <div class="footer-cols">
         <div>
           <h4>GOYOH Health Connect Pvt. Ltd.</h4>
-          <p>Prepaid neighborhood primary-care memberships connecting families, PG residents, and local businesses with trusted doctors and labs in Bengaluru.</p>
+          <p>Prepaid neighborhood primary-care memberships connecting families and PG residents with trusted doctors and labs in Bengaluru.</p>
           <p style="margin-top: 10px;">Office: Sonnenahalli, Kengeri, Bengaluru, Karnataka</p>
         </div>
         <div>
@@ -942,7 +908,7 @@
           <input type="text" id="memberArea" required value="BTM 1st Stage" />
         </div>
         <div class="field">
-          <label>Additional Member Names (If Family / Corporate)</label>
+          <label>Additional Member Names (If Family)</label>
           <input type="text" id="extraMembers" placeholder="e.g., Priya (32), Aarav (6)" />
         </div>
         <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">
@@ -1011,7 +977,7 @@
         `• Primary Name: ${name}\n` +
         `• Phone: ${phone}\n` +
         `• Area: ${area}\n` +
-        `• Family/Extra Members: ${extra}\n` +
+        `• Family Members: ${extra}\n` +
         `Please share the UPI payment link to activate my Digital Pass.`
       );
 
