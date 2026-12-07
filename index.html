@@ -424,21 +424,57 @@
       font-weight: 800;
     }
 
-    /* Nearby Clinics Distance Finder */
+    /* Live GPS & Area Finder */
+    .location-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .gps-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.22);
+      transition: all 0.18s ease;
+    }
+
+    .gps-btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .gps-status {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--primary);
+      min-height: 20px;
+      text-align: center;
+    }
+
     .btm-pills {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 10px;
-      margin-bottom: 32px;
     }
 
     .area-chip {
-      padding: 10px 20px;
+      padding: 9px 18px;
       border-radius: 999px;
       border: 1.5px solid var(--border);
       background: #fff;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       font-weight: 600;
       color: var(--muted);
       cursor: pointer;
@@ -493,9 +529,9 @@
       background: var(--primary-soft);
       color: var(--primary);
       border: 1px solid #ccfbf1;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 800;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
     }
 
@@ -709,10 +745,10 @@
         </p>
         <div class="hero-cta">
           <a href="#plans" class="btn btn-primary">Explore Packs (From ₹1,799/yr)</a>
-          <a href="#area-check" class="btn btn-ghost">See Nearby BTM Clinics</a>
+          <a href="#area-check" onclick="detectUserLocation()" class="btn btn-ghost">Find Clinics Near Me</a>
         </div>
         <p class="hero-note">
-          <strong>₹0 consultation fee</strong> at onboarded clinics within 0.4–1.2 km • Instant Digital Pass
+          <strong>₹0 consultation fee</strong> at onboarded clinics near you • Instant Digital Pass
         </p>
       </div>
 
@@ -842,25 +878,33 @@
     </div>
   </section>
 
-  <!-- Nearby Onboarded Clinics by Distance (Names Unlocked on Pass Activation) -->
+  <!-- Live GPS & Nearby Onboarded Clinics -->
   <section id="area-check" class="features-section">
     <div class="container">
-      <div class="section-header" style="margin-bottom: 28px;">
-        <h2>Onboarded Clinics Near You in BTM</h2>
-        <p>Select your BTM pocket to see walking distance & timings of covered partner clinics.</p>
+      <div class="section-header" style="margin-bottom: 24px;">
+        <h2>Onboarded Clinics Near Your Location</h2>
+        <p>Tap below to detect your GPS location and see exact distance to nearby partner clinics.</p>
       </div>
 
-      <div class="btm-pills">
-        <button class="area-chip active" onclick="renderNearbyClinics('BTM 1st Stage', this)">BTM 1st Stage</button>
-        <button class="area-chip" onclick="renderNearbyClinics('BTM 2nd Stage', this)">BTM 2nd Stage</button>
-        <button class="area-chip" onclick="renderNearbyClinics('NS Palya', this)">NS Palya</button>
-        <button class="area-chip" onclick="renderNearbyClinics('Kuvempu Nagar', this)">Kuvempu Nagar</button>
+      <div class="location-controls">
+        <button class="gps-btn" id="gpsBtn" onclick="detectUserLocation()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/></svg>
+          Use My Current Location
+        </button>
+        <div class="gps-status" id="gpsStatus">Showing BTM 1st Stage • Tap above for exact distance from you</div>
+
+        <div class="btm-pills">
+          <button class="area-chip active" onclick="selectManualArea('BTM 1st Stage', this)">BTM 1st Stage</button>
+          <button class="area-chip" onclick="selectManualArea('BTM 2nd Stage', this)">BTM 2nd Stage</button>
+          <button class="area-chip" onclick="selectManualArea('NS Palya', this)">NS Palya</button>
+          <button class="area-chip" onclick="selectManualArea('Kuvempu Nagar', this)">Kuvempu Nagar</button>
+        </div>
       </div>
 
       <div class="nearby-grid" id="nearbyClinicsGrid"></div>
 
       <p class="nearby-footer-cta">
-        Exact clinic name, Google Maps pin & Pass ID are shared on WhatsApp immediately upon pass activation.
+        Exact clinic name, Google Maps pin & Pass ID are sent on WhatsApp immediately upon pass activation.
       </p>
     </div>
   </section>
@@ -878,7 +922,7 @@
         </details>
         <details>
           <summary>How do I get the exact location of my nearby partner clinic?</summary>
-          <p>As soon as you activate your GOYOH Digital Pass, you receive the exact clinic names, Google Maps links, and timings in your BTM pocket on WhatsApp.</p>
+          <p>As soon as you activate your GOYOH Digital Pass, you receive the exact clinic names, Google Maps links, and timings near your location on WhatsApp.</p>
         </details>
         <details>
           <summary>How do prepaid clinic visits work for 3-member and 4-member packs?</summary>
@@ -938,7 +982,7 @@
           <input type="tel" id="memberPhone" required placeholder="10-digit mobile number" pattern="[0-9]{10}" />
         </div>
         <div class="field">
-          <label>Your BTM Area *</label>
+          <label>Your BTM Area / Landmark *</label>
           <input type="text" id="memberArea" required value="BTM 1st Stage" />
         </div>
         <div class="field">
@@ -956,147 +1000,185 @@
     let currentPlan = "";
     let currentPrice = "";
     let activeArea = "BTM 1st Stage";
+    let userCoords = null;
 
-    // Update distances & timings here as you onboard clinics in each BTM pocket
-    const btmNearbyClinics = {
-      "BTM 1st Stage": [
-        {
-          label: "Partner GP Clinic #1",
-          distance: "0.4 km away",
-          specialty: "General Physician • MBBS",
-          landmark: "Near 29th Main / Udupi Garden Belt",
-          timings: "9:30 AM – 1:30 PM • 5:30 PM – 9:00 PM"
-        },
-        {
-          label: "Partner Family Clinic #2",
-          distance: "0.7 km away",
-          specialty: "General Medicine & Fever Care",
-          landmark: "Near Water Tank / 20th Main Junction",
-          timings: "10:00 AM – 2:00 PM • 6:00 PM – 9:00 PM"
-        },
-        {
-          label: "Partner Polyclinic #3",
-          distance: "1.1 km away",
-          specialty: "GP & Pediatric Consultations",
-          landmark: "Towards Silk Board / Madiwala Main",
-          timings: "9:00 AM – 1:00 PM • 5:30 PM – 8:30 PM"
-        }
-      ],
-      "BTM 2nd Stage": [
-        {
-          label: "Partner GP Clinic #1",
-          distance: "0.5 km away",
-          specialty: "General Physician • MBBS",
-          landmark: "Near 16th Main / Mico Layout Belt",
-          timings: "9:30 AM – 1:30 PM • 5:30 PM – 9:00 PM"
-        },
-        {
-          label: "Partner Family Clinic #2",
-          distance: "0.8 km away",
-          specialty: "General Medicine & Diabetology",
-          landmark: "Near 7th Cross / Lake Road Side",
-          timings: "10:00 AM – 1:30 PM • 6:00 PM – 8:30 PM"
-        },
-        {
-          label: "Partner Care Clinic #3",
-          distance: "1.2 km away",
-          specialty: "GP & Women's Primary Care",
-          landmark: "Near East End Main Road",
-          timings: "10:00 AM – 2:00 PM • 5:30 PM – 8:30 PM"
-        }
-      ],
-      "NS Palya": [
-        {
-          label: "Partner GP Clinic #1",
-          distance: "0.4 km away",
-          specialty: "General Physician • MBBS",
-          landmark: "NS Palya Main Road PG Pocket",
-          timings: "9:30 AM – 1:30 PM • 6:00 PM – 9:00 PM"
-        },
-        {
-          label: "Partner Family Clinic #2",
-          distance: "0.9 km away",
-          specialty: "General Medicine & Infections",
-          landmark: "Near Bannerghatta Road Junction",
-          timings: "10:00 AM – 2:00 PM • 5:30 PM – 9:00 PM"
-        },
-        {
-          label: "Partner Care Clinic #3",
-          distance: "1.3 km away",
-          specialty: "GP & Routine Health Care",
-          landmark: "Towards Vega City / Bilekahalli Side",
-          timings: "9:30 AM – 1:00 PM • 5:30 PM – 8:30 PM"
-        }
-      ],
-      "Kuvempu Nagar": [
-        {
-          label: "Partner GP Clinic #1",
-          distance: "0.5 km away",
-          specialty: "General Physician • MBBS",
-          landmark: "Kuvempu Nagar Main Residential Pocket",
-          timings: "9:30 AM – 1:30 PM • 5:30 PM – 9:00 PM"
-        },
-        {
-          label: "Partner Family Clinic #2",
-          distance: "0.8 km away",
-          specialty: "General Medicine & Child Care",
-          landmark: "Near BTM Lake / 2nd Stage Border",
-          timings: "10:00 AM – 1:30 PM • 6:00 PM – 8:30 PM"
-        },
-        {
-          label: "Partner Care Clinic #3",
-          distance: "1.1 km away",
-          specialty: "GP & Routine Consultations",
-          landmark: "Towards Gurappanapalya / Tavarekere",
-          timings: "10:00 AM – 2:00 PM • 5:30 PM – 8:30 PM"
-        }
-      ]
+    // Master list of onboarded BTM clinics with real GPS coordinates (clinic names stay private)
+    const onboardedClinics = [
+      {
+        id: 1,
+        area: "BTM 1st Stage",
+        lat: 12.9166,
+        lng: 77.6101,
+        specialty: "General Physician • MBBS",
+        landmark: "29th Main / Udupi Garden Belt, BTM 1st Stage",
+        timings: "9:30 AM – 1:30 PM • 5:30 PM – 9:00 PM"
+      },
+      {
+        id: 2,
+        area: "BTM 1st Stage",
+        lat: 12.9189,
+        lng: 77.6142,
+        specialty: "General Medicine & Fever Care",
+        landmark: "Water Tank / 20th Main Junction, BTM 1st Stage",
+        timings: "10:00 AM – 2:00 PM • 6:00 PM – 9:00 PM"
+      },
+      {
+        id: 3,
+        area: "BTM 2nd Stage",
+        lat: 12.9122,
+        lng: 77.6085,
+        specialty: "General Physician • MBBS",
+        landmark: "16th Main / Mico Layout Belt, BTM 2nd Stage",
+        timings: "9:30 AM – 1:30 PM • 5:30 PM – 9:00 PM"
+      },
+      {
+        id: 4,
+        area: "BTM 2nd Stage",
+        lat: 12.9095,
+        lng: 77.6048,
+        specialty: "General Medicine & Diabetology",
+        landmark: "7th Cross / Lake Road Side, BTM 2nd Stage",
+        timings: "10:00 AM – 1:30 PM • 6:00 PM – 8:30 PM"
+      },
+      {
+        id: 5,
+        area: "NS Palya",
+        lat: 12.9068,
+        lng: 77.6019,
+        specialty: "General Physician • MBBS",
+        landmark: "NS Palya Main Road PG Pocket",
+        timings: "9:30 AM – 1:30 PM • 6:00 PM – 9:00 PM"
+      },
+      {
+        id: 6,
+        area: "Kuvempu Nagar",
+        lat: 12.9141,
+        lng: 77.6032,
+        specialty: "General Medicine & Child Care",
+        landmark: "Kuvempu Nagar Main Residential Pocket",
+        timings: "9:30 AM – 1:30 PM • 5:30 PM – 9:00 PM"
+      }
+    ];
+
+    // Approximate pocket centers for fallback when GPS is not enabled
+    const areaCenters = {
+      "BTM 1st Stage": { lat: 12.9172, lng: 77.6115 },
+      "BTM 2nd Stage": { lat: 12.9112, lng: 77.6072 },
+      "NS Palya": { lat: 12.9065, lng: 77.6015 },
+      "Kuvempu Nagar": { lat: 12.9140, lng: 77.6035 }
     };
 
-    function renderNearbyClinics(area, btn) {
-      activeArea = area;
-      if (btn) {
-        document.querySelectorAll(".area-chip").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
+    // Haversine formula to calculate distance in km
+    function getDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function renderClinicsFromPoint(lat, lng, isLiveGps) {
+      const withDistance = onboardedClinics.map(clinic => {
+        const km = getDistanceKm(lat, lng, clinic.lat, clinic.lng);
+        return { ...clinic, distanceKm: km };
+      });
+
+      withDistance.sort((a, b) => a.distanceKm - b.distanceKm);
+      const nearestThree = withDistance.slice(0, 3);
+
+      if (isLiveGps && nearestThree.length > 0) {
+        activeArea = nearestThree[0].area;
+        document.getElementById("memberArea").value = `${activeArea} (GPS Verified)`;
+        document.querySelectorAll(".area-chip").forEach(btn => {
+          btn.classList.toggle("active", btn.textContent.trim() === activeArea);
+        });
       }
-      document.getElementById("memberArea").value = area;
 
-      const list = btmNearbyClinics[area] || [];
       const grid = document.getElementById("nearbyClinicsGrid");
+      grid.innerHTML = nearestThree.map((clinic, idx) => {
+        const displayDist = clinic.distanceKm < 0.2
+          ? "0.2 km away"
+          : `${clinic.distanceKm.toFixed(1)} km away`;
 
-      grid.innerHTML = list.map(clinic => `
-        <div class="nearby-card">
-          <div>
-            <div class="nearby-top">
-              <span class="distance-pill">📍 ${clinic.distance}</span>
-              <span class="fee-pill">₹0 Pass Fee</span>
+        return `
+          <div class="nearby-card">
+            <div>
+              <div class="nearby-top">
+                <span class="distance-pill">📍 ${displayDist}</span>
+                <span class="fee-pill">₹0 Pass Fee</span>
+              </div>
+              <h4>Partner GP Clinic #${idx + 1}</h4>
+              <div class="nearby-spec">${clinic.specialty}</div>
+              <div class="nearby-meta">
+                ${clinic.landmark}<br/>
+                ${clinic.timings}
+              </div>
             </div>
-            <h4>${clinic.label}</h4>
-            <div class="nearby-spec">${clinic.specialty}</div>
-            <div class="nearby-meta">
-              ${clinic.landmark}<br/>
-              ${clinic.timings}
+            <div>
+              <div class="unlock-note">🔒 Clinic name & map link unlock on pass</div>
+              <button class="btn btn-ghost" style="width: 100%; padding: 10px 14px; font-size: 0.88rem;" onclick="openAreaPlanModal()">
+                Use Pass Here →
+              </button>
             </div>
           </div>
-          <div>
-            <div class="unlock-note">🔒 Clinic name & map link unlock on pass</div>
-            <button class="btn btn-ghost" style="width: 100%; padding: 10px 14px; font-size: 0.88rem;" onclick="openAreaPlanModal()">
-              Use Pass Here →
-            </button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
+    }
+
+    function detectUserLocation() {
+      const statusEl = document.getElementById("gpsStatus");
+      const btnEl = document.getElementById("gpsBtn");
+
+      if (!navigator.geolocation) {
+        statusEl.textContent = "GPS not supported on this browser — select your BTM pocket below.";
+        return;
+      }
+
+      statusEl.textContent = "Fetching your exact location...";
+      btnEl.disabled = true;
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          btnEl.disabled = false;
+          userCoords = {
+            lat: position.coords.latitude,
+            lng: position.coords.longitude
+          };
+          statusEl.textContent = "✓ Live location detected — sorted by closest onboarded clinics";
+          renderClinicsFromPoint(userCoords.lat, userCoords.lng, true);
+        },
+        (error) => {
+          btnEl.disabled = false;
+          statusEl.textContent = "Location permission denied — select your BTM pocket below:";
+          const fallback = areaCenters[activeArea];
+          renderClinicsFromPoint(fallback.lat, fallback.lng, false);
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+      );
+    }
+
+    function selectManualArea(area, btn) {
+      activeArea = area;
+      userCoords = null;
+      document.querySelectorAll(".area-chip").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.getElementById("memberArea").value = area;
+      document.getElementById("gpsStatus").textContent = `Showing onboarded clinics near ${area}`;
+      const center = areaCenters[area];
+      renderClinicsFromPoint(center.lat, center.lng, false);
     }
 
     function openAreaPlanModal() {
-      document.getElementById("memberArea").value = activeArea;
       openEnrollModal("Family Care Pack (3 Members)", "2999");
     }
 
     function openEnrollModal(plan, price) {
       currentPlan = plan;
       currentPrice = price;
-      document.getElementById("memberArea").value = activeArea;
       document.getElementById("selectedPlanLabel").textContent = `${plan} — ₹${price}/year`;
       document.getElementById("enrollModal").classList.add("open");
     }
@@ -1111,13 +1193,16 @@
       const phone = document.getElementById("memberPhone").value.trim();
       const area = document.getElementById("memberArea").value.trim();
       const extra = document.getElementById("extraMembers").value.trim() || "None";
+      const gpsNote = userCoords
+        ? `\n• GPS Pin: https://maps.google.com/?q=${userCoords.lat.toFixed(5)},${userCoords.lng.toFixed(5)}`
+        : "";
 
       const message = encodeURIComponent(
         `Hi GOYOH! I want to buy a prepaid annual health pack:\n` +
         `• Plan: ${currentPlan} (₹${currentPrice}/yr)\n` +
         `• Primary Name: ${name}\n` +
         `• Phone: ${phone}\n` +
-        `• Area: ${area}\n` +
+        `• Area: ${area}${gpsNote}\n` +
         `• Family Members: ${extra}\n` +
         `Please share the UPI payment link to activate my Digital Pass.`
       );
@@ -1126,8 +1211,8 @@
       closeEnrollModal();
     }
 
-    // Initialize default BTM 1st Stage cards
-    renderNearbyClinics("BTM 1st Stage");
+    // Load default BTM 1st Stage clinics on page open
+    renderClinicsFromPoint(areaCenters["BTM 1st Stage"].lat, areaCenters["BTM 1st Stage"].lng, false);
   </script>
 </body>
 </html>
