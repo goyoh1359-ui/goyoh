@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GOYOH | Prepaid Annual Primary Care Package in Bengaluru</title>
-  <meta name="description" content="Pay once for the year. Get cashless neighborhood clinic visits, 1 home full-body checkup, and unlimited doctor video calls starting at ₹1,799/year." />
+  <title>GOYOH | Prepaid Annual Primary Care Package in BTM, Bengaluru</title>
+  <meta name="description" content="Pay once for the year in BTM Layout. Cashless nearby clinic visits, 1 home full-body checkup, and unlimited doctor video calls starting at ₹1,799/year." />
   <style>
     :root {
       --primary: #0f766e;
@@ -449,75 +449,80 @@
       max-width: 620px;
     }
 
-    /* Clinics */
-    .filter-row {
+    /* Area Selector Panel */
+    .area-panel {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.04);
+    }
+
+    .area-select-row {
       display: flex;
-      justify-content: center;
-      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 32px;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 24px;
     }
 
-    .chip {
-      padding: 8px 18px;
+    .area-chip {
+      padding: 10px 18px;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--muted);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
       cursor: pointer;
+      transition: all 0.15s ease;
     }
 
-    .chip.active {
-      background: var(--text);
+    .area-chip.active {
+      background: var(--primary);
       color: #fff;
-      border-color: var(--text);
+      border-color: var(--primary);
     }
 
-    .clinic-card {
+    .area-dropdown-wrap {
+      max-width: 420px;
+      margin: 0 auto 24px;
+    }
+
+    .area-dropdown-wrap select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
       background: #fff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+    }
+
+    .area-summary-box {
+      background: var(--primary-soft);
+      border: 1px solid #ccfbf1;
+      border-radius: 14px;
       padding: 24px;
       display: flex;
-      flex-direction: column;
+      align-items: center;
       justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
     }
 
-    .area-badge {
-      display: inline-block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--primary);
-      background: var(--primary-soft);
-      padding: 4px 10px;
-      border-radius: 6px;
-      margin-bottom: 10px;
+    .area-summary-box h3 {
+      font-size: 1.2rem;
+      color: var(--text);
+      margin-bottom: 6px;
     }
 
-    .clinic-card h4 {
-      font-size: 1.1rem;
-      margin-bottom: 4px;
-    }
-
-    .clinic-doc {
-      font-size: 0.9rem;
-      font-weight: 600;
+    .area-summary-box p {
+      font-size: 0.93rem;
       color: #334155;
-      margin-bottom: 8px;
-    }
-
-    .clinic-info {
-      font-size: 0.86rem;
-      color: var(--muted);
-      margin-bottom: 16px;
-    }
-
-    .link-arrow {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--primary);
     }
 
     /* FAQ */
@@ -664,7 +669,7 @@
       <nav class="nav-links">
         <a href="#included">What's Included</a>
         <a href="#plans">Prepaid Packs</a>
-        <a href="#clinics">Partner Clinics</a>
+        <a href="#area-check">Select Area</a>
         <a href="#faq">FAQ</a>
       </nav>
       <a href="#plans" class="btn btn-primary">View Packs</a>
@@ -675,17 +680,17 @@
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <div class="eyebrow">Prepaid Annual Health Pack • Bengaluru</div>
+        <div class="eyebrow">Prepaid Annual Health Pack • BTM, Bengaluru</div>
         <h1>Pay Once. Use Everyday Healthcare All Year.</h1>
         <p class="hero-lead">
-          A simple prepaid pass for families and PG residents in Kengeri & RR Nagar—covering nearby clinic visits, a home full-body checkup, and unlimited doctor video calls.
+          A simple prepaid pass for families, PG residents, and teams in BTM—covering cashless nearby clinic visits, a home full-body checkup, and unlimited doctor video calls.
         </p>
         <div class="hero-cta">
           <a href="#plans" class="btn btn-primary">Explore Packs (From ₹1,799/yr)</a>
-          <a href="https://wa.me/919999999999?text=Hi%20GOYOH,%20I%20want%20to%20know%20about%20the%20prepaid%20health%20pack." target="_blank" class="btn btn-ghost">Chat on WhatsApp</a>
+          <a href="#area-check" class="btn btn-ghost">Select Your BTM Area</a>
         </div>
         <p class="hero-note">
-          <strong>₹0 consultation fee</strong> at 15+ partner clinics • Instant Digital Pass in 10 mins
+          <strong>₹0 consultation fee</strong> at partner clinics in BTM • Instant Digital Pass in 10 mins
         </p>
       </div>
 
@@ -714,14 +719,14 @@
         </div>
 
         <div class="pass-bottom">
-          <span>Valid 365 Days • Kengeri & RR Nagar</span>
-          <span>ID: GYH-2026</span>
+          <span>Valid 365 Days • BTM Coverage</span>
+          <span>ID: GYH-BTM-01</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- What's Included (Clean SVG Icons, Plenty of White Space) -->
+  <!-- What's Included -->
   <section id="included" class="features-section">
     <div class="container">
       <div class="section-header">
@@ -735,7 +740,7 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>
           </div>
           <h3>Cashless Clinic Visits</h3>
-          <p>Walk into any 15+ partner clinics near your home or PG, show your Pass ID, and consult with ₹0 fee at the counter.</p>
+          <p>Walk into a partner clinic in your selected BTM pocket, show your Pass ID, and consult with ₹0 fee at the counter.</p>
         </div>
 
         <div class="feature-card">
@@ -743,7 +748,7 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
           </div>
           <h3>Home Full-Body Checkup</h3>
-          <p>60+ lab parameters (CBC, Blood Sugar, HbA1c, Thyroid, Liver, Kidney, Cholesterol) with free morning home collection.</p>
+          <p>60+ lab parameters (CBC, Blood Sugar, HbA1c, Thyroid, Liver, Kidney, Cholesterol) with free morning home or PG sample collection.</p>
         </div>
 
         <div class="feature-card">
@@ -751,7 +756,7 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
           </div>
           <h3>Unlimited Doctor Video Calls</h3>
-          <p>Connect with a qualified doctor from home for fever, cold, stomach infections, or a free review of your blood test report.</p>
+          <p>Connect with a qualified doctor from home or your PG for fever, cold, stomach issues, or a free review of your blood test report.</p>
         </div>
       </div>
     </div>
@@ -762,19 +767,19 @@
     <div class="container">
       <div class="section-header">
         <h2>Choose Your Prepaid Pack</h2>
-        <p>Pay once upfront. Activate your family or PG pass on WhatsApp within 10 minutes.</p>
+        <p>Pay once upfront. Activate your PG or family pass on WhatsApp within 10 minutes.</p>
       </div>
 
       <div class="grid-3">
         <!-- 1 Member -->
         <div class="plan-card">
-          <div class="plan-tag">1 Person • PG & Singles</div>
+          <div class="plan-tag">1 Person • PGs & Singles</div>
           <div class="plan-title">Individual Pack</div>
           <div class="plan-amount">₹1,799 <span>/ yr</span></div>
           <div class="plan-caption">~₹150/month • 1 Registered Member</div>
           <ul class="plan-list">
             <li><span class="tick">✓</span><span><strong>3 Prepaid Clinic Visits</strong> (₹0 at clinic)</span></li>
-            <li><span class="tick">✓</span><span><strong>1 Full-Body Checkup</strong> (60+ tests at home)</span></li>
+            <li><span class="tick">✓</span><span><strong>1 Full-Body Checkup</strong> (60+ tests at home/PG)</span></li>
             <li><span class="tick">✓</span><span><strong>Unlimited Video Consults</strong> (up to 12/yr FUP)</span></li>
             <li><span class="tick">✓</span><span>Up to 15% discount on extra lab tests</span></li>
           </ul>
@@ -824,80 +829,37 @@
     </div>
   </section>
 
-  <!-- Partner Clinics -->
-  <section id="clinics" class="features-section">
+  <!-- Area Selector Section (No Clinic Names) -->
+  <section id="area-check" class="features-section">
     <div class="container">
       <div class="section-header">
-        <h2>Nearby Partner Clinics</h2>
-        <p>Show your GOYOH Digital Pass at any listed clinic—zero consultation bill at the desk.</p>
+        <h2>Select Your Area in BTM</h2>
+        <p>Choose your pocket to see prepaid primary-care coverage and start your activation.</p>
       </div>
 
-      <div class="filter-row">
-        <button class="chip active" onclick="filterClinics('all', this)">All Areas</button>
-        <button class="chip" onclick="filterClinics('Kengeri', this)">Kengeri</button>
-        <button class="chip" onclick="filterClinics('RR Nagar', this)">RR Nagar</button>
-        <button class="chip" onclick="filterClinics('Nagarbhavi', this)">Nagarbhavi</button>
-      </div>
-
-      <div class="grid-3" id="clinicGrid">
-        <div class="clinic-card" data-area="Kengeri">
-          <div>
-            <span class="area-badge">Kengeri Satellite Town</span>
-            <h4>Sri Sai Family Clinic</h4>
-            <div class="clinic-doc">Dr. Ramesh Kumar (MBBS) • General Physician</div>
-            <div class="clinic-info">9:30 AM – 1:30 PM, 5:30 PM – 9:00 PM<br/>Near Kengeri Bus Terminal</div>
-          </div>
-          <a href="https://maps.google.com/?q=Kengeri+Bengaluru" target="_blank" class="link-arrow">Open in Maps →</a>
+      <div class="area-panel">
+        <div class="area-select-row">
+          <button class="area-chip active" onclick="selectArea('BTM 1st Stage', this)">BTM 1st Stage</button>
+          <button class="area-chip" onclick="selectArea('BTM 2nd Stage', this)">BTM 2nd Stage</button>
+          <button class="area-chip" onclick="selectArea('NS Palya', this)">NS Palya</button>
+          <button class="area-chip" onclick="selectArea('Kuvempu Nagar', this)">Kuvempu Nagar</button>
         </div>
 
-        <div class="clinic-card" data-area="Kengeri">
-          <div>
-            <span class="area-badge">Kengeri Upanagara</span>
-            <h4>Arogya Child & Adult Care</h4>
-            <div class="clinic-doc">Dr. Kavitha Rao (MBBS, DCH) • Pediatrician & GP</div>
-            <div class="clinic-info">10:00 AM – 2:00 PM, 6:00 PM – 8:30 PM<br/>80 Feet Road, Kengeri</div>
-          </div>
-          <a href="https://maps.google.com/?q=Kengeri+Upanagara+Bengaluru" target="_blank" class="link-arrow">Open in Maps →</a>
+        <div class="area-dropdown-wrap">
+          <select id="areaSelect" onchange="handleDropdownArea(this.value)">
+            <option value="BTM 1st Stage">Selected Area: BTM 1st Stage</option>
+            <option value="BTM 2nd Stage">Selected Area: BTM 2nd Stage</option>
+            <option value="NS Palya">Selected Area: NS Palya</option>
+            <option value="Kuvempu Nagar">Selected Area: Kuvempu Nagar</option>
+          </select>
         </div>
 
-        <div class="clinic-card" data-area="RR Nagar">
+        <div class="area-summary-box">
           <div>
-            <span class="area-badge">RR Nagar</span>
-            <h4>Rajarajeshwari Polyclinic</h4>
-            <div class="clinic-doc">Dr. Suresh Hegde (MBBS, MD) • General Medicine</div>
-            <div class="clinic-info">9:00 AM – 1:00 PM, 5:00 PM – 8:30 PM<br/>BEML Layout 3rd Stage, RR Nagar</div>
+            <h3 id="areaTitle">Prepaid Coverage Active — BTM 1st Stage</h3>
+            <p id="areaDesc">Cashless local clinic visits, free morning home/PG sample collection for your annual full-body checkup, and unlimited doctor video calls are available for residents in BTM 1st Stage.</p>
           </div>
-          <a href="https://maps.google.com/?q=RR+Nagar+Bengaluru" target="_blank" class="link-arrow">Open in Maps →</a>
-        </div>
-
-        <div class="clinic-card" data-area="RR Nagar">
-          <div>
-            <span class="area-badge">RR Nagar</span>
-            <h4>Namma Mane Health Clinic</h4>
-            <div class="clinic-doc">Dr. Ananya Sharma (MBBS) • Family Physician</div>
-            <div class="clinic-info">10:00 AM – 1:30 PM, 5:30 PM – 9:00 PM<br/>Ideal Homes Township, RR Nagar</div>
-          </div>
-          <a href="https://maps.google.com/?q=Ideal+Homes+RR+Nagar+Bengaluru" target="_blank" class="link-arrow">Open in Maps →</a>
-        </div>
-
-        <div class="clinic-card" data-area="Nagarbhavi">
-          <div>
-            <span class="area-badge">Nagarbhavi</span>
-            <h4>Spandana Primary Care Clinic</h4>
-            <div class="clinic-doc">Dr. Prakash Gowda (MBBS) • General Physician</div>
-            <div class="clinic-info">9:30 AM – 1:30 PM, 6:00 PM – 9:00 PM<br/>Nagarbhavi 2nd Stage</div>
-          </div>
-          <a href="https://maps.google.com/?q=Nagarbhavi+Bengaluru" target="_blank" class="link-arrow">Open in Maps →</a>
-        </div>
-
-        <div class="clinic-card" data-area="Nagarbhavi">
-          <div>
-            <span class="area-badge">Nagarbhavi / Ullal</span>
-            <h4>CarePlus Neighborhood Clinic</h4>
-            <div class="clinic-doc">Dr. Meena Nair (MBBS) • General & Women's Health</div>
-            <div class="clinic-info">10:00 AM – 2:00 PM, 5:30 PM – 8:30 PM<br/>Ullal Main Road</div>
-          </div>
-          <a href="https://maps.google.com/?q=Ullal+Main+Road+Bengaluru" target="_blank" class="link-arrow">Open in Maps →</a>
+          <button class="btn btn-primary" onclick="openAreaPlanModal()">Get Pass for This Area</button>
         </div>
       </div>
     </div>
@@ -916,11 +878,11 @@
         </details>
         <details>
           <summary>How do prepaid clinic visits work for 3-member and 4-member packs?</summary>
-          <p>Your prepaid visit balance (5 visits in Family Care; 6 visits in Family Plus) is shared across registered family members for 365 days at any listed GOYOH partner clinic.</p>
+          <p>Your prepaid visit balance (5 visits in Family Care; 6 visits in Family Plus) is shared across registered family members for 365 days at covered partner clinics.</p>
         </details>
         <details>
           <summary>Can extra family members get the full-body checkup?</summary>
-          <p>Each pack includes 1 full-body checkup (60+ parameters) for 1 registered member. Other family members can book the same home checkup anytime for ₹699.</p>
+          <p>Each pack includes 1 full-body checkup (60+ parameters) for 1 registered member. Other family members can book the same home or PG checkup anytime for ₹699.</p>
         </details>
         <details>
           <summary>What is the fair-usage policy on Unlimited Video Consultations?</summary>
@@ -943,7 +905,7 @@
           <h4>Links</h4>
           <p><a href="#included">What's Included</a></p>
           <p><a href="#plans">Prepaid Packs</a></p>
-          <p><a href="#clinics">Partner Clinics</a></p>
+          <p><a href="#area-check">Select Area</a></p>
           <p><a href="#faq">FAQ</a></p>
         </div>
         <div>
@@ -954,7 +916,7 @@
         </div>
       </div>
       <div class="legal">
-        <strong>Disclosure:</strong> GOYOH is a prepaid outpatient primary-care and preventive wellness membership package and is not an insurance product under IRDAI. In-person consultations are valid at listed partner clinics subject to plan visit limits. Teleconsultations are provided by Registered Medical Practitioners in accordance with Indian telemedicine guidelines and are not for medical emergencies.
+        <strong>Disclosure:</strong> GOYOH is a prepaid outpatient primary-care and preventive wellness membership package and is not an insurance product under IRDAI. In-person consultations are valid at covered partner clinics subject to plan visit limits. Teleconsultations are provided by Registered Medical Practitioners in accordance with Indian telemedicine guidelines and are not for medical emergencies.
       </div>
     </div>
   </footer>
@@ -976,8 +938,8 @@
           <input type="tel" id="memberPhone" required placeholder="10-digit mobile number" pattern="[0-9]{10}" />
         </div>
         <div class="field">
-          <label>Your Bengaluru Area *</label>
-          <input type="text" id="memberArea" required placeholder="e.g., Kengeri, RR Nagar, Nagarbhavi" />
+          <label>Your BTM Area *</label>
+          <input type="text" id="memberArea" required value="BTM 1st Stage" />
         </div>
         <div class="field">
           <label>Additional Member Names (If Family / Corporate)</label>
@@ -993,29 +955,47 @@
   <script>
     let currentPlan = "";
     let currentPrice = "";
+    let activeArea = "BTM 1st Stage";
+
+    function selectArea(area, btn) {
+      activeArea = area;
+      document.querySelectorAll(".area-chip").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.getElementById("areaSelect").value = area;
+      document.getElementById("memberArea").value = area;
+      updateAreaSummary(area);
+    }
+
+    function handleDropdownArea(area) {
+      activeArea = area;
+      document.querySelectorAll(".area-chip").forEach(b => {
+        b.classList.toggle("active", b.textContent.trim() === area);
+      });
+      document.getElementById("memberArea").value = area;
+      updateAreaSummary(area);
+    }
+
+    function updateAreaSummary(area) {
+      document.getElementById("areaTitle").textContent = `Prepaid Coverage Active — ${area}`;
+      document.getElementById("areaDesc").textContent =
+        `Cashless local clinic visits, free morning home/PG sample collection for your annual full-body checkup, and unlimited doctor video calls are available for residents in ${area}.`;
+    }
+
+    function openAreaPlanModal() {
+      document.getElementById("memberArea").value = activeArea;
+      openEnrollModal("Family Care Pack (3 Members)", "2999");
+    }
 
     function openEnrollModal(plan, price) {
       currentPlan = plan;
       currentPrice = price;
+      document.getElementById("memberArea").value = activeArea;
       document.getElementById("selectedPlanLabel").textContent = `${plan} — ₹${price}/year`;
       document.getElementById("enrollModal").classList.add("open");
     }
 
     function closeEnrollModal() {
       document.getElementById("enrollModal").classList.remove("open");
-    }
-
-    function filterClinics(area, btn) {
-      document.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-
-      document.querySelectorAll(".clinic-card").forEach(card => {
-        if (area === "all" || card.dataset.area === area) {
-          card.style.display = "flex";
-        } else {
-          card.style.display = "none";
-        }
-      });
     }
 
     function submitEnrollment(e) {
