@@ -42,14 +42,22 @@ rules_version = '2';
 //
 // Collection: members
 // Document ID: {memberId} (Pass ID / memberCode, e.g. GYH-BTM-001 or GYH-BTM-101)
-// Supports two coexisting schemas in goyoh-prepaid-ops:
-//   (A) goyoh-admin-ops schema:
+// Supports unified schema plus legacy coexisting schemas in goyoh-prepaid-ops:
+//   (Unified) goyoh-admin-ops enrollMember + /clinic reception unified schema:
+//       passId, memberCode, primaryName, name, phone, btmArea, area, planTier,
+//       planLabel, b2bSubTier, b2bOrgName, seatCount, amountPaid, coveredMembers,
+//       extraMembers, startDate, expiryDate, expiresAt, clinicVisitsTotal,
+//       clinicVisitsUsed, visitsTotal, visitsRemaining, visitsUsed, videoCallsTotal,
+//       videoCallsUsed, videoLimit, videoUsed, checkupsIncluded, checkupStatus,
+//       checkupScheduledDate, checkupCompletedDate, checkupLabName, checkupLabCost,
+//       reportReviewCallDone, referralCode, active, createdAt, updatedAt
+//   (A) Legacy goyoh-admin-ops schema:
 //       memberCode, primaryName, phone, btmArea, planTier, b2bSubTier, b2bOrgName,
 //       seatCount, amountPaid, coveredMembers, startDate, expiryDate,
 //       clinicVisitsTotal, clinicVisitsUsed, videoCallsTotal, videoCallsUsed,
 //       checkupStatus, checkupScheduledDate, checkupCompletedDate, checkupLabName,
 //       checkupLabCost, reportReviewCallDone, createdAt, updatedAt
-//   (B) razorpayWebhook / /clinic reception schema (provisioned via Admin SDK):
+//   (B) Legacy razorpayWebhook / /clinic reception schema (Admin SDK):
 //       passId, memberCode, name, phone, area, extraMembers, planTier, planLabel,
 //       amountPaid, visitsTotal, visitsRemaining, visitsUsed, videoLimit, videoUsed,
 //       checkupsIncluded, checkupStatus, referralCode, active, razorpayPaymentId,
@@ -75,11 +83,11 @@ rules_version = '2';
 // Document ID: {paymentId}
 // Access: All client reads and writes strictly denied.
 //
-// Collection: counters (goyoh-admin-ops)
-// Document ID: memberSequence (only 'memberSequence' permitted for client writes;
-//   'memberPassSequence' is managed exclusively by Cloud Functions Admin SDK)
+// Collection: counters (goyoh-admin-ops + unified pass sequence)
+// Document ID: memberSequence | memberPassSequence
 // Fields:
-//   - lastNumber: int (required, >= 1, <= 10000000; increments by +1 on update)
+//   - lastNumber: int (required, >= 1, <= 10000000; memberSequence starts at 1,
+//       memberPassSequence starts >= 101; increments by +1 on update, or 101 if < 100)
 //   - updatedAt: timestamp (required, == request.time)
 //
 // Collection: partnerClinics (goyoh-admin-ops)
@@ -335,25 +343,268 @@ service cloud.firestore {
         data.updatedAt == request.time;
     }
 
+    // Unified Member Schema (goyoh-admin-ops enrollMember + /clinic reception)
+    function isValidUnifiedMember(data, memberId) {
+      return hasOnlyAllowedFields([
+          'passId', 'memberCode', 'primaryName', 'name', 'phone', 'btmArea', 'area',
+          'planTier', 'planLabel', 'b2bSubTier', 'b2bOrgName', 'seatCount',
+          'amountPaid', 'coveredMembers', 'extraMembers', 'startDate', 'expiryDate',
+          'expiresAt', 'clinicVisitsTotal', 'clinicVisitsUsed', 'visitsTotal',
+          'visitsRemaining', 'visitsUsed', 'videoCallsTotal', 'videoCallsUsed',
+          'videoLimit', 'videoUsed', 'checkupsIncluded', 'checkupStatus',
+          'checkupScheduledDate', 'checkupCompletedDate', 'checkupLabName',
+          'checkupLabCost', 'reportReviewCallDone', 'referralCode', 'active',
+          'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'passId', 'memberCode', 'primaryName', 'name', 'phone', 'btmArea', 'area',
+          'planTier', 'planLabel', 'b2bSubTier', 'b2bOrgName', 'seatCount',
+          'amountPaid', 'coveredMembers', 'extraMembers', 'startDate', 'expiryDate',
+          'expiresAt', 'clinicVisitsTotal', 'clinicVisitsUsed', 'visitsTotal',
+          'visitsRemaining', 'visitsUsed', 'videoCallsTotal', 'videoCallsUsed',
+          'videoLimit', 'videoUsed', 'checkupsIncluded', 'checkupStatus',
+          'checkupScheduledDate', 'checkupCompletedDate', 'checkupLabName',
+          'checkupLabCost', 'reportReviewCallDone', 'referralCode', 'active',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.passId is string &&
+        data.passId == memberId &&
+        data.passId.matches('^GYH-BTM-[0-9]{3,10}$') &&
+        data.memberCode is string &&
+        data.memberCode == memberId &&
+        data.memberCode.matches('^GYH-BTM-[0-9]{3,10}$') &&
+        validStringValue(data.primaryName, 1, 100) &&
+        validStringValue(data.name, 1, 100) &&
+        validStringValue(data.phone, 8, 20) &&
+        isValidBtmArea(data.btmArea) &&
+        isValidBtmArea(data.area) &&
+        data.planTier in ['1P', '3P', '4P', 'B2B'] &&
+        validStringValue(data.planLabel, 1, 100) &&
+        (
+          data.planTier == 'B2B'
+            ? (data.b2bSubTier in ['1P', '3P', '4P'] &&
+               (data.b2bOrgName == null || validStringValue(data.b2bOrgName, 1, 120)))
+            : (data.b2bSubTier == null && data.b2bOrgName == null && data.seatCount == 1)
+        ) &&
+        data.seatCount is int &&
+        data.seatCount >= 1 &&
+        data.seatCount <= 10000 &&
+        data.amountPaid is number &&
+        data.amountPaid >= 0 &&
+        data.amountPaid <= 100000000 &&
+        data.coveredMembers is list &&
+        data.coveredMembers.size() <= 50 &&
+        (data.coveredMembers.size() == 0 || validStringValue(data.coveredMembers[0], 1, 100)) &&
+        validStringValue(data.extraMembers, 0, 5000) &&
+        isValidISODate(data.startDate) &&
+        isValidISODate(data.expiryDate) &&
+        data.expiryDate >= data.startDate &&
+        data.expiresAt is timestamp &&
+        data.clinicVisitsTotal is int &&
+        data.clinicVisitsTotal >= 0 &&
+        data.clinicVisitsTotal <= 100000 &&
+        data.clinicVisitsUsed is int &&
+        data.clinicVisitsUsed >= 0 &&
+        data.clinicVisitsUsed <= data.clinicVisitsTotal &&
+        data.visitsTotal is int &&
+        data.visitsTotal >= 0 &&
+        data.visitsTotal <= 100000 &&
+        data.visitsRemaining is int &&
+        data.visitsRemaining >= 0 &&
+        data.visitsRemaining <= data.visitsTotal &&
+        data.visitsUsed is int &&
+        data.visitsUsed >= 0 &&
+        data.visitsUsed <= data.visitsTotal &&
+        data.videoCallsTotal is int &&
+        data.videoCallsTotal >= 0 &&
+        data.videoCallsTotal <= 100000 &&
+        data.videoCallsUsed is int &&
+        data.videoCallsUsed >= 0 &&
+        data.videoCallsUsed <= data.videoCallsTotal &&
+        data.videoLimit is int &&
+        data.videoLimit >= 0 &&
+        data.videoLimit <= 100000 &&
+        data.videoUsed is int &&
+        data.videoUsed >= 0 &&
+        data.videoUsed <= data.videoLimit &&
+        data.checkupsIncluded is int &&
+        data.checkupsIncluded >= 0 &&
+        data.checkupsIncluded <= 100 &&
+        data.checkupStatus in ['Pending', 'Scheduled', 'Completed'] &&
+        (data.checkupScheduledDate == null || isValidISODate(data.checkupScheduledDate)) &&
+        (data.checkupCompletedDate == null || isValidISODate(data.checkupCompletedDate)) &&
+        (data.checkupLabName == null || validStringValue(data.checkupLabName, 1, 120)) &&
+        data.checkupLabCost is number &&
+        data.checkupLabCost >= 0 &&
+        data.checkupLabCost <= 1000000 &&
+        data.reportReviewCallDone is bool &&
+        validStringValue(data.referralCode, 1, 50) &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUnifiedMemberCreate(data) {
+      return data.visitsUsed == 0 &&
+        data.clinicVisitsUsed == 0 &&
+        data.visitsTotal == data.clinicVisitsTotal &&
+        data.visitsRemaining == data.visitsTotal &&
+        data.videoUsed == 0 &&
+        data.videoCallsUsed == 0 &&
+        data.videoLimit == data.videoCallsTotal &&
+        data.checkupStatus == 'Pending' &&
+        data.checkupScheduledDate == null &&
+        data.checkupCompletedDate == null &&
+        data.checkupLabName == null &&
+        data.checkupLabCost == 0 &&
+        data.reportReviewCallDone == false &&
+        data.active == true &&
+        data.createdAt == request.time &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidMemberCreate(data, memberId) {
+      return (
+        (isValidUnifiedMember(data, memberId) &&
+          isValidUnifiedMemberCreate(data)) ||
+        (isValidOpsMember(data, memberId) &&
+          isValidOpsMemberCreate(data)) ||
+        (isValidWebhookMember(data, memberId) &&
+          data.createdAt == request.time &&
+          data.updatedAt == request.time)
+      );
+    }
+
+    // Hybrid post-update validator covering Unified, Schema A, and Schema B documents
+    function isValidAnyMemberSchema(data, memberId) {
+      return hasOnlyAllowedFields([
+          'passId', 'memberCode', 'primaryName', 'name', 'phone', 'btmArea', 'area',
+          'planTier', 'planLabel', 'b2bSubTier', 'b2bOrgName', 'seatCount',
+          'amountPaid', 'coveredMembers', 'extraMembers', 'startDate', 'expiryDate',
+          'expiresAt', 'clinicVisitsTotal', 'clinicVisitsUsed', 'visitsTotal',
+          'visitsRemaining', 'visitsUsed', 'videoCallsTotal', 'videoCallsUsed',
+          'videoLimit', 'videoUsed', 'checkupsIncluded', 'checkupStatus',
+          'checkupScheduledDate', 'checkupCompletedDate', 'checkupLabName',
+          'checkupLabCost', 'reportReviewCallDone', 'referralCode', 'active',
+          'razorpayPaymentId', 'razorpayOrderId', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'memberCode', 'phone', 'planTier', 'amountPaid', 'checkupStatus',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.memberCode is string &&
+        data.memberCode == memberId &&
+        data.memberCode.matches('^GYH-BTM-[A-Z0-9-]{1,30}$') &&
+        (!('passId' in data) || (data.passId is string && data.passId == memberId && data.passId.matches('^GYH-BTM-[A-Z0-9-]{1,30}$'))) &&
+        (('primaryName' in data && validStringValue(data.primaryName, 1, 100)) ||
+         ('name' in data && validStringValue(data.name, 1, 100))) &&
+        (!('primaryName' in data) || validStringValue(data.primaryName, 1, 100)) &&
+        (!('name' in data) || validStringValue(data.name, 1, 100)) &&
+        validStringValue(data.phone, 0, 20) &&
+        (('btmArea' in data && isValidBtmArea(data.btmArea)) ||
+         ('area' in data && validStringValue(data.area, 1, 120))) &&
+        (!('btmArea' in data) || isValidBtmArea(data.btmArea)) &&
+        (!('area' in data) || validStringValue(data.area, 1, 120)) &&
+        data.planTier in ['1P', '3P', '4P', 'B2B'] &&
+        (!('planLabel' in data) || validStringValue(data.planLabel, 1, 100)) &&
+        (!('b2bSubTier' in data) || data.b2bSubTier == null || data.b2bSubTier in ['1P', '3P', '4P']) &&
+        (!('b2bOrgName' in data) || data.b2bOrgName == null || validStringValue(data.b2bOrgName, 1, 120)) &&
+        (!('seatCount' in data) || (data.seatCount is int && data.seatCount >= 1 && data.seatCount <= 10000)) &&
+        data.amountPaid is number && data.amountPaid >= 0 && data.amountPaid <= 100000000 &&
+        (!('coveredMembers' in data) || (data.coveredMembers is list && data.coveredMembers.size() <= 50 && (data.coveredMembers.size() == 0 || validStringValue(data.coveredMembers[0], 1, 100)))) &&
+        (!('extraMembers' in data) || validStringValue(data.extraMembers, 0, 5000)) &&
+        (!('startDate' in data) || isValidISODate(data.startDate)) &&
+        (!('expiryDate' in data) || isValidISODate(data.expiryDate)) &&
+        (!('expiresAt' in data) || data.expiresAt is timestamp) &&
+        (!('clinicVisitsTotal' in data) || (data.clinicVisitsTotal is int && data.clinicVisitsTotal >= 0 && data.clinicVisitsTotal <= 100000)) &&
+        (!('clinicVisitsUsed' in data) || (data.clinicVisitsUsed is int && data.clinicVisitsUsed >= 0 && data.clinicVisitsUsed <= 100000)) &&
+        (!('visitsTotal' in data) || (data.visitsTotal is int && data.visitsTotal >= 0 && data.visitsTotal <= 100000)) &&
+        (!('visitsRemaining' in data) || (data.visitsRemaining is int && data.visitsRemaining >= 0 && data.visitsRemaining <= 100000)) &&
+        (!('visitsUsed' in data) || (data.visitsUsed is int && data.visitsUsed >= 0 && data.visitsUsed <= 100000)) &&
+        (!('videoCallsTotal' in data) || (data.videoCallsTotal is int && data.videoCallsTotal >= 0 && data.videoCallsTotal <= 100000)) &&
+        (!('videoCallsUsed' in data) || (data.videoCallsUsed is int && data.videoCallsUsed >= 0 && data.videoCallsUsed <= 100000)) &&
+        (!('videoLimit' in data) || (data.videoLimit is int && data.videoLimit >= 0 && data.videoLimit <= 100000)) &&
+        (!('videoUsed' in data) || (data.videoUsed is int && data.videoUsed >= 0 && data.videoUsed <= 100000)) &&
+        (!('checkupsIncluded' in data) || (data.checkupsIncluded is int && data.checkupsIncluded >= 0 && data.checkupsIncluded <= 100)) &&
+        data.checkupStatus in ['pending', 'scheduled', 'completed', 'Pending', 'Scheduled', 'Completed'] &&
+        (!('checkupScheduledDate' in data) || data.checkupScheduledDate == null || isValidISODate(data.checkupScheduledDate)) &&
+        (!('checkupCompletedDate' in data) || data.checkupCompletedDate == null || isValidISODate(data.checkupCompletedDate)) &&
+        (!('checkupLabName' in data) || data.checkupLabName == null || validStringValue(data.checkupLabName, 1, 120)) &&
+        (!('checkupLabCost' in data) || (data.checkupLabCost is number && data.checkupLabCost >= 0 && data.checkupLabCost <= 1000000)) &&
+        (!('reportReviewCallDone' in data) || data.reportReviewCallDone is bool) &&
+        (!('referralCode' in data) || validStringValue(data.referralCode, 1, 50)) &&
+        (!('active' in data) || data.active is bool) &&
+        (!('razorpayPaymentId' in data) || validStringValue(data.razorpayPaymentId, 1, 100)) &&
+        (!('razorpayOrderId' in data) || data.razorpayOrderId == null || validStringValue(data.razorpayOrderId, 1, 100)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     function isValidOpsMemberUpdate() {
       let changed = request.resource.data.diff(resource.data).affectedKeys();
-      let isVideoCallIncrement = changed.hasOnly(['videoCallsUsed', 'updatedAt']) &&
-        request.resource.data.videoCallsUsed == resource.data.videoCallsUsed + 1 &&
-        request.resource.data.videoCallsUsed <= resource.data.videoCallsTotal &&
+      let prevVideoUsed = ('videoCallsUsed' in resource.data && resource.data.videoCallsUsed is int)
+        ? resource.data.videoCallsUsed
+        : (('videoUsed' in resource.data && resource.data.videoUsed is int)
+          ? resource.data.videoUsed
+          : 0);
+      let videoTotal = ('videoCallsTotal' in resource.data && resource.data.videoCallsTotal is int)
+        ? resource.data.videoCallsTotal
+        : (('videoLimit' in resource.data && resource.data.videoLimit is int)
+          ? resource.data.videoLimit
+          : 0);
+      let prevVisitsUsed = ('visitsUsed' in resource.data && resource.data.visitsUsed is int)
+        ? resource.data.visitsUsed
+        : (('clinicVisitsUsed' in resource.data && resource.data.clinicVisitsUsed is int)
+          ? resource.data.clinicVisitsUsed
+          : 0);
+      let visitsTotal = ('visitsTotal' in resource.data && resource.data.visitsTotal is int)
+        ? resource.data.visitsTotal
+        : (('clinicVisitsTotal' in resource.data && resource.data.clinicVisitsTotal is int)
+          ? resource.data.clinicVisitsTotal
+          : 0);
+      let prevRemaining = ('visitsRemaining' in resource.data && resource.data.visitsRemaining is int)
+        ? resource.data.visitsRemaining
+        : (visitsTotal - prevVisitsUsed);
+
+      let isVideoCallIncrement = changed.hasAll(['videoCallsUsed', 'updatedAt']) &&
+        changed.hasOnly(['videoCallsUsed', 'videoUsed', 'updatedAt']) &&
+        request.resource.data.videoCallsUsed is int &&
+        request.resource.data.videoCallsUsed == prevVideoUsed + 1 &&
+        request.resource.data.videoCallsUsed <= videoTotal &&
+        (!('videoUsed' in changed) ||
+          (request.resource.data.videoUsed is int &&
+           request.resource.data.videoUsed == request.resource.data.videoCallsUsed)) &&
         request.resource.data.updatedAt == request.time;
-      let isClinicVisitIncrement = changed.hasOnly(['clinicVisitsUsed', 'updatedAt']) &&
-        request.resource.data.clinicVisitsUsed == resource.data.clinicVisitsUsed + 1 &&
-        request.resource.data.clinicVisitsUsed <= resource.data.clinicVisitsTotal &&
+
+      let isClinicVisitIncrement = changed.hasAll(['clinicVisitsUsed', 'updatedAt']) &&
+        changed.hasOnly(['clinicVisitsUsed', 'visitsUsed', 'visitsRemaining', 'updatedAt']) &&
+        request.resource.data.clinicVisitsUsed is int &&
+        request.resource.data.clinicVisitsUsed == prevVisitsUsed + 1 &&
+        request.resource.data.clinicVisitsUsed <= visitsTotal &&
+        (!('visitsUsed' in changed) ||
+          (request.resource.data.visitsUsed is int &&
+           request.resource.data.visitsUsed == request.resource.data.clinicVisitsUsed)) &&
+        (!('visitsRemaining' in changed) ||
+          (prevRemaining > 0 &&
+           request.resource.data.visitsRemaining is int &&
+           request.resource.data.visitsRemaining == prevRemaining - 1)) &&
         request.resource.data.updatedAt == request.time;
-      let isCheckupUpdate = changed.hasOnly([
+
+      let isCheckupUpdate = changed.hasAll(['updatedAt']) &&
+        changed.hasOnly([
           'checkupStatus', 'checkupScheduledDate', 'checkupCompletedDate',
           'checkupLabName', 'checkupLabCost', 'reportReviewCallDone', 'updatedAt'
         ]) &&
+        request.resource.data.checkupStatus in ['Pending', 'Scheduled', 'Completed'] &&
         request.resource.data.updatedAt == request.time;
+
       return areImmutableFieldsUnchanged([
-          'memberCode', 'primaryName', 'phone', 'btmArea', 'planTier',
-          'b2bSubTier', 'b2bOrgName', 'seatCount', 'amountPaid', 'coveredMembers',
-          'startDate', 'expiryDate', 'clinicVisitsTotal', 'videoCallsTotal', 'createdAt'
+          'passId', 'memberCode', 'primaryName', 'name', 'phone', 'btmArea', 'area',
+          'planTier', 'planLabel', 'b2bSubTier', 'b2bOrgName', 'seatCount',
+          'amountPaid', 'coveredMembers', 'extraMembers', 'startDate', 'expiryDate',
+          'expiresAt', 'clinicVisitsTotal', 'visitsTotal', 'videoCallsTotal',
+          'videoLimit', 'checkupsIncluded', 'referralCode', 'active',
+          'razorpayPaymentId', 'razorpayOrderId', 'createdAt'
         ]) &&
         (isVideoCallIncrement || isClinicVisitIncrement || isCheckupUpdate);
     }
@@ -417,6 +668,9 @@ service cloud.firestore {
             resource.data.visitsUsed is int &&
             request.resource.data.visitsUsed == resource.data.visitsUsed + 1)
         ) &&
+        (!('visitsTotal' in resource.data) ||
+          !(resource.data.visitsTotal is int) ||
+          request.resource.data.visitsUsed <= resource.data.visitsTotal) &&
         (!('active' in resource.data) || resource.data.active != false) &&
         (!('expiresAt' in resource.data) ||
           !(resource.data.expiresAt is timestamp) ||
@@ -487,6 +741,9 @@ service cloud.firestore {
         ]) &&
         resource.data.status == 'unpaid' &&
         request.resource.data.status == 'paid' &&
+        (!('paidAt' in request.resource.data) || request.resource.data.paidAt == request.time) &&
+        (!('paidDate' in request.resource.data) || request.resource.data.paidDate == null || isValidISODate(request.resource.data.paidDate)) &&
+        (!('upiReference' in request.resource.data) || request.resource.data.upiReference == null || validStringValue(request.resource.data.upiReference, 1, 100)) &&
         (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt == request.time);
     }
 
@@ -526,7 +783,7 @@ service cloud.firestore {
           'upiReference', 'notes', 'createdAt', 'updatedAt'
         ]) &&
         data.memberId is string &&
-        data.memberId.matches('^GYH-BTM-[0-9]{3,10}$') &&
+        data.memberId.matches('^GYH-BTM-[A-Z0-9-]{1,30}$') &&
         validStringValue(data.memberCode, 1, 30) &&
         validStringValue(data.memberName, 1, 100) &&
         isValidBtmArea(data.memberBtmArea) &&
@@ -548,24 +805,36 @@ service cloud.firestore {
     }
 
     function isValidClinicVisitCreate(data) {
-      let memberBefore = get(/databases/$(database)/documents/members/$(data.memberId));
-      let memberAfter = getAfter(/databases/$(database)/documents/members/$(data.memberId));
+      let memberPath = /databases/$(database)/documents/members/$(data.memberId);
+      let memberBefore = get(memberPath);
+      let memberAfter = getAfter(memberPath);
       let clinicDoc = get(/databases/$(database)/documents/partnerClinics/$(data.clinicId));
+      let expectedCode = ('passId' in memberBefore.data && memberBefore.data.passId is string && memberBefore.data.passId != '')
+        ? memberBefore.data.passId
+        : memberBefore.data.memberCode;
+      let expectedName = ('primaryName' in memberBefore.data && memberBefore.data.primaryName is string && memberBefore.data.primaryName != '')
+        ? memberBefore.data.primaryName
+        : memberBefore.data.name;
+      let prevUsed = ('visitsUsed' in memberBefore.data && memberBefore.data.visitsUsed is int)
+        ? memberBefore.data.visitsUsed
+        : (('clinicVisitsUsed' in memberBefore.data && memberBefore.data.clinicVisitsUsed is int)
+          ? memberBefore.data.clinicVisitsUsed
+          : 0);
       return data.payoutStatus == 'pending' &&
         data.paidDate == null &&
         data.upiReference == null &&
         data.createdAt == request.time &&
         data.updatedAt == request.time &&
-        exists(/databases/$(database)/documents/members/$(data.memberId)) &&
+        exists(memberPath) &&
         exists(/databases/$(database)/documents/partnerClinics/$(data.clinicId)) &&
         clinicDoc.data.isActive == true &&
-        data.memberCode == memberBefore.data.memberCode &&
-        data.memberName == memberBefore.data.primaryName &&
-        data.memberBtmArea == memberBefore.data.btmArea &&
+        data.memberCode == expectedCode &&
+        data.memberName == expectedName &&
+        (!('btmArea' in memberBefore.data) || data.memberBtmArea == memberBefore.data.btmArea) &&
         data.clinicName == clinicDoc.data.clinicName &&
         data.doctorName == clinicDoc.data.doctorName &&
         data.doctorUpiId == clinicDoc.data.doctorUpiId &&
-        memberAfter.data.clinicVisitsUsed == memberBefore.data.clinicVisitsUsed + 1;
+        memberAfter.data.clinicVisitsUsed == prevUsed + 1;
     }
 
     function isValidClinicVisitUpdate() {
@@ -590,7 +859,7 @@ service cloud.firestore {
           'callNumber', 'loggedByUid', 'createdAt'
         ]) &&
         data.memberId is string &&
-        data.memberId.matches('^GYH-BTM-[0-9]{3,10}$') &&
+        data.memberId.matches('^GYH-BTM-[A-Z0-9-]{1,30}$') &&
         validStringValue(data.memberCode, 1, 30) &&
         validStringValue(data.memberName, 1, 100) &&
         isValidBtmArea(data.memberBtmArea) &&
@@ -603,13 +872,25 @@ service cloud.firestore {
     }
 
     function isValidVideoCallLogTransaction(data) {
-      let memberBefore = get(/databases/$(database)/documents/members/$(data.memberId));
-      let memberAfter = getAfter(/databases/$(database)/documents/members/$(data.memberId));
-      return exists(/databases/$(database)/documents/members/$(data.memberId)) &&
-        data.memberCode == memberBefore.data.memberCode &&
-        data.memberName == memberBefore.data.primaryName &&
-        data.memberBtmArea == memberBefore.data.btmArea &&
-        memberAfter.data.videoCallsUsed == memberBefore.data.videoCallsUsed + 1 &&
+      let memberPath = /databases/$(database)/documents/members/$(data.memberId);
+      let memberBefore = get(memberPath);
+      let memberAfter = getAfter(memberPath);
+      let expectedCode = ('passId' in memberBefore.data && memberBefore.data.passId is string && memberBefore.data.passId != '')
+        ? memberBefore.data.passId
+        : memberBefore.data.memberCode;
+      let expectedName = ('primaryName' in memberBefore.data && memberBefore.data.primaryName is string && memberBefore.data.primaryName != '')
+        ? memberBefore.data.primaryName
+        : memberBefore.data.name;
+      let prevVideoUsed = ('videoCallsUsed' in memberBefore.data && memberBefore.data.videoCallsUsed is int)
+        ? memberBefore.data.videoCallsUsed
+        : (('videoUsed' in memberBefore.data && memberBefore.data.videoUsed is int)
+          ? memberBefore.data.videoUsed
+          : 0);
+      return exists(memberPath) &&
+        data.memberCode == expectedCode &&
+        data.memberName == expectedName &&
+        (!('btmArea' in memberBefore.data) || data.memberBtmArea == memberBefore.data.btmArea) &&
+        memberAfter.data.videoCallsUsed == prevVideoUsed + 1 &&
         data.callNumber == memberAfter.data.videoCallsUsed;
     }
 
@@ -667,24 +948,23 @@ service cloud.firestore {
     // Members collection:
     // list strictly restricted to active admins;
     // get allowed for active admins or exact Pass ID lookup for /clinic reception transaction;
-    // create restricted to active admins (Cloud Functions use Admin SDK);
-    // update supports both goyoh-admin-ops updates/admin edits AND /clinic reception visit redemption.
+    // create restricted to active admins (unified, Schema A, or Schema B; Cloud Functions use Admin SDK);
+    // update supports goyoh-admin-ops updates/admin edits across all schemas AND /clinic reception visit redemption.
     match /members/{memberId} {
       allow list: if isActiveAdmin();
       allow get: if isActiveAdmin() || memberId.matches('^GYH-BTM-[A-Z0-9-]{1,30}$');
-      allow create: if isActiveAdmin() && (
-        (isValidOpsMember(request.resource.data, memberId) &&
-          isValidOpsMemberCreate(request.resource.data)) ||
-        (isValidWebhookMember(request.resource.data, memberId) &&
-          request.resource.data.createdAt == request.time &&
-          request.resource.data.updatedAt == request.time)
-      );
+      allow create: if isActiveAdmin() &&
+        isValidMemberCreate(request.resource.data, memberId);
       allow update: if (
         isActiveAdmin() && (
+          (isValidAnyMemberSchema(request.resource.data, memberId) &&
+            isValidOpsMemberUpdate()) ||
+          (isValidUnifiedMember(request.resource.data, memberId) &&
+            areImmutableFieldsUnchanged(['passId', 'memberCode', 'createdAt']) &&
+            request.resource.data.updatedAt == request.time) ||
           (isValidOpsMember(request.resource.data, memberId) &&
-            (isValidOpsMemberUpdate() ||
-              (areImmutableFieldsUnchanged(['memberCode', 'createdAt']) &&
-               request.resource.data.updatedAt == request.time))) ||
+            areImmutableFieldsUnchanged(['memberCode', 'createdAt']) &&
+            request.resource.data.updatedAt == request.time) ||
           (isValidWebhookMember(request.resource.data, memberId) &&
             areImmutableFieldsUnchanged(['passId', 'memberCode', 'createdAt']) &&
             (!('razorpayPaymentId' in resource.data) ||
@@ -714,17 +994,27 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Sequence counters (goyoh-admin-ops): active admins only, restricted to memberSequence
+    // Sequence counters (goyoh-admin-ops): active admins only, restricted to memberSequence & memberPassSequence
     match /counters/{counterId} {
       allow read: if isActiveAdmin();
       allow create: if isActiveAdmin() &&
-        counterId == 'memberSequence' &&
-        isValidCounter(request.resource.data) &&
-        request.resource.data.lastNumber == 1;
+        isValidCounter(request.resource.data) && (
+          (counterId == 'memberSequence' &&
+            request.resource.data.lastNumber == 1) ||
+          (counterId == 'memberPassSequence' &&
+            request.resource.data.lastNumber >= 101)
+        );
       allow update: if isActiveAdmin() &&
-        counterId == 'memberSequence' &&
-        isValidCounter(request.resource.data) &&
-        request.resource.data.lastNumber == resource.data.lastNumber + 1;
+        isValidCounter(request.resource.data) && (
+          (counterId == 'memberSequence' &&
+            resource.data.lastNumber is int &&
+            request.resource.data.lastNumber == resource.data.lastNumber + 1) ||
+          (counterId == 'memberPassSequence' &&
+            resource.data.lastNumber is int &&
+            (resource.data.lastNumber < 100
+              ? request.resource.data.lastNumber == 101
+              : request.resource.data.lastNumber == resource.data.lastNumber + 1))
+        );
       allow delete: if false;
     }
 

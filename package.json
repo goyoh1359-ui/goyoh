@@ -1,0 +1,11 @@
+{
+  "name": "goyoh-web",
+  "private": true,
+  "description": "GOYOH Prepaid Primary Care (goyoh.in) - GitHub Pages + Free Vercel Webhook + GitHub Actions Sunday Digest",
+  "engines": {
+    "node": "20.x"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.2.0"
+  }
+}

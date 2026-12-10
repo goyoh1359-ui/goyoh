@@ -1,0 +1,27 @@
+name: GOYOH Sunday Settlement Digest
+
+on:
+  schedule:
+    # 12:15 UTC every Sunday = 5:45 PM IST
+    - cron: "15 12 * * 0"
+  workflow_dispatch:
+
+jobs:
+  settlement-digest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install firebase-admin
+        run: npm install --no-audit --no-fund firebase-admin
+
+      - name: Run Sunday Settlement Digest
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: node scripts/sunday-settlement.mjs
