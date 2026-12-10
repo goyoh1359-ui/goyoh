@@ -1032,6 +1032,8 @@
           <p>Email: goyoh@goyoh.in</p>
           <p>8:00 AM – 9:00 PM (Mon–Sun)</p>
           <span class="admin-trigger" onclick="openClinicAdminModal()">+ Manage Onboarded Clinics</span>
+          <span style="margin: 0 8px; color: #475569;">•</span>
+          <a href="./clinic/" class="admin-trigger" onclick="if(location.protocol==='file:'){event.preventDefault();openClinicRedeemHash();}">Clinic Reception Desk</a>
         </div>
       </div>
       <div class="legal">
@@ -1045,7 +1047,8 @@
     <div class="modal-box">
       <button class="close-btn" onclick="closeEnrollModal()">×</button>
       <h3 style="margin-bottom: 4px;">Activate Your Prepaid Pack</h3>
-      <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 18px;" id="selectedPlanLabel">Selected Plan</p>
+      <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 10px;" id="selectedPlanLabel">Selected Plan</p>
+      <p id="enrollRefBadge" style="display:none; font-size: 0.78rem; font-weight: 700; color: var(--primary); background: var(--primary-soft); border: 1px solid #ccfbf1; padding: 4px 10px; border-radius: 999px; margin-bottom: 14px; width: fit-content;"></p>
 
       <form onsubmit="submitEnrollment(event)">
         <div class="field">
@@ -1065,79 +1068,173 @@
           <input type="text" id="extraMembers" placeholder="e.g., Priya (32), Aarav (6)" />
         </div>
         <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">
-          Proceed to UPI Payment & Digital Pass
+          Proceed to UPI Payment &amp; Digital Pass
         </button>
       </form>
     </div>
   </div>
 
-  <!-- Admin Clinic Entry & Google Maps Pin Modal -->
-  <div class="modal-bg" id="clinicAdminModal">
-    <div class="modal-box" style="max-width: 520px;">
-      <button class="close-btn" onclick="closeClinicAdminModal()">×</button>
-      <h3 style="margin-bottom: 4px;">Add Onboarded Clinic & Google Maps Pin</h3>
-      <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 16px;">
-        Fill clinic details and paste the Google Maps link or Latitude, Longitude.
-      </p>
-
-      <form onsubmit="addNewClinic(event)">
-        <div class="field">
-          <label>Clinic Name *</label>
-          <input type="text" id="admClinicName" required placeholder="e.g., Sri Lakshmi Family Clinic" />
-        </div>
-        <div class="field">
-          <label>Doctor Name & Qualification *</label>
-          <input type="text" id="admDoctorName" required placeholder="e.g., Dr. Kiran Kumar (MBBS)" />
-        </div>
-        <div class="field">
-          <label>Specialty *</label>
-          <input type="text" id="admSpecialty" required placeholder="e.g., General Physician & Fever Care" />
-        </div>
-        <div class="field">
-          <label>BTM Area *</label>
-          <select id="admArea">
-            <option value="BTM 1st Stage">BTM 1st Stage</option>
-            <option value="BTM 2nd Stage">BTM 2nd Stage</option>
-            <option value="NS Palya">NS Palya</option>
-            <option value="Kuvempu Nagar">Kuvempu Nagar</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Google Maps Link OR Latitude, Longitude *</label>
-          <input type="text" id="admGmapsInput" required placeholder="e.g., 12.9166, 77.6101 or paste Google Maps URL" />
-        </div>
-        <div class="field">
-          <label>Landmark / Street *</label>
-          <input type="text" id="admLandmark" required placeholder="e.g., Near 29th Main, BTM 1st Stage" />
-        </div>
-        <div class="field">
-          <label>Clinic Timings *</label>
-          <input type="text" id="admTimings" required value="9:30 AM – 1:30 PM • 5:30 PM – 9:00 PM" />
-        </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 4px;">
-          + Add Clinic & Update Map Directions
-        </button>
-      </form>
-
-      <div style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-          <strong style="font-size: 0.9rem;">Saved Clinics (<span id="clinicCount">0</span>)</strong>
-          <button type="button" class="btn btn-ghost" style="padding: 6px 12px; font-size: 0.8rem;" onclick="copyClinicsJson()">
-            Copy Data for HTML
+  <!-- Clinic Reception Visit Redemption (#clinic-redeem) -->
+  <div class="modal-bg" id="clinicRedeemModal">
+    <div class="modal-box" style="max-width: 440px;">
+      <button class="close-btn" onclick="closeClinicRedeemModal()">×</button>
+      <div id="hashRedeemFormWrap">
+        <span class="eyebrow" style="margin-bottom: 10px;">Partner Reception • ₹0 Patient Fee</span>
+        <h3 style="margin-bottom: 4px;">Redeem Member Visit</h3>
+        <p style="font-size: 0.86rem; color: var(--muted); margin-bottom: 16px;">
+          Enter the patient's GOYOH Pass ID and your clinic PIN to verify active balance and log this visit.
+        </p>
+        <div id="hashRedeemError" style="display:none; background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; font-size:0.84rem; font-weight:600; padding:10px 12px; border-radius:10px; margin-bottom:12px;"></div>
+        <form onsubmit="submitHashRedeem(event)">
+          <div class="field">
+            <label>Member Pass ID *</label>
+            <input type="text" id="hashPassId" required placeholder="GYH-BTM-101" style="text-transform:uppercase; font-family:monospace; font-weight:700;" />
+          </div>
+          <div class="field">
+            <label>Clinic Reception PIN *</label>
+            <input type="password" id="hashClinicPin" required placeholder="Enter clinic PIN" />
+          </div>
+          <button type="submit" id="hashRedeemBtn" class="btn btn-primary" style="width: 100%; margin-top: 4px;">
+            Verify &amp; Redeem 1 Visit
           </button>
-        </div>
-        <div id="adminClinicList"></div>
+        </form>
+      </div>
+      <div id="hashRedeemSuccessWrap" style="display:none; text-align:center;">
+        <div style="width:52px; height:52px; border-radius:999px; background:#dcfce7; color:#15803d; display:grid; place-items:center; font-size:1.5rem; font-weight:800; margin:0 auto 12px;">✓</div>
+        <h3 style="margin-bottom: 4px;">Visit Redeemed!</h3>
+        <p style="font-size: 0.86rem; color: var(--muted); margin-bottom: 14px;">Collect ₹0 from patient • ₹180 Sunday UPI payout queued</p>
+        <div id="hashRedeemRemaining" style="background:var(--primary-soft); border:1px solid #99f6e4; color:var(--primary-dark); padding:10px; border-radius:10px; font-weight:800; margin-bottom:14px;"></div>
+        <div id="hashRedeemDetails" style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px; text-align:left; font-size:0.85rem; margin-bottom:14px;"></div>
+        <button type="button" class="btn btn-ghost" style="width:100%;" onclick="resetHashRedeem()">Redeem Another Pass</button>
       </div>
     </div>
   </div>
 
-  <script>
+  <!-- Firebase Admin Clinic Entry & Google Maps Pin Modal -->
+  <div class="modal-bg" id="clinicAdminModal">
+    <div class="modal-box" style="max-width: 520px;">
+      <button class="close-btn" onclick="closeClinicAdminModal()">×</button>
+      <h3 style="margin-bottom: 4px;">Firebase Admin: Onboarded Clinics</h3>
+      <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 16px;">
+        Sign in with your GOYOH Firebase Admin account to manage live partner clinics &amp; reception PINs.
+      </p>
+
+      <!-- Admin Sign-In Gate -->
+      <div id="adminLoginGate">
+        <div id="adminAuthError" style="display:none; background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; font-size:0.83rem; font-weight:600; padding:9px 12px; border-radius:8px; margin-bottom:12px;"></div>
+        <form onsubmit="submitAdminLogin(event)">
+          <div class="field">
+            <label>Admin Email *</label>
+            <input type="email" id="admAuthEmail" required placeholder="goyoh571@gmail.com" />
+          </div>
+          <div class="field">
+            <label>Password *</label>
+            <input type="password" id="admAuthPassword" required placeholder="••••••••" />
+          </div>
+          <button type="submit" id="admLoginBtn" class="btn btn-primary" style="width: 100%;">
+            Sign In to Clinic Manager
+          </button>
+        </form>
+      </div>
+
+      <!-- Authenticated Clinic Manager -->
+      <div id="adminAuthedBody" style="display: none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--surface); border:1px solid var(--border); padding:8px 12px; border-radius:10px; margin-bottom:14px; font-size:0.82rem;">
+          <span id="admSignedInLabel" style="font-weight:600; color:var(--primary);">Signed in</span>
+          <button type="button" class="del-btn" style="background:#e2e8f0; color:#334155;" onclick="handleAdminSignOut()">Sign Out</button>
+        </div>
+
+        <form onsubmit="addNewClinic(event)">
+          <div class="field">
+            <label>Clinic Name *</label>
+            <input type="text" id="admClinicName" required placeholder="e.g., Sri Lakshmi Family Clinic" />
+          </div>
+          <div class="field">
+            <label>Doctor Name &amp; Qualification *</label>
+            <input type="text" id="admDoctorName" required placeholder="e.g., Dr. Kiran Kumar (MBBS)" />
+          </div>
+          <div class="field">
+            <label>Specialty *</label>
+            <input type="text" id="admSpecialty" required placeholder="e.g., General Physician &amp; Fever Care" />
+          </div>
+          <div class="field">
+            <label>BTM Area *</label>
+            <select id="admArea">
+              <option value="BTM 1st Stage">BTM 1st Stage</option>
+              <option value="BTM 2nd Stage">BTM 2nd Stage</option>
+              <option value="NS Palya">NS Palya</option>
+              <option value="Kuvempu Nagar">Kuvempu Nagar</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Google Maps Link OR Latitude, Longitude *</label>
+            <input type="text" id="admGmapsInput" required placeholder="e.g., 12.9166, 77.6101 or paste Google Maps URL" />
+          </div>
+          <div class="field">
+            <label>Landmark / Street *</label>
+            <input type="text" id="admLandmark" required placeholder="e.g., Near 29th Main, BTM 1st Stage" />
+          </div>
+          <div class="field">
+            <label>Clinic Timings *</label>
+            <input type="text" id="admTimings" required value="9:30 AM – 1:30 PM • 5:30 PM – 9:00 PM" />
+          </div>
+          <div class="field">
+            <label>Reception Redemption PIN (4+ chars) *</label>
+            <input type="text" id="admClinicPin" required minlength="4" placeholder="e.g., 4821" />
+          </div>
+          <button type="submit" id="admSaveClinicBtn" class="btn btn-primary" style="width: 100%; margin-top: 4px;">
+            + Add Clinic &amp; Update Map Directions
+          </button>
+        </form>
+
+        <div style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+            <strong style="font-size: 0.9rem;">Firestore Clinics (<span id="clinicCount">0</span>)</strong>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-ghost" style="padding: 6px 10px; font-size: 0.78rem;" onclick="seedClinicsNow()">
+                Sync Starter Clinics
+              </button>
+              <button type="button" class="btn btn-ghost" style="padding: 6px 10px; font-size: 0.78rem;" onclick="copyClinicsJson()">
+                Copy JSON
+              </button>
+            </div>
+          </div>
+          <div id="adminClinicList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
+
+  <script type="module">
+    import {
+      addClinicToFirestore,
+      adminSignIn,
+      adminSignOut,
+      captureReferralCode,
+      getReferralCode,
+      redeemVisitWithPin,
+      removeClinicFromFirestore,
+      seedDefaultClinicsToFirestore,
+      subscribeClinics,
+      watchAdminAuth,
+    } from "./js/goyoh-firebase.js";
+
+    // Optional: Paste your Razorpay Key ID (rzp_live_... or rzp_test_...) to launch
+    // Razorpay Standard Checkout directly; leaves WhatsApp checkout active when empty.
+    const RAZORPAY_KEY_ID = "";
+
     let currentPlan = "";
     let currentPrice = "";
     let activeArea = "BTM 1st Stage";
     let userCoords = null;
+    let isFirebaseAdmin = false;
 
-    // Default onboarded clinics (replace or add via "+ Manage Onboarded Clinics" in footer)
+    // 1. Capture ?ref=CODE on load -> localStorage("goyoh_ref")
+    captureReferralCode();
+
+    // Default onboarded clinics (used until Firestore clinics are populated)
     const defaultClinics = [
       {
         id: 1,
@@ -1196,7 +1293,8 @@
       }
     ];
 
-    let onboardedClinics = JSON.parse(localStorage.getItem("goyoh_btm_clinics")) || defaultClinics;
+    let onboardedClinics = defaultClinics;
+    let firestoreClinics = [];
 
     const areaCenters = {
       "BTM 1st Stage": { lat: 12.9172, lng: 77.6115 },
@@ -1270,6 +1368,25 @@
       }).join("");
     }
 
+    function refreshCurrentClinicCards() {
+      const center = userCoords || areaCenters[activeArea] || areaCenters["BTM 1st Stage"];
+      renderClinicsFromPoint(center.lat, center.lng, Boolean(userCoords));
+    }
+
+    // Subscribe to live Firestore clinics (gracefully falls back to defaultClinics if empty)
+    subscribeClinics(
+      (list) => {
+        firestoreClinics = list;
+        onboardedClinics = list.length > 0 ? list : defaultClinics;
+        refreshCurrentClinicCards();
+        if (isFirebaseAdmin) renderAdminClinicList();
+      },
+      () => {
+        onboardedClinics = defaultClinics;
+        refreshCurrentClinicCards();
+      }
+    );
+
     function detectUserLocation() {
       const statusEl = document.getElementById("gpsStatus");
       const btnEl = document.getElementById("gpsBtn");
@@ -1322,6 +1439,16 @@
       currentPlan = plan;
       currentPrice = price;
       document.getElementById("selectedPlanLabel").textContent = `${plan} — ₹${price}/year`;
+
+      const refCode = getReferralCode();
+      const refBadge = document.getElementById("enrollRefBadge");
+      if (refCode && refCode !== "DIRECT") {
+        refBadge.textContent = `Referral Code Applied: ${refCode}`;
+        refBadge.style.display = "inline-block";
+      } else {
+        refBadge.style.display = "none";
+      }
+
       document.getElementById("enrollModal").classList.add("open");
     }
 
@@ -1329,29 +1456,146 @@
       document.getElementById("enrollModal").classList.remove("open");
     }
 
-    function submitEnrollment(e) {
-      e.preventDefault();
+    function getPlanTierCode(planLabel, priceStr) {
+      if (String(priceStr) === "3999" || /4\s*Member/i.test(planLabel)) return "4P";
+      if (String(priceStr) === "2999" || /3\s*Member/i.test(planLabel)) return "3P";
+      return "1P";
+    }
+
+    function buildEnrollmentPayload() {
       const name = document.getElementById("memberName").value.trim();
       const phone = document.getElementById("memberPhone").value.trim();
       const area = document.getElementById("memberArea").value.trim();
-      const extra = document.getElementById("extraMembers").value.trim() || "None";
+      const extraMembers = document.getElementById("extraMembers").value.trim() || "None";
+      const referralCode = getReferralCode();
+      const planTier = getPlanTierCode(currentPlan, currentPrice);
+
+      return {
+        plan: currentPlan,
+        planTier,
+        priceInr: Number(currentPrice || 1799),
+        name,
+        phone,
+        area,
+        extraMembers,
+        referralCode,
+        ref: referralCode,
+      };
+    }
+
+    function submitEnrollment(e) {
+      e.preventDefault();
+      const payload = buildEnrollmentPayload();
+
+      // If Razorpay Key ID is configured, open Razorpay Checkout with `notes` for razorpayWebhook
+      if (RAZORPAY_KEY_ID && window.Razorpay) {
+        const options = {
+          key: RAZORPAY_KEY_ID,
+          amount: payload.priceInr * 100,
+          currency: "INR",
+          name: "GOYOH Health Connect",
+          description: payload.plan,
+          prefill: {
+            name: payload.name,
+            contact: payload.phone,
+          },
+          notes: {
+            planTier: payload.planTier,
+            plan: payload.plan,
+            name: payload.name,
+            phone: payload.phone,
+            area: payload.area,
+            extraMembers: payload.extraMembers,
+            ref: payload.referralCode,
+          },
+          theme: { color: "#0f766e" },
+          handler: function () {
+            closeEnrollModal();
+            alert("Payment received! Your GOYOH Digital Pass ID will arrive on WhatsApp shortly.");
+          },
+        };
+        const rzp = new window.Razorpay(options);
+        rzp.open();
+        return;
+      }
+
+      // Default / fallback: WhatsApp checkout link carrying referralCode
       const gpsNote = userCoords
         ? `\n• GPS Pin: https://maps.google.com/?q=${userCoords.lat.toFixed(5)},${userCoords.lng.toFixed(5)}`
         : "";
 
       const message = encodeURIComponent(
         `Hi GOYOH! I want to buy a prepaid annual health pack:\n` +
-        `• Plan: ${currentPlan} (₹${currentPrice}/yr)\n` +
-        `• Primary Name: ${name}\n` +
-        `• Phone: ${phone}\n` +
-        `• Area: ${area}${gpsNote}\n` +
-        `• Family Members: ${extra}\n` +
+        `• Plan: ${payload.plan} (₹${payload.priceInr}/yr)\n` +
+        `• Primary Name: ${payload.name}\n` +
+        `• Phone: ${payload.phone}\n` +
+        `• Area: ${payload.area}${gpsNote}\n` +
+        `• Family Members: ${payload.extraMembers}\n` +
+        `• Ref: ${payload.referralCode}\n` +
         `Please share the UPI payment link to activate my Digital Pass.`
       );
 
       window.open(`https://wa.me/919353473594?text=${message}`, "_blank");
       closeEnrollModal();
     }
+
+    // #clinic-redeem hash route support
+    function openClinicRedeemHash() {
+      document.getElementById("clinicRedeemModal").classList.add("open");
+    }
+
+    function closeClinicRedeemModal() {
+      document.getElementById("clinicRedeemModal").classList.remove("open");
+      if (window.location.hash === "#clinic-redeem") {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    }
+
+    function resetHashRedeem() {
+      document.getElementById("hashPassId").value = "";
+      document.getElementById("hashRedeemError").style.display = "none";
+      document.getElementById("hashRedeemSuccessWrap").style.display = "none";
+      document.getElementById("hashRedeemFormWrap").style.display = "block";
+    }
+
+    async function submitHashRedeem(e) {
+      e.preventDefault();
+      const errEl = document.getElementById("hashRedeemError");
+      const btn = document.getElementById("hashRedeemBtn");
+      errEl.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "Verifying Pass...";
+
+      try {
+        const res = await redeemVisitWithPin({
+          passId: document.getElementById("hashPassId").value,
+          clinicPin: document.getElementById("hashClinicPin").value,
+        });
+        document.getElementById("hashRedeemRemaining").textContent =
+          `${res.visitsRemaining} of ${res.visitsTotal} clinic visits remaining`;
+        document.getElementById("hashRedeemDetails").innerHTML = `
+          <div><strong>Pass ID:</strong> ${res.passId}</div>
+          <div><strong>Member:</strong> ${res.memberName} (${res.planLabel})</div>
+          <div><strong>Clinic:</strong> ${res.clinicName} (${res.area})</div>
+        `;
+        document.getElementById("hashRedeemFormWrap").style.display = "none";
+        document.getElementById("hashRedeemSuccessWrap").style.display = "block";
+      } catch (err) {
+        errEl.textContent = err.message || "Could not redeem visit.";
+        errEl.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Verify & Redeem 1 Visit";
+      }
+    }
+
+    function syncHashRoute() {
+      if (window.location.hash === "#clinic-redeem") {
+        openClinicRedeemHash();
+      }
+    }
+    window.addEventListener("hashchange", syncHashRoute);
+    syncHashRoute();
 
     // Extract Latitude & Longitude from either "12.9166, 77.6101" or a Google Maps URL
     function parseLatLng(input) {
@@ -1366,13 +1610,26 @@
       return null;
     }
 
-    function openClinicAdminModal() {
-      const pin = prompt("Enter Admin PIN to manage clinics:");
-      if (pin !== "2026") {
-        if (pin !== null) alert("Incorrect PIN.");
-        return;
+    // Watch Firebase Admin Auth state
+    watchAdminAuth(({ user, isAdmin }) => {
+      isFirebaseAdmin = Boolean(user && isAdmin);
+      const loginGate = document.getElementById("adminLoginGate");
+      const authedBody = document.getElementById("adminAuthedBody");
+      const label = document.getElementById("admSignedInLabel");
+
+      if (isFirebaseAdmin) {
+        loginGate.style.display = "none";
+        authedBody.style.display = "block";
+        label.textContent = `Signed in: ${user.email}`;
+        renderAdminClinicList();
+      } else {
+        loginGate.style.display = "block";
+        authedBody.style.display = "none";
       }
-      renderAdminClinicList();
+    });
+
+    function openClinicAdminModal() {
+      document.getElementById("adminAuthError").style.display = "none";
       document.getElementById("clinicAdminModal").classList.add("open");
     }
 
@@ -1380,8 +1637,35 @@
       document.getElementById("clinicAdminModal").classList.remove("open");
     }
 
-    function addNewClinic(e) {
+    async function submitAdminLogin(e) {
       e.preventDefault();
+      const errEl = document.getElementById("adminAuthError");
+      const btn = document.getElementById("admLoginBtn");
+      errEl.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+
+      try {
+        await adminSignIn(
+          document.getElementById("admAuthEmail").value,
+          document.getElementById("admAuthPassword").value
+        );
+      } catch (err) {
+        errEl.textContent = err.message || "Sign-in failed.";
+        errEl.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In to Clinic Manager";
+      }
+    }
+
+    async function handleAdminSignOut() {
+      await adminSignOut();
+    }
+
+    async function addNewClinic(e) {
+      e.preventDefault();
+      const btn = document.getElementById("admSaveClinicBtn");
       const clinicName = document.getElementById("admClinicName").value.trim();
       const doctorName = document.getElementById("admDoctorName").value.trim();
       const specialty = document.getElementById("admSpecialty").value.trim();
@@ -1389,6 +1673,7 @@
       const rawLocation = document.getElementById("admGmapsInput").value.trim();
       const landmark = document.getElementById("admLandmark").value.trim();
       const timings = document.getElementById("admTimings").value.trim();
+      const clinicPin = document.getElementById("admClinicPin").value.trim();
 
       const coords = parseLatLng(rawLocation);
       if (!coords) {
@@ -1396,46 +1681,62 @@
         return;
       }
 
-      onboardedClinics.push({
-        id: Date.now(),
-        clinicName,
-        doctorName,
-        area,
-        lat: coords.lat,
-        lng: coords.lng,
-        specialty,
-        landmark,
-        timings
-      });
-
-      localStorage.setItem("goyoh_btm_clinics", JSON.stringify(onboardedClinics));
-      e.target.reset();
-      document.getElementById("admTimings").value = "9:30 AM – 1:30 PM • 5:30 PM – 9:00 PM";
-      renderAdminClinicList();
-
-      const center = userCoords || areaCenters[activeArea];
-      renderClinicsFromPoint(center.lat, center.lng, Boolean(userCoords));
+      btn.disabled = true;
+      btn.textContent = "Saving to Firestore...";
+      try {
+        await addClinicToFirestore({
+          clinicName,
+          doctorName,
+          specialty,
+          area,
+          lat: coords.lat,
+          lng: coords.lng,
+          landmark,
+          timings,
+          clinicPin,
+        });
+        e.target.reset();
+        document.getElementById("admTimings").value = "9:30 AM – 1:30 PM • 5:30 PM – 9:00 PM";
+      } catch (err) {
+        alert(err.message || "Failed to save clinic.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "+ Add Clinic & Update Map Directions";
+      }
     }
 
-    function deleteClinic(id) {
-      onboardedClinics = onboardedClinics.filter(c => c.id !== id);
-      localStorage.setItem("goyoh_btm_clinics", JSON.stringify(onboardedClinics));
-      renderAdminClinicList();
+    async function deleteClinic(id) {
+      try {
+        await removeClinicFromFirestore(id);
+      } catch (err) {
+        alert(err.message || "Failed to remove clinic.");
+      }
+    }
 
-      const center = userCoords || areaCenters[activeArea];
-      renderClinicsFromPoint(center.lat, center.lng, Boolean(userCoords));
+    async function seedClinicsNow() {
+      try {
+        await seedDefaultClinicsToFirestore(defaultClinics);
+        alert("Starter BTM clinics synced to Firestore!");
+      } catch (err) {
+        alert(err.message || "Failed to sync starter clinics.");
+      }
     }
 
     function renderAdminClinicList() {
-      document.getElementById("clinicCount").textContent = onboardedClinics.length;
+      const list = firestoreClinics;
+      document.getElementById("clinicCount").textContent = list.length;
       const listEl = document.getElementById("adminClinicList");
-      listEl.innerHTML = onboardedClinics.map(c => `
+      if (list.length === 0) {
+        listEl.innerHTML = `<p style="font-size:0.82rem; color:var(--muted);">No clinics saved in Firestore yet (homepage is currently showing default starter clinics). Add a clinic above or click "Sync Starter Clinics".</p>`;
+        return;
+      }
+      listEl.innerHTML = list.map(c => `
         <div class="saved-clinic-item">
           <div>
             <strong>${c.clinicName}</strong> (${c.area})<br/>
-            <span style="color: var(--muted);">${c.doctorName} • ${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}</span>
+            <span style="color: var(--muted);">${c.doctorName} • ${Number(c.lat).toFixed(4)}, ${Number(c.lng).toFixed(4)}</span>
           </div>
-          <button type="button" class="del-btn" onclick="deleteClinic(${c.id})">Remove</button>
+          <button type="button" class="del-btn" onclick="deleteClinic('${String(c.id).replace(/'/g, "\\'")}')">Remove</button>
         </div>
       `).join("");
     }
@@ -1443,9 +1744,31 @@
     function copyClinicsJson() {
       const code = `const defaultClinics = ${JSON.stringify(onboardedClinics, null, 2)};`;
       navigator.clipboard.writeText(code).then(() => {
-        alert("Copied! Paste this over 'const defaultClinics = [...]' in index.html whenever you redeploy so all visitors see your updated clinics.");
+        alert("Copied! Paste this over 'const defaultClinics = [...]' in index.html if needed.");
       });
     }
+
+    // Expose handlers to inline HTML attributes
+    Object.assign(window, {
+      detectUserLocation,
+      selectManualArea,
+      openPassForClinic,
+      openEnrollModal,
+      closeEnrollModal,
+      submitEnrollment,
+      openClinicRedeemHash,
+      closeClinicRedeemModal,
+      resetHashRedeem,
+      submitHashRedeem,
+      openClinicAdminModal,
+      closeClinicAdminModal,
+      submitAdminLogin,
+      handleAdminSignOut,
+      addNewClinic,
+      deleteClinic,
+      seedClinicsNow,
+      copyClinicsJson,
+    });
 
     // Initial render
     renderClinicsFromPoint(areaCenters["BTM 1st Stage"].lat, areaCenters["BTM 1st Stage"].lng, false);

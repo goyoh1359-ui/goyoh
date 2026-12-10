@@ -1,0 +1,16 @@
+{
+  "name": "goyoh-functions",
+  "description": "GOYOH Prepaid Primary Care Cloud Functions (Razorpay webhook & Sunday settlement digest)",
+  "engines": {
+    "node": "20"
+  },
+  "main": "index.js",
+  "scripts": {
+    "lint": "node --check index.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.2.0",
+    "firebase-functions": "^6.3.2"
+  },
+  "private": true
+}

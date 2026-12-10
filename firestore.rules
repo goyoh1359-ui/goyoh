@@ -1,0 +1,772 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (Unified: goyoh.in + /clinic + goyoh-admin-ops)
+// ===============================================================
+//
+// Firebase Project: goyoh-prepaid-ops
+//
+// Collection: admins
+// Document ID: {userId} (Firebase Auth UID)
+// Fields:
+//   - email: string (required, valid email, <= 254 chars) - Admin email
+//   - name: string (required, 1..100 chars) - Display name
+//   - role: string (required, enum: 'admin' | 'ops') - Admin privilege role
+//   - active: bool (required) - Whether admin access is enabled
+//   - createdAt: timestamp (optional, immutable if present) - Creation time
+//
+// Collection: clinics (Public GPS Nearby-Clinic Finder for goyoh.in)
+// Document ID: {clinicId} (auto-generated or seed-N)
+// Fields (NO PII, NO PINs):
+//   - clinicName: string (required, 1..120 chars)
+//   - doctorName: string (required, 1..100 chars)
+//   - specialty: string (required, 1..150 chars)
+//   - area: string (required, enum: 'BTM 1st Stage' | 'BTM 2nd Stage' | 'NS Palya' | 'Kuvempu Nagar')
+//   - lat: number (required, -90..90)
+//   - lng: number (required, -180..180)
+//   - landmark: string (required, 1..200 chars)
+//   - timings: string (required, 1..150 chars)
+//   - active: bool (required)
+//   - createdAt: timestamp (required, immutable, == request.time on create)
+//   - updatedAt: timestamp (required, == request.time)
+//
+// Collection: clinic_pins (Reception PIN lookup for /clinic; list strictly denied)
+// Document ID: {pinId} (4..32 alphanumeric/hyphen/underscore chars)
+// Fields:
+//   - clinicId: string (required, 1..64 chars)
+//   - clinicName: string (required, 1..120 chars)
+//   - area: string (required, enum: BtmArea)
+//   - active: bool (required)
+//   - updatedAt: timestamp (required, == request.time)
+//   - createdAt: timestamp (optional, immutable if present)
+//
+// Collection: members
+// Document ID: {memberId} (Pass ID / memberCode, e.g. GYH-BTM-001 or GYH-BTM-101)
+// Supports two coexisting schemas in goyoh-prepaid-ops:
+//   (A) goyoh-admin-ops schema:
+//       memberCode, primaryName, phone, btmArea, planTier, b2bSubTier, b2bOrgName,
+//       seatCount, amountPaid, coveredMembers, startDate, expiryDate,
+//       clinicVisitsTotal, clinicVisitsUsed, videoCallsTotal, videoCallsUsed,
+//       checkupStatus, checkupScheduledDate, checkupCompletedDate, checkupLabName,
+//       checkupLabCost, reportReviewCallDone, createdAt, updatedAt
+//   (B) razorpayWebhook / /clinic reception schema (provisioned via Admin SDK):
+//       passId, memberCode, name, phone, area, extraMembers, planTier, planLabel,
+//       amountPaid, visitsTotal, visitsRemaining, visitsUsed, videoLimit, videoUsed,
+//       checkupsIncluded, checkupStatus, referralCode, active, razorpayPaymentId,
+//       razorpayOrderId, createdAt, expiresAt, updatedAt
+//
+// Collection: visit_logs (/clinic reception redemptions & Sunday ₹180 payouts)
+// Document ID: {logId} (auto-generated)
+// Fields:
+//   - passId: string (required, immutable, ^GYH-BTM-[A-Z0-9-]{1,30}$)
+//   - clinicId: string (required, immutable, 1..64 chars, matches clinic_pins doc)
+//   - clinicName: string (required, immutable, 1..120 chars, matches clinic_pins doc)
+//   - area: string (required, immutable, 1..100 chars, matches clinic_pins doc)
+//   - payoutAmount: int (required, immutable, == 180)
+//   - status: string (required, 'unpaid' on create, transitions 'unpaid' -> 'paid')
+//   - redeemedAt: timestamp (required, immutable, == request.time on create)
+//   - clinicPin: string (required, immutable, maps to active clinic_pins/{clinicPin})
+//   - paidAt: timestamp (optional on update to 'paid')
+//   - paidDate: string | null (optional on update to 'paid', YYYY-MM-DD or null)
+//   - upiReference: string | null (optional on update to 'paid', 1..100 chars or null)
+//   - updatedAt: timestamp (optional on update to 'paid', == request.time)
+//
+// Collection: razorpay_payments (Backend webhook idempotency lock - Admin SDK only)
+// Document ID: {paymentId}
+// Access: All client reads and writes strictly denied.
+//
+// Collection: counters (goyoh-admin-ops)
+// Document ID: memberSequence (only 'memberSequence' permitted for client writes;
+//   'memberPassSequence' is managed exclusively by Cloud Functions Admin SDK)
+// Fields:
+//   - lastNumber: int (required, >= 1, <= 10000000; increments by +1 on update)
+//   - updatedAt: timestamp (required, == request.time)
+//
+// Collection: partnerClinics (goyoh-admin-ops)
+// Document ID: {clinicId}
+// Fields: clinicName, doctorName, btmArea, phone, doctorUpiId, defaultPayout,
+//         isActive, createdAt, updatedAt
+//
+// Collection: clinicVisits (goyoh-admin-ops)
+// Document ID: {visitId}
+// Fields: memberId, memberCode, memberName, memberBtmArea, clinicId, clinicName,
+//         doctorName, doctorUpiId, payoutAmount, payoutStatus, visitDate, paidDate,
+//         upiReference, notes, createdAt, updatedAt
+//
+// Collection: videoCallLogs (goyoh-admin-ops)
+// Document ID: {logId}
+// Fields: memberId, memberCode, memberName, memberBtmArea, callNumber,
+//         loggedByUid, createdAt
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if user owns the resource (by document ID)
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify UID hasn't been tampered with on create
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure uid field is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Check if the caller has an active GOYOH admin/ops profile
+    function isActiveAdmin() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role in ['admin', 'ops'];
+    }
+
+    // Check if the caller is an active super-admin ('admin' role)
+    function isSuperAdmin() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate string length bounds
+    function validStringValue(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validate email format
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 254 &&
+        email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    // Validate YYYY-MM-DD ISO date string
+    function isValidISODate(dateStr) {
+      return dateStr is string &&
+        dateStr.size() == 10 &&
+        dateStr.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    // Validate UPI ID format (e.g., name@okaxis)
+    function isValidUpiId(upi) {
+      return upi is string &&
+        upi.size() >= 3 &&
+        upi.size() <= 100 &&
+        upi.matches('^[^@ ]+@[^@ ]+$');
+    }
+
+    // Validate BTM Layout operational area enum
+    function isValidBtmArea(area) {
+      return area in ['BTM 1st Stage', 'BTM 2nd Stage', 'NS Palya', 'Kuvempu Nagar'];
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidAdmin(data) {
+      return hasOnlyAllowedFields(['email', 'name', 'role', 'active', 'createdAt']) &&
+        hasRequiredFields(['email', 'name', 'role', 'active']) &&
+        isValidEmail(data.email) &&
+        validStringValue(data.name, 1, 100) &&
+        data.role in ['admin', 'ops'] &&
+        data.active is bool &&
+        (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidCounter(data) {
+      return hasOnlyAllowedFields(['lastNumber', 'updatedAt']) &&
+        hasRequiredFields(['lastNumber', 'updatedAt']) &&
+        data.lastNumber is int &&
+        data.lastNumber >= 1 &&
+        data.lastNumber <= 10000000 &&
+        data.updatedAt == request.time;
+    }
+
+    // Public directory clinic (goyoh.in GPS finder) - strictly no PII or PINs
+    function isValidClinic(data) {
+      return hasOnlyAllowedFields([
+          'clinicName', 'doctorName', 'specialty', 'area',
+          'lat', 'lng', 'landmark', 'timings', 'active',
+          'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'clinicName', 'doctorName', 'specialty', 'area',
+          'lat', 'lng', 'landmark', 'timings', 'active',
+          'createdAt', 'updatedAt'
+        ]) &&
+        validStringValue(data.clinicName, 1, 120) &&
+        validStringValue(data.doctorName, 1, 100) &&
+        validStringValue(data.specialty, 1, 150) &&
+        isValidBtmArea(data.area) &&
+        data.lat is number && data.lat >= -90 && data.lat <= 90 &&
+        data.lng is number && data.lng >= -180 && data.lng <= 180 &&
+        validStringValue(data.landmark, 1, 200) &&
+        validStringValue(data.timings, 1, 150) &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidClinicPin(data, pinId) {
+      return pinId.matches('^[a-zA-Z0-9_-]{4,32}$') &&
+        hasOnlyAllowedFields([
+          'clinicId', 'clinicName', 'area', 'active', 'updatedAt', 'createdAt'
+        ]) &&
+        hasRequiredFields(['clinicId', 'clinicName', 'area', 'active', 'updatedAt']) &&
+        data.clinicId is string &&
+        data.clinicId.matches('^[a-zA-Z0-9_-]{1,64}$') &&
+        validStringValue(data.clinicName, 1, 120) &&
+        isValidBtmArea(data.area) &&
+        data.active is bool &&
+        data.updatedAt == request.time &&
+        (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    // goyoh-admin-ops Member Schema (Schema A)
+    function isValidOpsMember(data, memberId) {
+      return hasOnlyAllowedFields([
+          'memberCode', 'primaryName', 'phone', 'btmArea', 'planTier',
+          'b2bSubTier', 'b2bOrgName', 'seatCount', 'amountPaid', 'coveredMembers',
+          'startDate', 'expiryDate', 'clinicVisitsTotal', 'clinicVisitsUsed',
+          'videoCallsTotal', 'videoCallsUsed', 'checkupStatus',
+          'checkupScheduledDate', 'checkupCompletedDate', 'checkupLabName',
+          'checkupLabCost', 'reportReviewCallDone', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'memberCode', 'primaryName', 'phone', 'btmArea', 'planTier',
+          'b2bSubTier', 'b2bOrgName', 'seatCount', 'amountPaid', 'coveredMembers',
+          'startDate', 'expiryDate', 'clinicVisitsTotal', 'clinicVisitsUsed',
+          'videoCallsTotal', 'videoCallsUsed', 'checkupStatus',
+          'checkupScheduledDate', 'checkupCompletedDate', 'checkupLabName',
+          'checkupLabCost', 'reportReviewCallDone', 'createdAt', 'updatedAt'
+        ]) &&
+        data.memberCode is string &&
+        data.memberCode == memberId &&
+        data.memberCode.matches('^GYH-BTM-[0-9]{3,10}$') &&
+        validStringValue(data.primaryName, 1, 100) &&
+        validStringValue(data.phone, 8, 20) &&
+        isValidBtmArea(data.btmArea) &&
+        data.planTier in ['1P', '3P', '4P', 'B2B'] &&
+        (
+          data.planTier == 'B2B'
+            ? (data.b2bSubTier in ['1P', '3P', '4P'] &&
+               (data.b2bOrgName == null || validStringValue(data.b2bOrgName, 1, 120)))
+            : (data.b2bSubTier == null && data.b2bOrgName == null && data.seatCount == 1)
+        ) &&
+        data.seatCount is int &&
+        data.seatCount >= 1 &&
+        data.seatCount <= 10000 &&
+        data.amountPaid is number &&
+        data.amountPaid >= 0 &&
+        data.amountPaid <= 100000000 &&
+        data.coveredMembers is list &&
+        data.coveredMembers.size() <= 50 &&
+        (data.coveredMembers.size() == 0 || validStringValue(data.coveredMembers[0], 1, 100)) &&
+        isValidISODate(data.startDate) &&
+        isValidISODate(data.expiryDate) &&
+        data.expiryDate >= data.startDate &&
+        data.clinicVisitsTotal is int &&
+        data.clinicVisitsTotal >= 0 &&
+        data.clinicVisitsTotal <= 100000 &&
+        data.clinicVisitsUsed is int &&
+        data.clinicVisitsUsed >= 0 &&
+        data.clinicVisitsUsed <= data.clinicVisitsTotal &&
+        data.videoCallsTotal is int &&
+        data.videoCallsTotal >= 0 &&
+        data.videoCallsTotal <= 100000 &&
+        data.videoCallsUsed is int &&
+        data.videoCallsUsed >= 0 &&
+        data.videoCallsUsed <= data.videoCallsTotal &&
+        data.checkupStatus in ['Pending', 'Scheduled', 'Completed'] &&
+        (data.checkupScheduledDate == null || isValidISODate(data.checkupScheduledDate)) &&
+        (data.checkupCompletedDate == null || isValidISODate(data.checkupCompletedDate)) &&
+        (data.checkupLabName == null || validStringValue(data.checkupLabName, 1, 120)) &&
+        data.checkupLabCost is number &&
+        data.checkupLabCost >= 0 &&
+        data.checkupLabCost <= 1000000 &&
+        data.reportReviewCallDone is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOpsMemberCreate(data) {
+      return data.clinicVisitsUsed == 0 &&
+        data.videoCallsUsed == 0 &&
+        data.checkupStatus == 'Pending' &&
+        data.checkupScheduledDate == null &&
+        data.checkupCompletedDate == null &&
+        data.checkupLabName == null &&
+        data.checkupLabCost == 0 &&
+        data.reportReviewCallDone == false &&
+        data.createdAt == request.time &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidOpsMemberUpdate() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let isVideoCallIncrement = changed.hasOnly(['videoCallsUsed', 'updatedAt']) &&
+        request.resource.data.videoCallsUsed == resource.data.videoCallsUsed + 1 &&
+        request.resource.data.videoCallsUsed <= resource.data.videoCallsTotal &&
+        request.resource.data.updatedAt == request.time;
+      let isClinicVisitIncrement = changed.hasOnly(['clinicVisitsUsed', 'updatedAt']) &&
+        request.resource.data.clinicVisitsUsed == resource.data.clinicVisitsUsed + 1 &&
+        request.resource.data.clinicVisitsUsed <= resource.data.clinicVisitsTotal &&
+        request.resource.data.updatedAt == request.time;
+      let isCheckupUpdate = changed.hasOnly([
+          'checkupStatus', 'checkupScheduledDate', 'checkupCompletedDate',
+          'checkupLabName', 'checkupLabCost', 'reportReviewCallDone', 'updatedAt'
+        ]) &&
+        request.resource.data.updatedAt == request.time;
+      return areImmutableFieldsUnchanged([
+          'memberCode', 'primaryName', 'phone', 'btmArea', 'planTier',
+          'b2bSubTier', 'b2bOrgName', 'seatCount', 'amountPaid', 'coveredMembers',
+          'startDate', 'expiryDate', 'clinicVisitsTotal', 'videoCallsTotal', 'createdAt'
+        ]) &&
+        (isVideoCallIncrement || isClinicVisitIncrement || isCheckupUpdate);
+    }
+
+    // razorpayWebhook / /clinic Member Schema (Schema B)
+    function isValidWebhookMember(data, memberId) {
+      return hasOnlyAllowedFields([
+          'passId', 'memberCode', 'name', 'phone', 'area', 'extraMembers',
+          'planTier', 'planLabel', 'amountPaid', 'visitsTotal', 'visitsRemaining',
+          'visitsUsed', 'videoLimit', 'videoUsed', 'checkupsIncluded',
+          'checkupStatus', 'referralCode', 'active', 'razorpayPaymentId',
+          'razorpayOrderId', 'createdAt', 'expiresAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'passId', 'memberCode', 'name', 'phone', 'area', 'planTier',
+          'planLabel', 'amountPaid', 'visitsTotal', 'visitsRemaining',
+          'visitsUsed', 'active', 'createdAt', 'expiresAt', 'updatedAt'
+        ]) &&
+        data.passId is string &&
+        data.passId == memberId &&
+        data.passId.matches('^GYH-BTM-[A-Z0-9-]{1,30}$') &&
+        data.memberCode is string &&
+        data.memberCode == memberId &&
+        validStringValue(data.name, 1, 100) &&
+        validStringValue(data.phone, 0, 20) &&
+        validStringValue(data.area, 1, 120) &&
+        (!('extraMembers' in data) || validStringValue(data.extraMembers, 0, 300)) &&
+        data.planTier in ['1P', '3P', '4P', 'B2B'] &&
+        validStringValue(data.planLabel, 1, 100) &&
+        data.amountPaid is number && data.amountPaid >= 0 && data.amountPaid <= 100000000 &&
+        data.visitsTotal is int && data.visitsTotal >= 0 && data.visitsTotal <= 100000 &&
+        data.visitsRemaining is int && data.visitsRemaining >= 0 && data.visitsRemaining <= data.visitsTotal &&
+        data.visitsUsed is int && data.visitsUsed >= 0 && data.visitsUsed <= data.visitsTotal &&
+        (!('videoLimit' in data) || (data.videoLimit is int && data.videoLimit >= 0 && data.videoLimit <= 100000)) &&
+        (!('videoUsed' in data) || (data.videoUsed is int && data.videoUsed >= 0 && data.videoUsed <= 100000)) &&
+        (!('checkupsIncluded' in data) || (data.checkupsIncluded is int && data.checkupsIncluded >= 0 && data.checkupsIncluded <= 100)) &&
+        (!('checkupStatus' in data) || data.checkupStatus in ['pending', 'scheduled', 'completed', 'Pending', 'Scheduled', 'Completed']) &&
+        (!('referralCode' in data) || validStringValue(data.referralCode, 1, 50)) &&
+        data.active is bool &&
+        (!('razorpayPaymentId' in data) || validStringValue(data.razorpayPaymentId, 1, 100)) &&
+        (!('razorpayOrderId' in data) || data.razorpayOrderId == null || validStringValue(data.razorpayOrderId, 1, 100)) &&
+        data.createdAt is timestamp &&
+        data.expiresAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Clinic reception pass redemption update (supports /clinic transaction)
+    function isValidClinicRedemptionUpdate(memberId) {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return memberId.matches('^GYH-BTM-[A-Z0-9-]{1,30}$') &&
+        changed.hasOnly(['visitsRemaining', 'visitsUsed', 'updatedAt']) &&
+        ('visitsRemaining' in resource.data) &&
+        resource.data.visitsRemaining is int &&
+        resource.data.visitsRemaining > 0 &&
+        request.resource.data.visitsRemaining is int &&
+        request.resource.data.visitsRemaining == resource.data.visitsRemaining - 1 &&
+        request.resource.data.visitsUsed is int &&
+        (
+          (!('visitsUsed' in resource.data) && request.resource.data.visitsUsed == 1) ||
+          (('visitsUsed' in resource.data) &&
+            resource.data.visitsUsed is int &&
+            request.resource.data.visitsUsed == resource.data.visitsUsed + 1)
+        ) &&
+        (!('active' in resource.data) || resource.data.active != false) &&
+        (!('expiresAt' in resource.data) ||
+          !(resource.data.expiresAt is timestamp) ||
+          resource.data.expiresAt > request.time) &&
+        request.resource.data.updatedAt == request.time;
+    }
+
+    // Visit logs validator (/clinic reception redemption & Sunday payout)
+    function isValidVisitLog(data) {
+      return hasOnlyAllowedFields([
+          'passId', 'clinicId', 'clinicName', 'area', 'payoutAmount',
+          'status', 'redeemedAt', 'clinicPin',
+          'paidAt', 'paidDate', 'upiReference', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'passId', 'clinicId', 'clinicName', 'area', 'payoutAmount',
+          'status', 'redeemedAt', 'clinicPin'
+        ]) &&
+        data.passId is string &&
+        data.passId.matches('^GYH-BTM-[A-Z0-9-]{1,30}$') &&
+        validStringValue(data.clinicId, 1, 64) &&
+        validStringValue(data.clinicName, 1, 120) &&
+        validStringValue(data.area, 1, 100) &&
+        data.payoutAmount is int &&
+        data.payoutAmount == 180 &&
+        data.status in ['unpaid', 'paid'] &&
+        data.redeemedAt is timestamp &&
+        data.clinicPin is string &&
+        data.clinicPin.matches('^[a-zA-Z0-9_-]{4,32}$') &&
+        (!('paidAt' in data) || data.paidAt is timestamp) &&
+        (!('paidDate' in data) || data.paidDate == null || isValidISODate(data.paidDate)) &&
+        (!('upiReference' in data) || data.upiReference == null || validStringValue(data.upiReference, 1, 100)) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidVisitLogCreate(data) {
+      let pinPath = /databases/$(database)/documents/clinic_pins/$(data.clinicPin);
+      let memberPath = /databases/$(database)/documents/members/$(data.passId);
+      let pinDoc = get(pinPath);
+      let memberBefore = get(memberPath);
+      let memberAfter = getAfter(memberPath);
+      return data.status == 'unpaid' &&
+        data.payoutAmount == 180 &&
+        data.redeemedAt == request.time &&
+        !('paidAt' in data) &&
+        !('paidDate' in data) &&
+        !('upiReference' in data) &&
+        !('updatedAt' in data) &&
+        exists(pinPath) &&
+        pinDoc.data.active == true &&
+        data.clinicId == pinDoc.data.clinicId &&
+        data.clinicName == pinDoc.data.clinicName &&
+        data.area == pinDoc.data.area &&
+        exists(memberPath) &&
+        (!('active' in memberBefore.data) || memberBefore.data.active != false) &&
+        memberBefore.data.visitsRemaining is int &&
+        memberBefore.data.visitsRemaining > 0 &&
+        memberAfter.data.visitsRemaining == memberBefore.data.visitsRemaining - 1;
+    }
+
+    function isValidVisitLogUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'paidAt', 'paidDate', 'upiReference', 'updatedAt'
+        ]) &&
+        areImmutableFieldsUnchanged([
+          'passId', 'clinicId', 'clinicName', 'area',
+          'payoutAmount', 'redeemedAt', 'clinicPin'
+        ]) &&
+        resource.data.status == 'unpaid' &&
+        request.resource.data.status == 'paid' &&
+        (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt == request.time);
+    }
+
+    function isValidPartnerClinic(data) {
+      return hasOnlyAllowedFields([
+          'clinicName', 'doctorName', 'btmArea', 'phone', 'doctorUpiId',
+          'defaultPayout', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'clinicName', 'doctorName', 'btmArea', 'phone', 'doctorUpiId',
+          'defaultPayout', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        validStringValue(data.clinicName, 1, 120) &&
+        validStringValue(data.doctorName, 1, 100) &&
+        isValidBtmArea(data.btmArea) &&
+        validStringValue(data.phone, 8, 20) &&
+        isValidUpiId(data.doctorUpiId) &&
+        data.defaultPayout is number &&
+        data.defaultPayout >= 0 &&
+        data.defaultPayout <= 100000 &&
+        data.isActive is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidClinicVisit(data) {
+      return hasOnlyAllowedFields([
+          'memberId', 'memberCode', 'memberName', 'memberBtmArea',
+          'clinicId', 'clinicName', 'doctorName', 'doctorUpiId',
+          'payoutAmount', 'payoutStatus', 'visitDate', 'paidDate',
+          'upiReference', 'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'memberId', 'memberCode', 'memberName', 'memberBtmArea',
+          'clinicId', 'clinicName', 'doctorName', 'doctorUpiId',
+          'payoutAmount', 'payoutStatus', 'visitDate', 'paidDate',
+          'upiReference', 'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.memberId is string &&
+        data.memberId.matches('^GYH-BTM-[0-9]{3,10}$') &&
+        validStringValue(data.memberCode, 1, 30) &&
+        validStringValue(data.memberName, 1, 100) &&
+        isValidBtmArea(data.memberBtmArea) &&
+        data.clinicId is string &&
+        data.clinicId.matches('^[a-zA-Z0-9_-]{1,64}$') &&
+        validStringValue(data.clinicName, 1, 120) &&
+        validStringValue(data.doctorName, 1, 100) &&
+        isValidUpiId(data.doctorUpiId) &&
+        data.payoutAmount is number &&
+        data.payoutAmount >= 0 &&
+        data.payoutAmount <= 100000 &&
+        data.payoutStatus in ['pending', 'paid'] &&
+        isValidISODate(data.visitDate) &&
+        (data.paidDate == null || isValidISODate(data.paidDate)) &&
+        (data.upiReference == null || validStringValue(data.upiReference, 1, 100)) &&
+        validStringValue(data.notes, 0, 500) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidClinicVisitCreate(data) {
+      let memberBefore = get(/databases/$(database)/documents/members/$(data.memberId));
+      let memberAfter = getAfter(/databases/$(database)/documents/members/$(data.memberId));
+      let clinicDoc = get(/databases/$(database)/documents/partnerClinics/$(data.clinicId));
+      return data.payoutStatus == 'pending' &&
+        data.paidDate == null &&
+        data.upiReference == null &&
+        data.createdAt == request.time &&
+        data.updatedAt == request.time &&
+        exists(/databases/$(database)/documents/members/$(data.memberId)) &&
+        exists(/databases/$(database)/documents/partnerClinics/$(data.clinicId)) &&
+        clinicDoc.data.isActive == true &&
+        data.memberCode == memberBefore.data.memberCode &&
+        data.memberName == memberBefore.data.primaryName &&
+        data.memberBtmArea == memberBefore.data.btmArea &&
+        data.clinicName == clinicDoc.data.clinicName &&
+        data.doctorName == clinicDoc.data.doctorName &&
+        data.doctorUpiId == clinicDoc.data.doctorUpiId &&
+        memberAfter.data.clinicVisitsUsed == memberBefore.data.clinicVisitsUsed + 1;
+    }
+
+    function isValidClinicVisitUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'payoutStatus', 'paidDate', 'upiReference', 'updatedAt'
+        ]) &&
+        resource.data.payoutStatus == 'pending' &&
+        request.resource.data.payoutStatus == 'paid' &&
+        isValidISODate(request.resource.data.paidDate) &&
+        (request.resource.data.upiReference == null ||
+          validStringValue(request.resource.data.upiReference, 1, 100)) &&
+        request.resource.data.updatedAt == request.time;
+    }
+
+    function isValidVideoCallLog(data) {
+      return hasOnlyAllowedFields([
+          'memberId', 'memberCode', 'memberName', 'memberBtmArea',
+          'callNumber', 'loggedByUid', 'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'memberId', 'memberCode', 'memberName', 'memberBtmArea',
+          'callNumber', 'loggedByUid', 'createdAt'
+        ]) &&
+        data.memberId is string &&
+        data.memberId.matches('^GYH-BTM-[0-9]{3,10}$') &&
+        validStringValue(data.memberCode, 1, 30) &&
+        validStringValue(data.memberName, 1, 100) &&
+        isValidBtmArea(data.memberBtmArea) &&
+        data.callNumber is int &&
+        data.callNumber >= 1 &&
+        data.callNumber <= 100000 &&
+        data.loggedByUid is string &&
+        data.loggedByUid == request.auth.uid &&
+        data.createdAt == request.time;
+    }
+
+    function isValidVideoCallLogTransaction(data) {
+      let memberBefore = get(/databases/$(database)/documents/members/$(data.memberId));
+      let memberAfter = getAfter(/databases/$(database)/documents/members/$(data.memberId));
+      return exists(/databases/$(database)/documents/members/$(data.memberId)) &&
+        data.memberCode == memberBefore.data.memberCode &&
+        data.memberName == memberBefore.data.primaryName &&
+        data.memberBtmArea == memberBefore.data.btmArea &&
+        memberAfter.data.videoCallsUsed == memberBefore.data.videoCallsUsed + 1 &&
+        data.callNumber == memberAfter.data.videoCallsUsed;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Admins collection: users may get their own profile to check auth status;
+    // active admins can get/list; only super-admins ('admin' role) can manage other admin accounts.
+    match /admins/{userId} {
+      allow get: if isOwner(userId) || isActiveAdmin();
+      allow list: if isActiveAdmin();
+      allow create: if isSuperAdmin() &&
+        request.auth.uid != userId &&
+        isValidAdmin(request.resource.data);
+      allow update: if isSuperAdmin() &&
+        request.auth.uid != userId &&
+        isValidAdmin(request.resource.data) &&
+        (!('createdAt' in resource.data) ||
+          ('createdAt' in request.resource.data && request.resource.data.createdAt == resource.data.createdAt));
+      allow delete: if isSuperAdmin() && request.auth.uid != userId;
+    }
+
+    // Public clinics directory (goyoh.in homepage GPS finder):
+    // Public read (no PII or PINs stored); writes restricted to active admins.
+    match /clinics/{clinicId} {
+      allow read: if true;
+      allow create: if isActiveAdmin() &&
+        clinicId.matches('^[a-zA-Z0-9_-]{1,64}$') &&
+        isValidClinic(request.resource.data) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isActiveAdmin() &&
+        isValidClinic(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']) &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if isActiveAdmin();
+    }
+
+    // Reception PIN lookup for /clinic:
+    // Exact PIN get allowed; list strictly denied to prevent PIN enumeration.
+    match /clinic_pins/{pinId} {
+      allow get: if pinId.matches('^[a-zA-Z0-9_-]{4,32}$');
+      allow list: if false;
+      allow create: if isActiveAdmin() &&
+        isValidClinicPin(request.resource.data, pinId) &&
+        (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time);
+      allow update: if isActiveAdmin() &&
+        isValidClinicPin(request.resource.data, pinId) &&
+        (!('createdAt' in resource.data) ||
+          ('createdAt' in request.resource.data && request.resource.data.createdAt == resource.data.createdAt));
+      allow delete: if isActiveAdmin();
+    }
+
+    // Members collection:
+    // list strictly restricted to active admins;
+    // get allowed for active admins or exact Pass ID lookup for /clinic reception transaction;
+    // create restricted to active admins (Cloud Functions use Admin SDK);
+    // update supports both goyoh-admin-ops updates/admin edits AND /clinic reception visit redemption.
+    match /members/{memberId} {
+      allow list: if isActiveAdmin();
+      allow get: if isActiveAdmin() || memberId.matches('^GYH-BTM-[A-Z0-9-]{1,30}$');
+      allow create: if isActiveAdmin() && (
+        (isValidOpsMember(request.resource.data, memberId) &&
+          isValidOpsMemberCreate(request.resource.data)) ||
+        (isValidWebhookMember(request.resource.data, memberId) &&
+          request.resource.data.createdAt == request.time &&
+          request.resource.data.updatedAt == request.time)
+      );
+      allow update: if (
+        isActiveAdmin() && (
+          (isValidOpsMember(request.resource.data, memberId) &&
+            (isValidOpsMemberUpdate() ||
+              (areImmutableFieldsUnchanged(['memberCode', 'createdAt']) &&
+               request.resource.data.updatedAt == request.time))) ||
+          (isValidWebhookMember(request.resource.data, memberId) &&
+            areImmutableFieldsUnchanged(['passId', 'memberCode', 'createdAt']) &&
+            (!('razorpayPaymentId' in resource.data) ||
+              areImmutableFieldsUnchanged(['razorpayPaymentId'])) &&
+            request.resource.data.updatedAt == request.time)
+        )
+      ) || isValidClinicRedemptionUpdate(memberId);
+      allow delete: if false;
+    }
+
+    // Visit logs (/clinic reception redemptions & Sunday ₹180 payouts):
+    // read restricted to active admins;
+    // create validated against active clinic_pins doc, ₹180 unpaid invariants, and transactional member decrement;
+    // update restricted to active admins (unpaid -> paid).
+    match /visit_logs/{logId} {
+      allow read: if isActiveAdmin();
+      allow create: if isValidVisitLog(request.resource.data) &&
+        isValidVisitLogCreate(request.resource.data);
+      allow update: if isActiveAdmin() &&
+        isValidVisitLog(request.resource.data) &&
+        isValidVisitLogUpdate();
+      allow delete: if false;
+    }
+
+    // Razorpay payment idempotency locks (Admin SDK only)
+    match /razorpay_payments/{paymentId} {
+      allow read, write: if false;
+    }
+
+    // Sequence counters (goyoh-admin-ops): active admins only, restricted to memberSequence
+    match /counters/{counterId} {
+      allow read: if isActiveAdmin();
+      allow create: if isActiveAdmin() &&
+        counterId == 'memberSequence' &&
+        isValidCounter(request.resource.data) &&
+        request.resource.data.lastNumber == 1;
+      allow update: if isActiveAdmin() &&
+        counterId == 'memberSequence' &&
+        isValidCounter(request.resource.data) &&
+        request.resource.data.lastNumber == resource.data.lastNumber + 1;
+      allow delete: if false;
+    }
+
+    // Partner clinics collection (goyoh-admin-ops): active admins only
+    match /partnerClinics/{clinicId} {
+      allow read: if isActiveAdmin();
+      allow create: if isActiveAdmin() &&
+        isValidPartnerClinic(request.resource.data) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isActiveAdmin() &&
+        isValidPartnerClinic(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']) &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Clinic visits & payouts collection (goyoh-admin-ops): active admins only
+    match /clinicVisits/{visitId} {
+      allow read: if isActiveAdmin();
+      allow create: if isActiveAdmin() &&
+        isValidClinicVisit(request.resource.data) &&
+        isValidClinicVisitCreate(request.resource.data);
+      allow update: if isActiveAdmin() &&
+        isValidClinicVisit(request.resource.data) &&
+        isValidClinicVisitUpdate();
+      allow delete: if false;
+    }
+
+    // Video call audit logs (goyoh-admin-ops): active admins only, append-only via transaction
+    match /videoCallLogs/{logId} {
+      allow read: if isActiveAdmin();
+      allow create: if isActiveAdmin() &&
+        isValidVideoCallLog(request.resource.data) &&
+        isValidVideoCallLogTransaction(request.resource.data);
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // Default deny all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

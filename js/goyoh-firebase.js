@@ -1,0 +1,284 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {
+  getAuth,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getFirestore,
+  onSnapshot,
+  orderBy,
+  query,
+  runTransaction,
+  serverTimestamp,
+  setDoc,
+  writeBatch,
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+export const firebaseConfig = {
+  apiKey: "AIzaSyC_XBD7D-zPJPhqHq4fbEWgiZGMjKF_Arg",
+  authDomain: "goyoh-prepaid-ops.firebaseapp.com",
+  projectId: "goyoh-prepaid-ops",
+  storageBucket: "goyoh-prepaid-ops.firebasestorage.app",
+  messagingSenderId: "632865984620",
+  appId: "1:632865984620:web:89c94f7b65e51bf3790849",
+};
+
+const app = initializeApp(firebaseConfig);
+export const auth = getAuth(app);
+export const db = getFirestore(app);
+
+const REF_STORAGE_KEY = "goyoh_ref";
+
+/**
+ * 1. Referral Code Capture (?ref=CODE)
+ * Captures ?ref= on load, uppercases it, and persists in localStorage("goyoh_ref").
+ */
+export function captureReferralCode() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const rawRef = params.get("ref");
+    if (rawRef && rawRef.trim()) {
+      const cleaned = rawRef.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      if (cleaned) {
+        localStorage.setItem(REF_STORAGE_KEY, cleaned);
+        return cleaned;
+      }
+    }
+    return getReferralCode();
+  } catch {
+    return "DIRECT";
+  }
+}
+
+export function getReferralCode() {
+  try {
+    const saved = localStorage.getItem(REF_STORAGE_KEY);
+    return saved && saved.trim() ? saved.trim().toUpperCase() : "DIRECT";
+  } catch {
+    return "DIRECT";
+  }
+}
+
+/**
+ * 2. Reception / Clinic Visit Redemption (Firestore Transaction)
+ * Verifies Clinic PIN via `clinic_pins/{pin}`, runs transaction on `members/{passId}`,
+ * decrements `visitsRemaining` by 1, and creates `visit_logs` record (₹180, unpaid).
+ */
+export async function redeemVisitWithPin({ passId, clinicPin }) {
+  const cleanPassId = String(passId || "").trim().toUpperCase();
+  const cleanPin = String(clinicPin || "").trim();
+
+  if (!/^GYH-BTM-[A-Z0-9-]+$/i.test(cleanPassId)) {
+    throw new Error("Enter a valid Pass ID (e.g., GYH-BTM-101).");
+  }
+  if (!cleanPin || cleanPin.length < 4) {
+    throw new Error("Enter a valid Clinic PIN / code.");
+  }
+
+  const pinRef = doc(db, "clinic_pins", cleanPin);
+  const pinSnap = await getDoc(pinRef);
+  if (!pinSnap.exists() || pinSnap.data().active !== true) {
+    throw new Error("Invalid or inactive Clinic PIN. Check with GOYOH Ops.");
+  }
+
+  const clinicInfo = pinSnap.data();
+  const memberRef = doc(db, "members", cleanPassId);
+  const visitLogRef = doc(collection(db, "visit_logs"));
+
+  const result = await runTransaction(db, async (tx) => {
+    const memberSnap = await tx.get(memberRef);
+    if (!memberSnap.exists()) {
+      throw new Error(`Pass ID "${cleanPassId}" not found.`);
+    }
+
+    const m = memberSnap.data();
+    if (m.active === false) {
+      throw new Error(`Pass ${cleanPassId} is inactive.`);
+    }
+
+    // Check expiry against expiresAt (Timestamp/Date) or expiryDate (YYYY-MM-DD)
+    const nowMs = Date.now();
+    if (m.expiresAt && typeof m.expiresAt.toMillis === "function") {
+      if (m.expiresAt.toMillis() < nowMs) {
+        throw new Error(`Pass ${cleanPassId} has expired.`);
+      }
+    } else if (typeof m.expiryDate === "string" && m.expiryDate) {
+      const expMs = new Date(`${m.expiryDate}T23:59:59`).getTime();
+      if (!Number.isNaN(expMs) && expMs < nowMs) {
+        throw new Error(`Pass ${cleanPassId} expired on ${m.expiryDate}.`);
+      }
+    }
+
+    const currentRemaining = Number(m.visitsRemaining ?? 0);
+    if (currentRemaining <= 0) {
+      throw new Error(`Pass ${cleanPassId} has 0 clinic visits remaining.`);
+    }
+
+    const nextRemaining = currentRemaining - 1;
+    const nextUsed = Number(m.visitsUsed ?? 0) + 1;
+
+    tx.update(memberRef, {
+      visitsRemaining: nextRemaining,
+      visitsUsed: nextUsed,
+      updatedAt: serverTimestamp(),
+    });
+
+    tx.set(visitLogRef, {
+      passId: cleanPassId,
+      clinicId: String(clinicInfo.clinicId || ""),
+      clinicName: String(clinicInfo.clinicName || ""),
+      area: String(clinicInfo.area || ""),
+      payoutAmount: 180,
+      status: "unpaid",
+      redeemedAt: serverTimestamp(),
+      clinicPin: cleanPin,
+    });
+
+    return {
+      passId: cleanPassId,
+      visitLogId: visitLogRef.id,
+      memberName: String(m.name || m.primaryName || "Member"),
+      planLabel: String(m.planLabel || m.planTier || "GOYOH Pass"),
+      clinicName: String(clinicInfo.clinicName || ""),
+      area: String(clinicInfo.area || ""),
+      visitsRemaining: nextRemaining,
+      visitsTotal: Number(m.visitsTotal ?? currentRemaining + Number(m.visitsUsed ?? 0)),
+    };
+  });
+
+  return result;
+}
+
+/**
+ * 3. Live Clinics Subscription & Firebase Admin Clinic Manager
+ */
+export function subscribeClinics(onData, onError) {
+  const q = query(collection(db, "clinics"), orderBy("clinicName", "asc"));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .filter((c) => c.active !== false);
+      onData(list);
+    },
+    (err) => {
+      if (onError) onError(err);
+    }
+  );
+}
+
+export function watchAdminAuth(callback) {
+  return onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      callback({ user: null, isAdmin: false });
+      return;
+    }
+    try {
+      const adminSnap = await getDoc(doc(db, "admins", user.uid));
+      const isAdmin = Boolean(adminSnap.exists() && adminSnap.data().active === true);
+      callback({ user, isAdmin });
+    } catch {
+      callback({ user, isAdmin: false });
+    }
+  });
+}
+
+export async function adminSignIn(email, password) {
+  const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+  const adminSnap = await getDoc(doc(db, "admins", cred.user.uid));
+  if (!adminSnap.exists() || adminSnap.data().active !== true) {
+    await signOut(auth);
+    throw new Error("Signed in, but this account is not listed in admins/{uid}.");
+  }
+  return cred.user;
+}
+
+export async function adminSignOut() {
+  await signOut(auth);
+}
+
+export async function addClinicToFirestore({
+  clinicName,
+  doctorName,
+  specialty,
+  area,
+  lat,
+  lng,
+  landmark,
+  timings,
+  clinicPin,
+}) {
+  const cleanPin = String(clinicPin || "").trim();
+  if (cleanPin.length < 4) {
+    throw new Error("Reception Clinic PIN must be at least 4 characters.");
+  }
+
+  const clinicRef = doc(collection(db, "clinics"));
+  const pinRef = doc(db, "clinic_pins", cleanPin);
+
+  const batch = writeBatch(db);
+  batch.set(clinicRef, {
+    clinicName: clinicName.trim(),
+    doctorName: doctorName.trim(),
+    specialty: specialty.trim(),
+    area,
+    lat: Number(lat),
+    lng: Number(lng),
+    landmark: landmark.trim(),
+    timings: timings.trim(),
+    active: true,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+
+  batch.set(pinRef, {
+    clinicId: clinicRef.id,
+    clinicName: clinicName.trim(),
+    area,
+    active: true,
+    updatedAt: serverTimestamp(),
+  });
+
+  await batch.commit();
+  return clinicRef.id;
+}
+
+export async function removeClinicFromFirestore(clinicId) {
+  await deleteDoc(doc(db, "clinics", String(clinicId)));
+}
+
+export async function seedDefaultClinicsToFirestore(defaultClinics) {
+  const batch = writeBatch(db);
+  let addedCount = 0;
+  for (const c of defaultClinics) {
+    const docId = `seed-${c.id}`;
+    const ref = doc(db, "clinics", docId);
+    const existing = await getDoc(ref);
+    if (existing.exists()) continue;
+    batch.set(ref, {
+      clinicName: c.clinicName,
+      doctorName: c.doctorName,
+      specialty: c.specialty,
+      area: c.area,
+      lat: Number(c.lat),
+      lng: Number(c.lng),
+      landmark: c.landmark,
+      timings: c.timings,
+      active: true,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    addedCount += 1;
+  }
+  if (addedCount > 0) {
+    await batch.commit();
+  }
+  return addedCount;
+}

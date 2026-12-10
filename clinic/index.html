@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GOYOH Clinic Reception | Redeem Prepaid Pass</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #f0fdfa;
+      --text: #0f172a;
+      --muted: #64748b;
+      --bg: #f8fafc;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+    .nav {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+    .back-link {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: none;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 24px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    }
+    .eyebrow {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #ccfbf1;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+    .field {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input:focus {
+      border-color: var(--primary);
+    }
+    .pass-input {
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text);
+      margin-top: 12px;
+    }
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+    .alert-error {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 11px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+    .confirm-box {
+      display: none;
+      text-align: center;
+    }
+    .check-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #15803d;
+      display: grid;
+      place-items: center;
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin: 0 auto 14px;
+    }
+    .summary-grid {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin: 18px 0;
+      text-align: left;
+      display: grid;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .summary-row span {
+      color: var(--muted);
+    }
+    .summary-row strong {
+      color: var(--text);
+      text-align: right;
+    }
+    .remaining-highlight {
+      background: var(--primary-soft);
+      border: 1px solid #99f6e4;
+      color: var(--primary-dark);
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a href="../" class="brand">
+        <span class="brand-mark">G</span>
+        <span>GOYOH Clinic Desk</span>
+      </a>
+      <a href="../" class="back-link">← Back to goyoh.in</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <div id="redeemFormSection">
+        <span class="eyebrow">Partner Reception • ₹0 Patient Fee</span>
+        <h1>Redeem Member Visit</h1>
+        <p class="sub">
+          Enter the patient's GOYOH Pass ID and your clinic's reception PIN to verify coverage and log this visit.
+        </p>
+
+        <div id="redeemError" class="alert-error"></div>
+
+        <form id="redeemForm">
+          <div class="field">
+            <label for="passIdInput">Member Pass ID *</label>
+            <input
+              id="passIdInput"
+              class="pass-input"
+              type="text"
+              required
+              autocomplete="off"
+              placeholder="GYH-BTM-101"
+            />
+          </div>
+
+          <div class="field">
+            <label for="clinicPinInput">Clinic Reception PIN *</label>
+            <input
+              id="clinicPinInput"
+              type="password"
+              required
+              autocomplete="off"
+              placeholder="Enter clinic PIN"
+            />
+          </div>
+
+          <button type="submit" id="redeemSubmitBtn" class="btn">
+            Verify &amp; Redeem 1 Visit
+          </button>
+        </form>
+      </div>
+
+      <div id="redeemConfirmSection" class="confirm-box">
+        <div class="check-circle">✓</div>
+        <h1>Visit Redeemed!</h1>
+        <p class="sub" style="margin-bottom: 14px;">
+          Collect <strong>₹0</strong> from the patient. ₹180 settlement queued for Sunday payout.
+        </p>
+
+        <div class="remaining-highlight" id="confRemaining">
+          4 visits remaining
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-row">
+            <span>Pass ID</span>
+            <strong id="confPassId">—</strong>
+          </div>
+          <div class="summary-row">
+            <span>Member</span>
+            <strong id="confMember">—</strong>
+          </div>
+          <div class="summary-row">
+            <span>Partner Clinic</span>
+            <strong id="confClinic">—</strong>
+          </div>
+          <div class="summary-row">
+            <span>Payout Queued</span>
+            <strong>₹180 (Sunday UPI)</strong>
+          </div>
+        </div>
+
+        <button type="button" id="redeemAnotherBtn" class="btn btn-secondary">
+          Redeem Another Pass
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { redeemVisitWithPin } from "../js/goyoh-firebase.js";
+
+    const formSection = document.getElementById("redeemFormSection");
+    const confirmSection = document.getElementById("redeemConfirmSection");
+    const form = document.getElementById("redeemForm");
+    const errorEl = document.getElementById("redeemError");
+    const submitBtn = document.getElementById("redeemSubmitBtn");
+    const passInput = document.getElementById("passIdInput");
+    const pinInput = document.getElementById("clinicPinInput");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorEl.style.display = "none";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Verifying Pass...";
+
+      try {
+        const res = await redeemVisitWithPin({
+          passId: passInput.value,
+          clinicPin: pinInput.value,
+        });
+
+        document.getElementById("confPassId").textContent = res.passId;
+        document.getElementById("confMember").textContent = `${res.memberName} (${res.planLabel})`;
+        document.getElementById("confClinic").textContent = `${res.clinicName} (${res.area})`;
+        document.getElementById("confRemaining").textContent =
+          `${res.visitsRemaining} of ${res.visitsTotal} clinic visits remaining`;
+
+        formSection.style.display = "none";
+        confirmSection.style.display = "block";
+      } catch (err) {
+        errorEl.textContent = err.message || "Could not redeem visit.";
+        errorEl.style.display = "block";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Verify & Redeem 1 Visit";
+      }
+    });
+
+    document.getElementById("redeemAnotherBtn").addEventListener("click", () => {
+      passInput.value = "";
+      confirmSection.style.display = "none";
+      formSection.style.display = "block";
+      passInput.focus();
+    });
+  </script>
+</body>
+</html>
