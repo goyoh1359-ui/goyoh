@@ -247,7 +247,21 @@
               type="text"
               required
               autocomplete="off"
-              placeholder="GYH-BTM-101"
+              placeholder="GYH-8K4P9M"
+            />
+          </div>
+
+          <div class="field">
+            <label for="phoneInput">Registered 10-Digit Mobile Number *</label>
+            <input
+              id="phoneInput"
+              type="tel"
+              inputmode="numeric"
+              maxlength="10"
+              pattern="[6-9][0-9]{9}"
+              required
+              autocomplete="off"
+              placeholder="e.g., 9876543210"
             />
           </div>
 
@@ -314,6 +328,7 @@
     const errorEl = document.getElementById("redeemError");
     const submitBtn = document.getElementById("redeemSubmitBtn");
     const passInput = document.getElementById("passIdInput");
+    const phoneInput = document.getElementById("phoneInput");
     const pinInput = document.getElementById("clinicPinInput");
 
     form.addEventListener("submit", async (e) => {
@@ -325,6 +340,7 @@
       try {
         const res = await redeemVisitWithPin({
           passId: passInput.value,
+          registeredPhone: phoneInput.value,
           clinicPin: pinInput.value,
         });
 
@@ -347,6 +363,7 @@
 
     document.getElementById("redeemAnotherBtn").addEventListener("click", () => {
       passInput.value = "";
+      phoneInput.value = "";
       confirmSection.style.display = "none";
       formSection.style.display = "block";
       passInput.focus();

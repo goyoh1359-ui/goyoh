@@ -736,12 +736,14 @@
     }
 
     .field input,
-    .field select {
+    .field select,
+    .field textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
       font-size: 0.92rem;
+      font-family: inherit;
     }
 
     .saved-clinic-item {
@@ -803,6 +805,7 @@
         <a href="#plans">Prepaid Packs</a>
         <a href="#area-check">Nearby Clinics</a>
         <a href="#faq">FAQ</a>
+        <a href="#video-consult" onclick="event.preventDefault();openVideoConsultModal()">Member Video Consult</a>
       </nav>
       <a href="#plans" class="btn btn-primary">View Packs</a>
     </div>
@@ -1025,6 +1028,7 @@
           <p><a href="#plans">Prepaid Packs</a></p>
           <p><a href="#area-check">Nearby Clinics</a></p>
           <p><a href="#faq">FAQ</a></p>
+          <p><a href="#video-consult" onclick="event.preventDefault();openVideoConsultModal()">Member Video Consult</a></p>
         </div>
         <div>
           <h4>Support</h4>
@@ -1074,6 +1078,54 @@
     </div>
   </div>
 
+  <!-- Member Video Consult Modal -->
+  <div class="modal-bg" id="videoConsultModal" role="dialog" aria-modal="true" aria-labelledby="videoConsultHeading" onclick="if(event.target===this)closeVideoConsultModal()">
+    <div class="modal-box" style="max-width: 470px;">
+      <button class="close-btn" type="button" aria-label="Close modal" onclick="closeVideoConsultModal()">×</button>
+      <div id="videoConsultFormWrap">
+        <span class="eyebrow" style="margin-bottom: 10px;">MBBS Teleconsult • Active Members</span>
+        <h3 id="videoConsultHeading" style="margin-bottom: 6px;">Member Video Consult</h3>
+        <p style="font-size: 0.84rem; font-weight: 600; color: var(--primary-dark); background: var(--primary-soft); border: 1px solid #99f6e4; padding: 9px 12px; border-radius: 10px; margin-bottom: 14px; line-height: 1.45;">
+          On-Duty MBBS Doctors: 9:00 AM – 2:00 PM &amp; 4:00 PM – 9:30 PM (Avg. callback: 15–20 mins)
+        </p>
+        <div id="videoConsultError" style="display:none; background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; font-size:0.84rem; font-weight:600; padding:10px 12px; border-radius:10px; margin-bottom:12px;"></div>
+        <form onsubmit="submitVideoConsult(event)">
+          <div class="field">
+            <label for="consultPassId">Member Pass ID *</label>
+            <input type="text" id="consultPassId" required autocomplete="off" placeholder="e.g., GYH-8K4P9M" style="text-transform:uppercase; font-family:monospace; font-weight:700;" />
+          </div>
+          <div class="field">
+            <label for="consultPhone">Registered 10-Digit Mobile Number *</label>
+            <input type="tel" id="consultPhone" required inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit registered mobile" />
+          </div>
+          <div class="field">
+            <label for="consultPatientName">Patient Name &amp; Age *</label>
+            <input type="text" id="consultPatientName" required placeholder="e.g., Ananya Rao, 29" />
+          </div>
+          <div class="field">
+            <label for="consultSymptoms">Symptom / Temperature or Report Review *</label>
+            <textarea id="consultSymptoms" rows="2" required placeholder="e.g., Fever 100.5°F for 1 day, or Blood Report Review"></textarea>
+          </div>
+          <button type="submit" id="videoConsultSubmitBtn" class="btn btn-primary" style="width: 100%; margin-top: 4px;">
+            Request Doctor Video Callback
+          </button>
+        </form>
+      </div>
+      <div id="videoConsultSuccessWrap" style="display:none; text-align:center;">
+        <div style="width:52px; height:52px; border-radius:999px; background:#dcfce7; color:#15803d; display:grid; place-items:center; font-size:1.5rem; font-weight:800; margin:0 auto 12px;">✓</div>
+        <h3 style="margin-bottom: 6px;">Consult Request Logged!</h3>
+        <p style="font-size: 0.86rem; color: var(--muted); margin-bottom: 14px; line-height: 1.5;">
+          Tap below if WhatsApp didn't open automatically so our on-duty MBBS doctor can be assigned immediately.
+        </p>
+        <div id="videoConsultSummary" style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px; text-align:left; font-size:0.84rem; margin-bottom:14px;"></div>
+        <a id="videoConsultWaLink" href="https://wa.me/919353473594" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width:100%; margin-bottom: 8px;">
+          Open WhatsApp Now
+        </a>
+        <button type="button" class="btn btn-ghost" style="width:100%;" onclick="resetVideoConsultModal()">Submit Another Request</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Clinic Reception Visit Redemption (#clinic-redeem) -->
   <div class="modal-bg" id="clinicRedeemModal">
     <div class="modal-box" style="max-width: 440px;">
@@ -1082,13 +1134,17 @@
         <span class="eyebrow" style="margin-bottom: 10px;">Partner Reception • ₹0 Patient Fee</span>
         <h3 style="margin-bottom: 4px;">Redeem Member Visit</h3>
         <p style="font-size: 0.86rem; color: var(--muted); margin-bottom: 16px;">
-          Enter the patient's GOYOH Pass ID and your clinic PIN to verify active balance and log this visit.
+          Enter the patient's GOYOH Pass ID, registered mobile number, and your clinic PIN to verify active balance and log this visit.
         </p>
         <div id="hashRedeemError" style="display:none; background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; font-size:0.84rem; font-weight:600; padding:10px 12px; border-radius:10px; margin-bottom:12px;"></div>
         <form onsubmit="submitHashRedeem(event)">
           <div class="field">
             <label>Member Pass ID *</label>
-            <input type="text" id="hashPassId" required placeholder="GYH-BTM-101" style="text-transform:uppercase; font-family:monospace; font-weight:700;" />
+            <input type="text" id="hashPassId" required placeholder="GYH-8K4P9M" style="text-transform:uppercase; font-family:monospace; font-weight:700;" />
+          </div>
+          <div class="field">
+            <label>Registered 10-Digit Mobile Number *</label>
+            <input type="tel" id="hashRegisteredPhone" required inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit registered mobile" />
           </div>
           <div class="field">
             <label>Clinic Reception PIN *</label>
@@ -1217,6 +1273,7 @@
       redeemVisitWithPin,
       removeClinicFromFirestore,
       seedDefaultClinicsToFirestore,
+      submitVideoConsultRequest,
       subscribeClinics,
       watchAdminAuth,
     } from "./js/goyoh-firebase.js";
@@ -1539,6 +1596,86 @@
       closeEnrollModal();
     }
 
+    // Member Video Consult modal handlers
+    function openVideoConsultModal() {
+      document.getElementById("videoConsultModal").classList.add("open");
+      setTimeout(() => document.getElementById("consultPassId")?.focus(), 40);
+    }
+
+    function closeVideoConsultModal() {
+      document.getElementById("videoConsultModal").classList.remove("open");
+    }
+
+    function resetVideoConsultModal() {
+      document.getElementById("consultPassId").value = "";
+      document.getElementById("consultPhone").value = "";
+      document.getElementById("consultPatientName").value = "";
+      document.getElementById("consultSymptoms").value = "";
+      document.getElementById("videoConsultError").style.display = "none";
+      document.getElementById("videoConsultSuccessWrap").style.display = "none";
+      document.getElementById("videoConsultFormWrap").style.display = "block";
+    }
+
+    function escapeHtmlText(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function submitVideoConsult(e) {
+      e.preventDefault();
+      const errEl = document.getElementById("videoConsultError");
+      const btn = document.getElementById("videoConsultSubmitBtn");
+      errEl.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "Verifying Pass & Logging...";
+
+      try {
+        const res = await submitVideoConsultRequest({
+          passId: document.getElementById("consultPassId").value,
+          registeredPhone: document.getElementById("consultPhone").value,
+          patientName: document.getElementById("consultPatientName").value,
+          symptoms: document.getElementById("consultSymptoms").value,
+        });
+
+        const waMessage = encodeURIComponent(
+          `Hi GOYOH Doctor Desk! Video Consult Request:\n` +
+          `• Pass ID: ${res.passId}\n` +
+          `• Registered Mobile: ${res.registeredPhone}\n` +
+          `• Patient Name & Age: ${res.patientName}\n` +
+          `• Symptoms / Report Review: ${res.symptoms}\n` +
+          `Please assign an on-duty MBBS doctor.`
+        );
+        const waUrl = `https://wa.me/919353473594?text=${waMessage}`;
+
+        document.getElementById("videoConsultWaLink").href = waUrl;
+        document.getElementById("videoConsultSummary").innerHTML = `
+          <div><strong>Pass ID:</strong> ${escapeHtmlText(res.passId)}</div>
+          <div><strong>Mobile:</strong> ${escapeHtmlText(res.registeredPhone)}</div>
+          <div><strong>Patient:</strong> ${escapeHtmlText(res.patientName)}</div>
+          <div><strong>Details:</strong> ${escapeHtmlText(res.symptoms)}</div>
+        `;
+        document.getElementById("videoConsultFormWrap").style.display = "none";
+        document.getElementById("videoConsultSuccessWrap").style.display = "block";
+
+        window.open(waUrl, "_blank", "noopener");
+      } catch (err) {
+        errEl.textContent = err.message || "Could not submit video consult request.";
+        errEl.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Request Doctor Video Callback";
+      }
+    }
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeVideoConsultModal();
+      }
+    });
+
     // #clinic-redeem hash route support
     function openClinicRedeemHash() {
       document.getElementById("clinicRedeemModal").classList.add("open");
@@ -1553,6 +1690,7 @@
 
     function resetHashRedeem() {
       document.getElementById("hashPassId").value = "";
+      document.getElementById("hashRegisteredPhone").value = "";
       document.getElementById("hashRedeemError").style.display = "none";
       document.getElementById("hashRedeemSuccessWrap").style.display = "none";
       document.getElementById("hashRedeemFormWrap").style.display = "block";
@@ -1569,6 +1707,7 @@
       try {
         const res = await redeemVisitWithPin({
           passId: document.getElementById("hashPassId").value,
+          registeredPhone: document.getElementById("hashRegisteredPhone").value,
           clinicPin: document.getElementById("hashClinicPin").value,
         });
         document.getElementById("hashRedeemRemaining").textContent =
@@ -1756,6 +1895,10 @@
       openEnrollModal,
       closeEnrollModal,
       submitEnrollment,
+      openVideoConsultModal,
+      closeVideoConsultModal,
+      resetVideoConsultModal,
+      submitVideoConsult,
       openClinicRedeemHash,
       closeClinicRedeemModal,
       resetHashRedeem,

@@ -60,6 +60,39 @@ function resolvePlanFromNotes(notes = {}, amountInr = 0) {
   return PLAN_CONFIG["1P"];
 }
 
+const PASS_ID_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+
+function generateRandomPassId() {
+  let code = "";
+  for (let i = 0; i < 6; i += 1) {
+    code += PASS_ID_ALPHABET[crypto.randomInt(0, PASS_ID_ALPHABET.length)];
+  }
+  return `GYH-${code}`;
+}
+
+function buildMemberPhones(primaryPhone, notes = {}, extraMembers = "") {
+  const phones = new Set();
+  const addNormalized = (raw) => {
+    const clean = String(raw || "").replace(/\D/g, "").slice(-10);
+    if (clean.length === 10) phones.add(clean);
+  };
+  addNormalized(primaryPhone);
+
+  const rawList = notes.memberPhones ?? notes.extraPhones ?? notes.phones;
+  if (Array.isArray(rawList)) {
+    rawList.forEach(addNormalized);
+  } else if (typeof rawList === "string") {
+    rawList.split(/[\s,;]+/).forEach(addNormalized);
+  }
+
+  // Also capture any 10-digit numbers included in extraMembers notes
+  const embedded = String(extraMembers || "").match(/(?:\+91[\s-]?)?[6-9]\d{9}/g);
+  if (embedded) {
+    embedded.forEach(addNormalized);
+  }
+  return Array.from(phones).slice(0, 50);
+}
+
 function readRawBody(req) {
   return new Promise((resolve, reject) => {
     const chunks = [];
@@ -148,7 +181,8 @@ module.exports = async function handler(req, res) {
       .trim()
       .toUpperCase() || "DIRECT";
 
-  const counterRef = db.collection("counters").doc("memberPassSequence");
+  const memberPhones = buildMemberPhones(customerPhone, notes, extraMembers);
+
   const paymentLockRef = db.collection("razorpay_payments").doc(paymentId);
 
   let provisioned;
@@ -162,25 +196,22 @@ module.exports = async function handler(req, res) {
         };
       }
 
-      const counterSnap = await tx.get(counterRef);
-      const currentSeq = counterSnap.exists
-        ? Number(counterSnap.data().lastNumber ?? 100)
-        : 100;
-      const nextSeq = currentSeq < 100 ? 101 : currentSeq + 1;
-      const passId = `GYH-BTM-${String(nextSeq).padStart(3, "0")}`;
+      let passId = "";
+      for (let attempt = 0; attempt < 8; attempt += 1) {
+        const candidate = generateRandomPassId();
+        const existingMember = await tx.get(db.collection("members").doc(candidate));
+        if (!existingMember.exists) {
+          passId = candidate;
+          break;
+        }
+      }
+      if (!passId) {
+        throw new Error("Could not allocate a unique Pass ID.");
+      }
 
       const now = admin.firestore.Timestamp.now();
       const expiresAt = admin.firestore.Timestamp.fromMillis(
         now.toMillis() + 365 * 24 * 60 * 60 * 1000
-      );
-
-      tx.set(
-        counterRef,
-        {
-          lastNumber: nextSeq,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        },
-        { merge: true }
       );
 
       tx.set(db.collection("members").doc(passId), {
@@ -188,6 +219,7 @@ module.exports = async function handler(req, res) {
         memberCode: passId,
         name: customerName,
         phone: customerPhone,
+        memberPhones,
         area,
         extraMembers,
         planTier: plan.planTier,

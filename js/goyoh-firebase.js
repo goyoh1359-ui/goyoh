@@ -6,6 +6,7 @@ import {
   signOut,
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import {
+  addDoc,
   collection,
   deleteDoc,
   doc,
@@ -65,17 +66,53 @@ export function getReferralCode() {
   }
 }
 
+const PASS_ID_REGEX = /^(GYH-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}|GYH-BTM-[A-Z0-9-]+)$/i;
+const INDIAN_MOBILE_REGEX = /^[6-9][0-9]{9}$/;
+
+export function normalizeIndianPhone(rawPhone) {
+  return String(rawPhone || "")
+    .replace(/\D/g, "")
+    .slice(-10);
+}
+
+function isMemberExpired(memberData) {
+  const nowMs = Date.now();
+  if (memberData.expiresAt && typeof memberData.expiresAt.toMillis === "function") {
+    return memberData.expiresAt.toMillis() < nowMs;
+  }
+  if (typeof memberData.expiryDate === "string" && memberData.expiryDate) {
+    const expMs = new Date(`${memberData.expiryDate}T23:59:59`).getTime();
+    return !Number.isNaN(expMs) && expMs < nowMs;
+  }
+  return false;
+}
+
+function doesMemberMatchPhone(memberData, cleanPhone) {
+  if (Array.isArray(memberData.memberPhones) && memberData.memberPhones.length > 0) {
+    return memberData.memberPhones
+      .map((p) => normalizeIndianPhone(p))
+      .includes(cleanPhone);
+  }
+  const legacyPhone = normalizeIndianPhone(memberData.phone);
+  return Boolean(legacyPhone && legacyPhone === cleanPhone);
+}
+
 /**
  * 2. Reception / Clinic Visit Redemption (Firestore Transaction)
  * Verifies Clinic PIN via `clinic_pins/{pin}`, runs transaction on `members/{passId}`,
+ * verifies `registeredPhone` matches `memberPhones` (or legacy `phone`),
  * decrements `visitsRemaining` by 1, and creates `visit_logs` record (₹180, unpaid).
  */
-export async function redeemVisitWithPin({ passId, clinicPin }) {
+export async function redeemVisitWithPin({ passId, registeredPhone, clinicPin }) {
   const cleanPassId = String(passId || "").trim().toUpperCase();
+  const cleanPhone = normalizeIndianPhone(registeredPhone);
   const cleanPin = String(clinicPin || "").trim();
 
-  if (!/^GYH-BTM-[A-Z0-9-]+$/i.test(cleanPassId)) {
-    throw new Error("Enter a valid Pass ID (e.g., GYH-BTM-101).");
+  if (!PASS_ID_REGEX.test(cleanPassId)) {
+    throw new Error("Enter a valid Pass ID (e.g., GYH-8K4P9M).");
+  }
+  if (!INDIAN_MOBILE_REGEX.test(cleanPhone)) {
+    throw new Error("Enter a valid registered 10-digit Indian mobile number.");
   }
   if (!cleanPin || cleanPin.length < 4) {
     throw new Error("Enter a valid Clinic PIN / code.");
@@ -102,17 +139,12 @@ export async function redeemVisitWithPin({ passId, clinicPin }) {
       throw new Error(`Pass ${cleanPassId} is inactive.`);
     }
 
-    // Check expiry against expiresAt (Timestamp/Date) or expiryDate (YYYY-MM-DD)
-    const nowMs = Date.now();
-    if (m.expiresAt && typeof m.expiresAt.toMillis === "function") {
-      if (m.expiresAt.toMillis() < nowMs) {
-        throw new Error(`Pass ${cleanPassId} has expired.`);
-      }
-    } else if (typeof m.expiryDate === "string" && m.expiryDate) {
-      const expMs = new Date(`${m.expiryDate}T23:59:59`).getTime();
-      if (!Number.isNaN(expMs) && expMs < nowMs) {
-        throw new Error(`Pass ${cleanPassId} expired on ${m.expiryDate}.`);
-      }
+    if (isMemberExpired(m)) {
+      throw new Error(`Pass ${cleanPassId} has expired.`);
+    }
+
+    if (!doesMemberMatchPhone(m, cleanPhone)) {
+      throw new Error("Registered mobile number does not match this Pass ID.");
     }
 
     const currentRemaining = Number(m.visitsRemaining ?? 0);
@@ -131,6 +163,7 @@ export async function redeemVisitWithPin({ passId, clinicPin }) {
 
     tx.set(visitLogRef, {
       passId: cleanPassId,
+      registeredPhone: cleanPhone,
       clinicId: String(clinicInfo.clinicId || ""),
       clinicName: String(clinicInfo.clinicName || ""),
       area: String(clinicInfo.area || ""),
@@ -153,6 +186,69 @@ export async function redeemVisitWithPin({ passId, clinicPin }) {
   });
 
   return result;
+}
+
+/**
+ * 2b. Member Video Consult Request
+ * Verifies Pass ID & registered 10-digit Indian mobile number against `members/{passId}`,
+ * then logs a `pending` document in `consult_requests`.
+ */
+export async function submitVideoConsultRequest({
+  passId,
+  registeredPhone,
+  patientName,
+  symptoms,
+}) {
+  const cleanPassId = String(passId || "").trim().toUpperCase();
+  const cleanPhone = normalizeIndianPhone(registeredPhone);
+  const cleanPatientName = String(patientName || "").trim();
+  const cleanSymptoms = String(symptoms || "").trim();
+
+  if (!PASS_ID_REGEX.test(cleanPassId)) {
+    throw new Error("Enter a valid Pass ID (e.g., GYH-8K4P9M).");
+  }
+  if (!INDIAN_MOBILE_REGEX.test(cleanPhone)) {
+    throw new Error("Enter a valid registered 10-digit Indian mobile number.");
+  }
+  if (cleanPatientName.length < 2) {
+    throw new Error("Enter the patient's name & age.");
+  }
+  if (cleanSymptoms.length < 2) {
+    throw new Error("Describe symptoms, temperature, or report review needed.");
+  }
+
+  const memberSnap = await getDoc(doc(db, "members", cleanPassId));
+  if (!memberSnap.exists()) {
+    throw new Error(`Pass ID "${cleanPassId}" not found.`);
+  }
+
+  const m = memberSnap.data();
+  if (m.active === false) {
+    throw new Error(`Pass ${cleanPassId} is inactive.`);
+  }
+  if (isMemberExpired(m)) {
+    throw new Error(`Pass ${cleanPassId} has expired.`);
+  }
+  if (!doesMemberMatchPhone(m, cleanPhone)) {
+    throw new Error("Registered mobile number does not match this Pass ID.");
+  }
+
+  const requestRef = await addDoc(collection(db, "consult_requests"), {
+    passId: cleanPassId,
+    registeredPhone: cleanPhone,
+    patientName: cleanPatientName,
+    symptoms: cleanSymptoms,
+    status: "pending",
+    createdAt: serverTimestamp(),
+  });
+
+  return {
+    requestId: requestRef.id,
+    passId: cleanPassId,
+    registeredPhone: cleanPhone,
+    patientName: cleanPatientName,
+    symptoms: cleanSymptoms,
+  };
 }
 
 /**

@@ -50,6 +50,38 @@ function resolvePlanFromNotes(notes = {}, amountInr = 0) {
   return PLAN_CONFIG["1P"];
 }
 
+const PASS_ID_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+
+function generateRandomPassId() {
+  let code = "";
+  for (let i = 0; i < 6; i += 1) {
+    code += PASS_ID_ALPHABET[crypto.randomInt(0, PASS_ID_ALPHABET.length)];
+  }
+  return `GYH-${code}`;
+}
+
+function buildMemberPhones(primaryPhone, notes = {}, extraMembers = "") {
+  const phones = new Set();
+  const addNormalized = (raw) => {
+    const clean = String(raw || "").replace(/\D/g, "").slice(-10);
+    if (clean.length === 10) phones.add(clean);
+  };
+  addNormalized(primaryPhone);
+
+  const rawList = notes.memberPhones ?? notes.extraPhones ?? notes.phones;
+  if (Array.isArray(rawList)) {
+    rawList.forEach(addNormalized);
+  } else if (typeof rawList === "string") {
+    rawList.split(/[\s,;]+/).forEach(addNormalized);
+  }
+
+  const embedded = String(extraMembers || "").match(/(?:\+91[\s-]?)?[6-9]\d{9}/g);
+  if (embedded) {
+    embedded.forEach(addNormalized);
+  }
+  return Array.from(phones).slice(0, 50);
+}
+
 function verifyRazorpaySignature(rawBody, signature, secret) {
   if (!rawBody || !signature || !secret) return false;
   const expected = crypto
@@ -161,7 +193,7 @@ exports.razorpayWebhook = onRequest(
       .trim()
       .toUpperCase() || "DIRECT";
 
-    const counterRef = db.collection("counters").doc("memberPassSequence");
+    const memberPhones = buildMemberPhones(customerPhone, notes, extraMembers);
     const paymentLockRef = db.collection("razorpay_payments").doc(paymentId);
 
     let provisioned = null;
@@ -176,13 +208,18 @@ exports.razorpayWebhook = onRequest(
           };
         }
 
-        const counterSnap = await tx.get(counterRef);
-        // Sequential Pass IDs starting from GYH-BTM-101
-        const currentSeq = counterSnap.exists
-          ? Number(counterSnap.data().lastNumber ?? 100)
-          : 100;
-        const nextSeq = currentSeq < 100 ? 101 : currentSeq + 1;
-        const passId = `GYH-BTM-${String(nextSeq).padStart(3, "0")}`;
+        let passId = "";
+        for (let attempt = 0; attempt < 8; attempt += 1) {
+          const candidate = generateRandomPassId();
+          const existingMember = await tx.get(db.collection("members").doc(candidate));
+          if (!existingMember.exists) {
+            passId = candidate;
+            break;
+          }
+        }
+        if (!passId) {
+          throw new Error("Could not allocate a unique Pass ID.");
+        }
 
         const now = admin.firestore.Timestamp.now();
         const expiresMs = now.toMillis() + 365 * 24 * 60 * 60 * 1000;
@@ -190,20 +227,12 @@ exports.razorpayWebhook = onRequest(
 
         const memberRef = db.collection("members").doc(passId);
 
-        tx.set(
-          counterRef,
-          {
-            lastNumber: nextSeq,
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-          },
-          { merge: true }
-        );
-
         tx.set(memberRef, {
           passId,
           memberCode: passId,
           name: customerName,
           phone: customerPhone,
+          memberPhones,
           area,
           extraMembers,
           planTier: plan.planTier,
