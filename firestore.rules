@@ -48,9 +48,11 @@ rules_version = '2';
 //       planLabel, b2bSubTier, b2bOrgName, seatCount, amountPaid, coveredMembers,
 //       extraMembers, startDate, expiryDate, expiresAt, clinicVisitsTotal,
 //       clinicVisitsUsed, visitsTotal, visitsRemaining, visitsUsed, videoCallsTotal,
-//       videoCallsUsed, videoLimit, videoUsed, checkupsIncluded, checkupStatus,
-//       checkupScheduledDate, checkupCompletedDate, checkupLabName, checkupLabCost,
-//       reportReviewCallDone, referralCode, active, createdAt, updatedAt
+//       videoCallsUsed, videoLimit, videoUsed, gpVisitsTotal, gpVisitsUsed,
+//       specialistVisitsTotal, specialistVisitsUsed, checkupsTotal, checkupsUsed,
+//       checkupsIncluded, checkupStatus, checkupScheduledDate, checkupCompletedDate,
+//       checkupLabName, checkupLabCost, reportReviewCallDone, referralCode,
+//       lastConsultToken, active, createdAt, updatedAt
 //   (A) Legacy goyoh-admin-ops schema:
 //       memberCode, primaryName, phone, memberPhones (optional), btmArea, planTier, b2bSubTier, b2bOrgName,
 //       seatCount, amountPaid, coveredMembers, startDate, expiryDate,
@@ -117,6 +119,49 @@ rules_version = '2';
 //   - status: string (required, 'pending' on create; admin transitions within enum)
 //   - createdAt: timestamp (required, immutable, == request.time on create)
 //   - updatedAt: timestamp (optional on update, == request.time)
+//
+// Collection: partnerDoctors (goyoh-admin-ops Video Consult Partner Doctors)
+// Document ID: {doctorId} (auto-generated)
+// Fields:
+//   - doctorName: string (required, 1..100 chars)
+//   - kmcRegNo: string (required, 2..50 chars)
+//   - specialtyType: string (required, enum: 'GP' | 'Specialist')
+//   - specialtyLabel: string (optional, 0..100 chars)
+//   - standardOpdFee: number (required, > 0 && <= 100000)
+//   - discountPercent: int (required, enum: 10 | 20 | 30 | 35)
+//   - netPayout: number (required, >= 0 && <= 100000)
+//   - phone: string (required, 8..20 chars)
+//   - payoutDetails: string (required, 3..180 chars)
+//   - isActive: bool (required)
+//   - createdAt: timestamp (required, immutable, == request.time on create)
+//   - updatedAt: timestamp (required, == request.time)
+//
+// Collection: consultTickets (Video Consult Desk Tickets - admin-only read)
+// Document ID: {ticketId} (^VC-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$ or ^VC-[A-Z0-9-]{4,32}$)
+// Fields:
+//   - ticketId, passId, registeredPhone, patientName, symptoms, consultType ('GP'|'Specialist'),
+//     doctorId, doctorName, doctorKmcNo, payoutDetails, standardOpdFee, discountPercent,
+//     netPayableAmount, completionToken, sourceRequestId (null|string), createdByUid,
+//     status ('assigned'|'completed'|'cancelled'), completedAt (null|timestamp),
+//     clinicalRemark (null|string), rxAttachmentData (null|string), rxFileName (null|string),
+//     rxMimeType (null|string), createdAt, updatedAt
+//
+// Collection: consultDoctorLinks (1-Tap Doctor Completion Links; list strictly denied)
+// Document ID: {token} (24..80 chars ^[a-zA-Z0-9_-]+$)
+// Fields:
+//   - token, ticketId, passId, patientName, symptoms, consultType ('GP'|'Specialist'),
+//     doctorId, doctorName, doctorKmcNo, payoutDetails, standardOpdFee, discountPercent,
+//     netPayableAmount, status ('assigned'|'completed'|'cancelled'), completedAt (null|timestamp),
+//     clinicalRemark (null|string), rxAttachmentData (null|string), rxFileName (null|string),
+//     rxMimeType (null|string), createdAt, updatedAt
+//
+// Collection: doctorPayouts (Sunday Doctor Settlement Ledger)
+// Document ID: {payoutId} (equals ticketId on doctor 1-tap completion)
+// Fields:
+//   - ticketId, passId, completionToken, doctorId, doctorName, payoutDetails,
+//     consultType ('GP'|'Specialist'), standardOpdFee, discountPercent, netPayableAmount,
+//     completedAt, status ('pending'|'paid'), paidDate (null|YYYY-MM-DD),
+//     upiReference (null|string), createdAt, updatedAt
 //
 // ===============================================================
 
@@ -231,6 +276,21 @@ service cloud.firestore {
          id.matches('^GYH-BTM-[A-Z0-9-]{1,30}$'));
     }
 
+    // Validate Video Consult Ticket ID format (VC-XXXXXX or legacy VC-...)
+    function isValidConsultTicketId(ticketId) {
+      return ticketId is string &&
+        (ticketId.matches('^VC-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$') ||
+         ticketId.matches('^VC-[A-Z0-9-]{4,32}$'));
+    }
+
+    // Validate 1-tap doctor completion token format
+    function isValidDoctorTokenFormat(token) {
+      return token is string &&
+        token.size() >= 24 &&
+        token.size() <= 80 &&
+        token.matches('^[a-zA-Z0-9_-]+$');
+    }
+
     // Validate 10-digit phone number string
     function isValidPhone10(p) {
       return p is string && p.matches('^[0-9]{10}$');
@@ -333,10 +393,12 @@ service cloud.firestore {
       return hasOnlyAllowedFields([
           'memberCode', 'primaryName', 'phone', 'memberPhones', 'btmArea', 'planTier',
           'b2bSubTier', 'b2bOrgName', 'seatCount', 'amountPaid', 'coveredMembers',
-          'startDate', 'expiryDate', 'clinicVisitsTotal', 'clinicVisitsUsed',
+          'startDate', 'expiryDate', 'gpVisitsTotal', 'gpVisitsUsed',
+          'specialistVisitsTotal', 'specialistVisitsUsed', 'checkupsTotal', 'checkupsUsed',
+          'clinicVisitsTotal', 'clinicVisitsUsed',
           'videoCallsTotal', 'videoCallsUsed', 'checkupStatus',
           'checkupScheduledDate', 'checkupCompletedDate', 'checkupLabName',
-          'checkupLabCost', 'reportReviewCallDone', 'createdAt', 'updatedAt'
+          'checkupLabCost', 'reportReviewCallDone', 'lastConsultToken', 'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
           'memberCode', 'primaryName', 'phone', 'btmArea', 'planTier',
@@ -370,6 +432,13 @@ service cloud.firestore {
         isValidISODate(data.startDate) &&
         isValidISODate(data.expiryDate) &&
         data.expiryDate >= data.startDate &&
+        (!('gpVisitsTotal' in data) || (data.gpVisitsTotal is number && data.gpVisitsTotal >= 0 && data.gpVisitsTotal <= 100000)) &&
+        (!('gpVisitsUsed' in data) || (data.gpVisitsUsed is number && data.gpVisitsUsed >= 0 && data.gpVisitsUsed <= 100000)) &&
+        (!('specialistVisitsTotal' in data) || (data.specialistVisitsTotal is number && data.specialistVisitsTotal >= 0 && data.specialistVisitsTotal <= 100000)) &&
+        (!('specialistVisitsUsed' in data) || (data.specialistVisitsUsed is number && data.specialistVisitsUsed >= 0 && data.specialistVisitsUsed <= 100000)) &&
+        (!('checkupsTotal' in data) || (data.checkupsTotal is number && data.checkupsTotal >= 0 && data.checkupsTotal <= 100000)) &&
+        (!('checkupsUsed' in data) || (data.checkupsUsed is number && data.checkupsUsed >= 0 && data.checkupsUsed <= 100000)) &&
+        (!('lastConsultToken' in data) || data.lastConsultToken == null || validStringValue(data.lastConsultToken, 0, 80)) &&
         data.clinicVisitsTotal is int &&
         data.clinicVisitsTotal >= 0 &&
         data.clinicVisitsTotal <= 100000 &&
@@ -396,6 +465,10 @@ service cloud.firestore {
 
     function isValidOpsMemberCreate(data) {
       return data.clinicVisitsUsed == 0 &&
+        (!('gpVisitsUsed' in data) || data.gpVisitsUsed == 0) &&
+        (!('specialistVisitsUsed' in data) || data.specialistVisitsUsed == 0) &&
+        (!('checkupsUsed' in data) || data.checkupsUsed == 0) &&
+        (!('lastConsultToken' in data) || data.lastConsultToken == null) &&
         data.videoCallsUsed == 0 &&
         data.checkupStatus == 'Pending' &&
         data.checkupScheduledDate == null &&
@@ -413,12 +486,14 @@ service cloud.firestore {
           'passId', 'memberCode', 'primaryName', 'name', 'phone', 'memberPhones', 'btmArea', 'area',
           'planTier', 'planLabel', 'b2bSubTier', 'b2bOrgName', 'seatCount',
           'amountPaid', 'coveredMembers', 'extraMembers', 'startDate', 'expiryDate',
-          'expiresAt', 'clinicVisitsTotal', 'clinicVisitsUsed', 'visitsTotal',
+          'expiresAt', 'gpVisitsTotal', 'gpVisitsUsed', 'specialistVisitsTotal',
+          'specialistVisitsUsed', 'checkupsTotal', 'checkupsUsed',
+          'clinicVisitsTotal', 'clinicVisitsUsed', 'visitsTotal',
           'visitsRemaining', 'visitsUsed', 'videoCallsTotal', 'videoCallsUsed',
           'videoLimit', 'videoUsed', 'checkupsIncluded', 'checkupStatus',
           'checkupScheduledDate', 'checkupCompletedDate', 'checkupLabName',
-          'checkupLabCost', 'reportReviewCallDone', 'referralCode', 'active',
-          'createdAt', 'updatedAt'
+          'checkupLabCost', 'reportReviewCallDone', 'referralCode', 'lastConsultToken',
+          'active', 'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
           'passId', 'memberCode', 'primaryName', 'name', 'phone', 'memberPhones', 'btmArea', 'area',
@@ -463,6 +538,13 @@ service cloud.firestore {
         isValidISODate(data.expiryDate) &&
         data.expiryDate >= data.startDate &&
         data.expiresAt is timestamp &&
+        (!('gpVisitsTotal' in data) || (data.gpVisitsTotal is number && data.gpVisitsTotal >= 0 && data.gpVisitsTotal <= 100000)) &&
+        (!('gpVisitsUsed' in data) || (data.gpVisitsUsed is number && data.gpVisitsUsed >= 0 && data.gpVisitsUsed <= 100000)) &&
+        (!('specialistVisitsTotal' in data) || (data.specialistVisitsTotal is number && data.specialistVisitsTotal >= 0 && data.specialistVisitsTotal <= 100000)) &&
+        (!('specialistVisitsUsed' in data) || (data.specialistVisitsUsed is number && data.specialistVisitsUsed >= 0 && data.specialistVisitsUsed <= 100000)) &&
+        (!('checkupsTotal' in data) || (data.checkupsTotal is number && data.checkupsTotal >= 0 && data.checkupsTotal <= 100000)) &&
+        (!('checkupsUsed' in data) || (data.checkupsUsed is number && data.checkupsUsed >= 0 && data.checkupsUsed <= 100000)) &&
+        (!('lastConsultToken' in data) || data.lastConsultToken == null || validStringValue(data.lastConsultToken, 0, 80)) &&
         data.clinicVisitsTotal is int &&
         data.clinicVisitsTotal >= 0 &&
         data.clinicVisitsTotal <= 100000 &&
@@ -510,6 +592,10 @@ service cloud.firestore {
     function isValidUnifiedMemberCreate(data) {
       return data.visitsUsed == 0 &&
         data.clinicVisitsUsed == 0 &&
+        (!('gpVisitsUsed' in data) || data.gpVisitsUsed == 0) &&
+        (!('specialistVisitsUsed' in data) || data.specialistVisitsUsed == 0) &&
+        (!('checkupsUsed' in data) || data.checkupsUsed == 0) &&
+        (!('lastConsultToken' in data) || data.lastConsultToken == null) &&
         data.visitsTotal == data.clinicVisitsTotal &&
         data.visitsRemaining == data.visitsTotal &&
         data.videoUsed == 0 &&
@@ -544,12 +630,14 @@ service cloud.firestore {
           'passId', 'memberCode', 'primaryName', 'name', 'phone', 'memberPhones', 'btmArea', 'area',
           'planTier', 'planLabel', 'b2bSubTier', 'b2bOrgName', 'seatCount',
           'amountPaid', 'coveredMembers', 'extraMembers', 'startDate', 'expiryDate',
-          'expiresAt', 'clinicVisitsTotal', 'clinicVisitsUsed', 'visitsTotal',
+          'expiresAt', 'gpVisitsTotal', 'gpVisitsUsed', 'specialistVisitsTotal',
+          'specialistVisitsUsed', 'checkupsTotal', 'checkupsUsed',
+          'clinicVisitsTotal', 'clinicVisitsUsed', 'visitsTotal',
           'visitsRemaining', 'visitsUsed', 'videoCallsTotal', 'videoCallsUsed',
           'videoLimit', 'videoUsed', 'checkupsIncluded', 'checkupStatus',
           'checkupScheduledDate', 'checkupCompletedDate', 'checkupLabName',
-          'checkupLabCost', 'reportReviewCallDone', 'referralCode', 'active',
-          'razorpayPaymentId', 'razorpayOrderId', 'createdAt', 'updatedAt'
+          'checkupLabCost', 'reportReviewCallDone', 'referralCode', 'lastConsultToken',
+          'active', 'razorpayPaymentId', 'razorpayOrderId', 'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
           'memberCode', 'phone', 'planTier', 'amountPaid', 'checkupStatus',
@@ -580,6 +668,13 @@ service cloud.firestore {
         (!('startDate' in data) || data.startDate == null || isValidISODate(data.startDate)) &&
         (!('expiryDate' in data) || data.expiryDate == null || isValidISODate(data.expiryDate)) &&
         (!('expiresAt' in data) || data.expiresAt == null || data.expiresAt is timestamp) &&
+        (!('gpVisitsTotal' in data) || data.gpVisitsTotal == null || (data.gpVisitsTotal is number && data.gpVisitsTotal >= 0 && data.gpVisitsTotal <= 100000)) &&
+        (!('gpVisitsUsed' in data) || data.gpVisitsUsed == null || (data.gpVisitsUsed is number && data.gpVisitsUsed >= 0 && data.gpVisitsUsed <= 100000)) &&
+        (!('specialistVisitsTotal' in data) || data.specialistVisitsTotal == null || (data.specialistVisitsTotal is number && data.specialistVisitsTotal >= 0 && data.specialistVisitsTotal <= 100000)) &&
+        (!('specialistVisitsUsed' in data) || data.specialistVisitsUsed == null || (data.specialistVisitsUsed is number && data.specialistVisitsUsed >= 0 && data.specialistVisitsUsed <= 100000)) &&
+        (!('checkupsTotal' in data) || data.checkupsTotal == null || (data.checkupsTotal is number && data.checkupsTotal >= 0 && data.checkupsTotal <= 100000)) &&
+        (!('checkupsUsed' in data) || data.checkupsUsed == null || (data.checkupsUsed is number && data.checkupsUsed >= 0 && data.checkupsUsed <= 100000)) &&
+        (!('lastConsultToken' in data) || data.lastConsultToken == null || validStringValue(data.lastConsultToken, 0, 80)) &&
         (!('clinicVisitsTotal' in data) || (data.clinicVisitsTotal is number && data.clinicVisitsTotal >= 0 && data.clinicVisitsTotal <= 100000)) &&
         (!('clinicVisitsUsed' in data) || (data.clinicVisitsUsed is number && data.clinicVisitsUsed >= 0 && data.clinicVisitsUsed <= 100000)) &&
         (!('visitsTotal' in data) || (data.visitsTotal is number && data.visitsTotal >= 0 && data.visitsTotal <= 100000)) &&
@@ -628,18 +723,22 @@ service cloud.firestore {
 
     function isValidMemberPassRenewal(changed) {
       let hasRenewalVisitsTotal =
+        ('gpVisitsTotal' in resource.data && resource.data.gpVisitsTotal is number) ||
         ('visitsTotal' in resource.data && resource.data.visitsTotal is number) ||
         ('clinicVisitsTotal' in resource.data && resource.data.clinicVisitsTotal is number);
-      let renewalVisitsTotal = ('visitsTotal' in resource.data && resource.data.visitsTotal is number)
-        ? resource.data.visitsTotal
-        : (('clinicVisitsTotal' in resource.data && resource.data.clinicVisitsTotal is number)
-          ? resource.data.clinicVisitsTotal
-          : 0);
+      let renewalVisitsTotal = ('gpVisitsTotal' in resource.data && resource.data.gpVisitsTotal is number)
+        ? resource.data.gpVisitsTotal
+        : (('visitsTotal' in resource.data && resource.data.visitsTotal is number)
+          ? resource.data.visitsTotal
+          : (('clinicVisitsTotal' in resource.data && resource.data.clinicVisitsTotal is number)
+            ? resource.data.clinicVisitsTotal
+            : 0));
       let prevAmountPaid = ('amountPaid' in resource.data && resource.data.amountPaid is number)
         ? resource.data.amountPaid
         : 0;
       return changed.hasOnly([
-          'expiryDate', 'expiresAt', 'amountPaid', 'clinicVisitsUsed',
+          'expiryDate', 'expiresAt', 'amountPaid', 'gpVisitsUsed',
+          'specialistVisitsUsed', 'checkupsUsed', 'clinicVisitsUsed',
           'visitsUsed', 'visitsRemaining', 'videoCallsUsed', 'videoUsed',
           'active', 'updatedAt'
         ]) &&
@@ -651,6 +750,9 @@ service cloud.firestore {
         request.resource.data.amountPaid is number &&
         request.resource.data.amountPaid >= prevAmountPaid &&
         request.resource.data.amountPaid <= 100000000 &&
+        (!('gpVisitsUsed' in request.resource.data) || request.resource.data.gpVisitsUsed == 0) &&
+        (!('specialistVisitsUsed' in request.resource.data) || request.resource.data.specialistVisitsUsed == 0) &&
+        (!('checkupsUsed' in request.resource.data) || request.resource.data.checkupsUsed == 0) &&
         'clinicVisitsUsed' in request.resource.data &&
         request.resource.data.clinicVisitsUsed == 0 &&
         'visitsUsed' in request.resource.data &&
@@ -680,16 +782,20 @@ service cloud.firestore {
         : (('videoLimit' in resource.data && resource.data.videoLimit is number)
           ? resource.data.videoLimit
           : 0);
-      let prevVisitsUsed = ('visitsUsed' in resource.data && resource.data.visitsUsed is number)
-        ? resource.data.visitsUsed
-        : (('clinicVisitsUsed' in resource.data && resource.data.clinicVisitsUsed is number)
-          ? resource.data.clinicVisitsUsed
-          : 0);
-      let visitsTotal = ('visitsTotal' in resource.data && resource.data.visitsTotal is number)
-        ? resource.data.visitsTotal
-        : (('clinicVisitsTotal' in resource.data && resource.data.clinicVisitsTotal is number)
-          ? resource.data.clinicVisitsTotal
-          : 0);
+      let prevVisitsUsed = ('gpVisitsUsed' in resource.data && resource.data.gpVisitsUsed is number)
+        ? resource.data.gpVisitsUsed
+        : (('visitsUsed' in resource.data && resource.data.visitsUsed is number)
+          ? resource.data.visitsUsed
+          : (('clinicVisitsUsed' in resource.data && resource.data.clinicVisitsUsed is number)
+            ? resource.data.clinicVisitsUsed
+            : 0));
+      let visitsTotal = ('gpVisitsTotal' in resource.data && resource.data.gpVisitsTotal is number)
+        ? resource.data.gpVisitsTotal
+        : (('visitsTotal' in resource.data && resource.data.visitsTotal is number)
+          ? resource.data.visitsTotal
+          : (('clinicVisitsTotal' in resource.data && resource.data.clinicVisitsTotal is number)
+            ? resource.data.clinicVisitsTotal
+            : 0));
       let prevRemaining = ('visitsRemaining' in resource.data && resource.data.visitsRemaining is number)
         ? resource.data.visitsRemaining
         : (visitsTotal - prevVisitsUsed);
@@ -708,13 +814,16 @@ service cloud.firestore {
         request.resource.data.updatedAt == request.time;
 
       let isClinicVisitIncrement = changed.hasAll(['updatedAt']) &&
-        changed.hasAny(['clinicVisitsUsed', 'visitsUsed']) &&
-        changed.hasOnly(['clinicVisitsUsed', 'visitsUsed', 'visitsRemaining', 'updatedAt']) &&
+        changed.hasAny(['clinicVisitsUsed', 'visitsUsed', 'gpVisitsUsed']) &&
+        changed.hasOnly(['clinicVisitsUsed', 'visitsUsed', 'visitsRemaining', 'gpVisitsUsed', 'updatedAt']) &&
         'clinicVisitsUsed' in request.resource.data &&
         request.resource.data.clinicVisitsUsed is int &&
         request.resource.data.clinicVisitsUsed >= 1 &&
         request.resource.data.clinicVisitsUsed == prevVisitsUsed + 1 &&
         request.resource.data.clinicVisitsUsed <= visitsTotal &&
+        (!('gpVisitsUsed' in request.resource.data) ||
+          (request.resource.data.gpVisitsUsed is int &&
+           request.resource.data.gpVisitsUsed == request.resource.data.clinicVisitsUsed)) &&
         (!('visitsUsed' in request.resource.data) ||
           (request.resource.data.visitsUsed is int &&
            request.resource.data.visitsUsed == request.resource.data.clinicVisitsUsed)) &&
@@ -728,7 +837,8 @@ service cloud.firestore {
       let isCheckupUpdate = changed.hasAll(['updatedAt']) &&
         changed.hasOnly([
           'checkupStatus', 'checkupScheduledDate', 'checkupCompletedDate',
-          'checkupLabName', 'checkupLabCost', 'reportReviewCallDone', 'updatedAt'
+          'checkupLabName', 'checkupLabCost', 'reportReviewCallDone',
+          'checkupsUsed', 'updatedAt'
         ]) &&
         'checkupStatus' in request.resource.data &&
         request.resource.data.checkupStatus in ['Pending', 'Scheduled', 'Completed'] &&
@@ -747,13 +857,18 @@ service cloud.firestore {
            request.resource.data.checkupLabCost <= 1000000)) &&
         (!('reportReviewCallDone' in request.resource.data) ||
           request.resource.data.reportReviewCallDone is bool) &&
+        (!('checkupsUsed' in request.resource.data) ||
+          (request.resource.data.checkupsUsed is number &&
+           request.resource.data.checkupsUsed >= 0 &&
+           request.resource.data.checkupsUsed <= 100000)) &&
         request.resource.data.updatedAt == request.time;
 
       return areImmutableFieldsUnchanged([
           'passId', 'memberCode', 'btmArea', 'area', 'planTier', 'planLabel',
           'b2bSubTier', 'b2bOrgName', 'seatCount', 'startDate',
+          'gpVisitsTotal', 'specialistVisitsTotal', 'checkupsTotal',
           'clinicVisitsTotal', 'visitsTotal', 'videoCallsTotal', 'videoLimit',
-          'checkupsIncluded', 'razorpayPaymentId', 'razorpayOrderId', 'createdAt'
+          'checkupsIncluded', 'lastConsultToken', 'razorpayPaymentId', 'razorpayOrderId', 'createdAt'
         ]) &&
         (
           isVideoCallIncrement ||
@@ -764,13 +879,111 @@ service cloud.firestore {
         );
     }
 
+    // Transactional quota update for 1-tap doctor video consult completion
+    function isValidConsultGpMemberUpdate(changed) {
+      let gpTotal = ('gpVisitsTotal' in resource.data && resource.data.gpVisitsTotal is number)
+        ? resource.data.gpVisitsTotal
+        : (('visitsTotal' in resource.data && resource.data.visitsTotal is number)
+          ? resource.data.visitsTotal
+          : (('clinicVisitsTotal' in resource.data && resource.data.clinicVisitsTotal is number)
+            ? resource.data.clinicVisitsTotal
+            : 0));
+      let prevGpUsed = ('gpVisitsUsed' in resource.data && resource.data.gpVisitsUsed is number)
+        ? resource.data.gpVisitsUsed
+        : (('visitsUsed' in resource.data && resource.data.visitsUsed is number)
+          ? resource.data.visitsUsed
+          : (('clinicVisitsUsed' in resource.data && resource.data.clinicVisitsUsed is number)
+            ? resource.data.clinicVisitsUsed
+            : 0));
+      let prevClinicUsed = ('clinicVisitsUsed' in resource.data && resource.data.clinicVisitsUsed is number)
+        ? resource.data.clinicVisitsUsed
+        : prevGpUsed;
+      let prevVisitsUsed = ('visitsUsed' in resource.data && resource.data.visitsUsed is number)
+        ? resource.data.visitsUsed
+        : prevGpUsed;
+      let prevRemaining = ('visitsRemaining' in resource.data && resource.data.visitsRemaining is number)
+        ? resource.data.visitsRemaining
+        : (gpTotal - prevGpUsed);
+
+      return changed.hasAny(['gpVisitsUsed', 'clinicVisitsUsed', 'visitsUsed']) &&
+        !changed.hasAny(['specialistVisitsUsed']) &&
+        (!changed.hasAny(['gpVisitsUsed']) ||
+          ('gpVisitsUsed' in request.resource.data &&
+           request.resource.data.gpVisitsUsed is int &&
+           request.resource.data.gpVisitsUsed == prevGpUsed + 1 &&
+           request.resource.data.gpVisitsUsed <= gpTotal)) &&
+        (!changed.hasAny(['clinicVisitsUsed']) ||
+          ('clinicVisitsUsed' in request.resource.data &&
+           request.resource.data.clinicVisitsUsed is int &&
+           request.resource.data.clinicVisitsUsed == prevClinicUsed + 1 &&
+           request.resource.data.clinicVisitsUsed <= gpTotal)) &&
+        (!changed.hasAny(['visitsUsed']) ||
+          ('visitsUsed' in request.resource.data &&
+           request.resource.data.visitsUsed is int &&
+           request.resource.data.visitsUsed == prevVisitsUsed + 1 &&
+           request.resource.data.visitsUsed <= gpTotal)) &&
+        (!changed.hasAny(['visitsRemaining']) ||
+          ('visitsRemaining' in request.resource.data &&
+           request.resource.data.visitsRemaining is int &&
+           request.resource.data.visitsRemaining >= 0 &&
+           request.resource.data.visitsRemaining == prevRemaining - 1));
+    }
+
+    function isValidConsultSpecMemberUpdate(changed) {
+      let specTotal = ('specialistVisitsTotal' in resource.data && resource.data.specialistVisitsTotal is number)
+        ? resource.data.specialistVisitsTotal
+        : 0;
+      let prevSpecUsed = ('specialistVisitsUsed' in resource.data && resource.data.specialistVisitsUsed is number)
+        ? resource.data.specialistVisitsUsed
+        : 0;
+
+      return changed.hasAll(['specialistVisitsUsed']) &&
+        !changed.hasAny(['gpVisitsUsed', 'clinicVisitsUsed', 'visitsUsed', 'visitsRemaining']) &&
+        'specialistVisitsUsed' in request.resource.data &&
+        request.resource.data.specialistVisitsUsed is int &&
+        request.resource.data.specialistVisitsUsed == prevSpecUsed + 1 &&
+        request.resource.data.specialistVisitsUsed <= specTotal;
+    }
+
+    function isValidConsultDoctorMemberUpdateWithLink(memberId, tok, changed) {
+      let linkPath = /databases/$(database)/documents/consultDoctorLinks/$(tok);
+      let linkBefore = get(linkPath);
+      let linkAfter = getAfter(linkPath);
+
+      return exists(linkPath) &&
+        linkBefore.data.status == 'assigned' &&
+        linkAfter.data.status == 'completed' &&
+        linkBefore.data.passId == memberId &&
+        (
+          (linkBefore.data.consultType == 'GP' && isValidConsultGpMemberUpdate(changed)) ||
+          (linkBefore.data.consultType == 'Specialist' && isValidConsultSpecMemberUpdate(changed))
+        );
+    }
+
+    function isValidConsultDoctorMemberUpdate(memberId) {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return isValidPassIdFormat(memberId) &&
+        changed.hasAll(['lastConsultToken', 'updatedAt']) &&
+        changed.hasOnly([
+          'gpVisitsUsed', 'clinicVisitsUsed', 'visitsUsed', 'visitsRemaining',
+          'specialistVisitsUsed', 'lastConsultToken', 'updatedAt'
+        ]) &&
+        request.resource.data.updatedAt == request.time &&
+        'lastConsultToken' in request.resource.data &&
+        isValidDoctorTokenFormat(request.resource.data.lastConsultToken) &&
+        isValidConsultDoctorMemberUpdateWithLink(memberId, request.resource.data.lastConsultToken, changed);
+    }
+
     // razorpayWebhook / /clinic Member Schema (Schema B)
     function isValidWebhookMember(data, memberId) {
       return hasOnlyAllowedFields([
           'passId', 'memberCode', 'name', 'phone', 'memberPhones', 'area', 'extraMembers',
-          'planTier', 'planLabel', 'amountPaid', 'visitsTotal', 'visitsRemaining',
+          'planTier', 'planLabel', 'amountPaid',
+          'gpVisitsTotal', 'gpVisitsUsed', 'specialistVisitsTotal', 'specialistVisitsUsed',
+          'checkupsTotal', 'checkupsUsed',
+          'visitsTotal', 'visitsRemaining',
           'visitsUsed', 'videoLimit', 'videoUsed', 'checkupsIncluded',
-          'checkupStatus', 'referralCode', 'active', 'razorpayPaymentId',
+          'checkupStatus', 'referralCode', 'lastConsultToken', 'active', 'razorpayPaymentId',
           'razorpayOrderId', 'createdAt', 'expiresAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
@@ -792,6 +1005,13 @@ service cloud.firestore {
         data.planTier in ['1P', '3P', '4P', 'B2B'] &&
         validStringValue(data.planLabel, 1, 100) &&
         data.amountPaid is number && data.amountPaid >= 0 && data.amountPaid <= 100000000 &&
+        (!('gpVisitsTotal' in data) || (data.gpVisitsTotal is number && data.gpVisitsTotal >= 0 && data.gpVisitsTotal <= 100000)) &&
+        (!('gpVisitsUsed' in data) || (data.gpVisitsUsed is number && data.gpVisitsUsed >= 0 && data.gpVisitsUsed <= 100000)) &&
+        (!('specialistVisitsTotal' in data) || (data.specialistVisitsTotal is number && data.specialistVisitsTotal >= 0 && data.specialistVisitsTotal <= 100000)) &&
+        (!('specialistVisitsUsed' in data) || (data.specialistVisitsUsed is number && data.specialistVisitsUsed >= 0 && data.specialistVisitsUsed <= 100000)) &&
+        (!('checkupsTotal' in data) || (data.checkupsTotal is number && data.checkupsTotal >= 0 && data.checkupsTotal <= 100000)) &&
+        (!('checkupsUsed' in data) || (data.checkupsUsed is number && data.checkupsUsed >= 0 && data.checkupsUsed <= 100000)) &&
+        (!('lastConsultToken' in data) || data.lastConsultToken == null || validStringValue(data.lastConsultToken, 0, 80)) &&
         data.visitsTotal is int && data.visitsTotal >= 0 && data.visitsTotal <= 100000 &&
         data.visitsRemaining is int && data.visitsRemaining >= 0 && data.visitsRemaining <= data.visitsTotal &&
         data.visitsUsed is int && data.visitsUsed >= 0 && data.visitsUsed <= data.visitsTotal &&
@@ -1059,6 +1279,241 @@ service cloud.firestore {
         isConsultMemberVerified(memberPath, data.registeredPhone);
     }
 
+    // Partner Doctors validator (goyoh-admin-ops Video Consult Desk)
+    function isValidPartnerDoctor(data) {
+      return hasOnlyAllowedFields([
+          'doctorName', 'kmcRegNo', 'specialtyType', 'specialtyLabel',
+          'standardOpdFee', 'discountPercent', 'netPayout',
+          'phone', 'payoutDetails', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'doctorName', 'kmcRegNo', 'specialtyType',
+          'standardOpdFee', 'discountPercent', 'netPayout',
+          'phone', 'payoutDetails', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        validStringValue(data.doctorName, 1, 100) &&
+        validStringValue(data.kmcRegNo, 2, 50) &&
+        data.specialtyType in ['GP', 'Specialist'] &&
+        (!('specialtyLabel' in data) || validStringValue(data.specialtyLabel, 0, 100)) &&
+        data.standardOpdFee is number &&
+        data.standardOpdFee > 0 &&
+        data.standardOpdFee <= 100000 &&
+        data.discountPercent in [10, 20, 30, 35] &&
+        data.netPayout is number &&
+        data.netPayout >= 0 &&
+        data.netPayout <= 100000 &&
+        validStringValue(data.phone, 8, 20) &&
+        validStringValue(data.payoutDetails, 3, 180) &&
+        data.isActive is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Consult Tickets validator (goyoh-admin-ops Video Consult Desk)
+    function isValidConsultTicket(data, ticketId) {
+      return isValidConsultTicketId(ticketId) &&
+        hasOnlyAllowedFields([
+          'ticketId', 'passId', 'registeredPhone', 'patientName', 'symptoms',
+          'consultType', 'doctorId', 'doctorName', 'doctorKmcNo', 'payoutDetails',
+          'standardOpdFee', 'discountPercent', 'netPayableAmount', 'completionToken',
+          'sourceRequestId', 'createdByUid', 'status',
+          'completedAt', 'clinicalRemark', 'rxAttachmentData', 'rxFileName', 'rxMimeType',
+          'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'ticketId', 'passId', 'registeredPhone', 'patientName', 'symptoms',
+          'consultType', 'doctorId', 'doctorName', 'doctorKmcNo', 'payoutDetails',
+          'standardOpdFee', 'discountPercent', 'netPayableAmount', 'completionToken',
+          'sourceRequestId', 'createdByUid', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ticketId == ticketId &&
+        isValidPassIdFormat(data.passId) &&
+        validStringValue(data.registeredPhone, 8, 20) &&
+        validStringValue(data.patientName, 1, 120) &&
+        validStringValue(data.symptoms, 1, 1000) &&
+        data.consultType in ['GP', 'Specialist'] &&
+        data.doctorId is string &&
+        data.doctorId.matches('^[a-zA-Z0-9_-]{1,64}$') &&
+        validStringValue(data.doctorName, 1, 100) &&
+        validStringValue(data.doctorKmcNo, 2, 50) &&
+        validStringValue(data.payoutDetails, 3, 180) &&
+        data.standardOpdFee is number &&
+        data.standardOpdFee >= 0 &&
+        data.standardOpdFee <= 100000 &&
+        data.discountPercent in [10, 20, 30, 35] &&
+        data.netPayableAmount is number &&
+        data.netPayableAmount >= 0 &&
+        data.netPayableAmount <= 100000 &&
+        isValidDoctorTokenFormat(data.completionToken) &&
+        (data.sourceRequestId == null || validStringValue(data.sourceRequestId, 1, 128)) &&
+        validStringValue(data.createdByUid, 1, 128) &&
+        data.status in ['assigned', 'completed', 'cancelled'] &&
+        (!('completedAt' in data) || data.completedAt == null || data.completedAt is timestamp) &&
+        (!('clinicalRemark' in data) || data.clinicalRemark == null || validStringValue(data.clinicalRemark, 0, 1000)) &&
+        (!('rxAttachmentData' in data) || data.rxAttachmentData == null || validStringValue(data.rxAttachmentData, 0, 500000)) &&
+        (!('rxFileName' in data) || data.rxFileName == null || validStringValue(data.rxFileName, 1, 150)) &&
+        (!('rxMimeType' in data) || data.rxMimeType == null || validStringValue(data.rxMimeType, 1, 80)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidConsultTicketCreate(data) {
+      let memberPath = /databases/$(database)/documents/members/$(data.passId);
+      let doctorPath = /databases/$(database)/documents/partnerDoctors/$(data.doctorId);
+      return data.status == 'assigned' &&
+        data.createdByUid == request.auth.uid &&
+        data.createdAt == request.time &&
+        data.updatedAt == request.time &&
+        (!('completedAt' in data) || data.completedAt == null) &&
+        (!('clinicalRemark' in data) || data.clinicalRemark == null) &&
+        (!('rxAttachmentData' in data) || data.rxAttachmentData == null) &&
+        (!('rxFileName' in data) || data.rxFileName == null) &&
+        (!('rxMimeType' in data) || data.rxMimeType == null) &&
+        exists(memberPath) &&
+        exists(doctorPath);
+    }
+
+    function isValidConsultTicketDoctorLinkCheck(ticketId, tok) {
+      let linkPath = /databases/$(database)/documents/consultDoctorLinks/$(tok);
+      let linkBefore = get(linkPath);
+      let linkAfter = getAfter(linkPath);
+      return exists(linkPath) &&
+        linkBefore.data.ticketId == ticketId &&
+        linkBefore.data.status == 'assigned' &&
+        linkAfter.data.status == 'completed';
+    }
+
+    function isValidConsultTicketDoctorUpdate(ticketId) {
+      return resource.data.status == 'assigned' &&
+        request.resource.data.status == 'completed' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'completedAt', 'clinicalRemark',
+          'rxAttachmentData', 'rxFileName', 'rxMimeType', 'updatedAt'
+        ]) &&
+        areImmutableFieldsUnchanged([
+          'ticketId', 'passId', 'registeredPhone', 'patientName', 'symptoms',
+          'consultType', 'doctorId', 'doctorName', 'doctorKmcNo', 'payoutDetails',
+          'standardOpdFee', 'discountPercent', 'netPayableAmount', 'completionToken',
+          'sourceRequestId', 'createdByUid', 'createdAt'
+        ]) &&
+        'completedAt' in request.resource.data &&
+        request.resource.data.completedAt == request.time &&
+        request.resource.data.updatedAt == request.time &&
+        'completionToken' in resource.data &&
+        isValidDoctorTokenFormat(resource.data.completionToken) &&
+        isValidConsultTicketDoctorLinkCheck(ticketId, resource.data.completionToken);
+    }
+
+    // Consult Doctor Links validator (1-tap doctor completion)
+    function isValidConsultDoctorLink(data, token) {
+      return isValidDoctorTokenFormat(token) &&
+        hasOnlyAllowedFields([
+          'token', 'ticketId', 'passId', 'patientName', 'symptoms',
+          'consultType', 'doctorId', 'doctorName', 'doctorKmcNo', 'payoutDetails',
+          'standardOpdFee', 'discountPercent', 'netPayableAmount', 'status',
+          'completedAt', 'clinicalRemark', 'rxAttachmentData', 'rxFileName', 'rxMimeType',
+          'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'token', 'ticketId', 'passId', 'patientName', 'symptoms',
+          'consultType', 'doctorId', 'doctorName', 'doctorKmcNo', 'payoutDetails',
+          'standardOpdFee', 'discountPercent', 'netPayableAmount', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.token == token &&
+        isValidConsultTicketId(data.ticketId) &&
+        isValidPassIdFormat(data.passId) &&
+        validStringValue(data.patientName, 1, 120) &&
+        validStringValue(data.symptoms, 1, 1000) &&
+        data.consultType in ['GP', 'Specialist'] &&
+        data.doctorId is string &&
+        data.doctorId.matches('^[a-zA-Z0-9_-]{1,64}$') &&
+        validStringValue(data.doctorName, 1, 100) &&
+        validStringValue(data.doctorKmcNo, 2, 50) &&
+        validStringValue(data.payoutDetails, 3, 180) &&
+        data.standardOpdFee is number &&
+        data.standardOpdFee >= 0 &&
+        data.standardOpdFee <= 100000 &&
+        data.discountPercent in [10, 20, 30, 35] &&
+        data.netPayableAmount is number &&
+        data.netPayableAmount >= 0 &&
+        data.netPayableAmount <= 100000 &&
+        data.status in ['assigned', 'completed', 'cancelled'] &&
+        (!('completedAt' in data) || data.completedAt == null || data.completedAt is timestamp) &&
+        (!('clinicalRemark' in data) || data.clinicalRemark == null || validStringValue(data.clinicalRemark, 0, 1000)) &&
+        (!('rxAttachmentData' in data) || data.rxAttachmentData == null || validStringValue(data.rxAttachmentData, 0, 500000)) &&
+        (!('rxFileName' in data) || data.rxFileName == null || validStringValue(data.rxFileName, 1, 150)) &&
+        (!('rxMimeType' in data) || data.rxMimeType == null || validStringValue(data.rxMimeType, 1, 80)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Doctor Payouts validator (Sunday Doctor Settlement Ledger)
+    function isValidDoctorPayout(data) {
+      return hasOnlyAllowedFields([
+          'ticketId', 'passId', 'completionToken', 'doctorId', 'doctorName',
+          'payoutDetails', 'consultType', 'standardOpdFee', 'discountPercent',
+          'netPayableAmount', 'completedAt', 'status', 'paidDate', 'upiReference',
+          'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'ticketId', 'passId', 'completionToken', 'doctorId', 'doctorName',
+          'payoutDetails', 'consultType', 'standardOpdFee', 'discountPercent',
+          'netPayableAmount', 'completedAt', 'status', 'paidDate', 'upiReference',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidConsultTicketId(data.ticketId) &&
+        isValidPassIdFormat(data.passId) &&
+        isValidDoctorTokenFormat(data.completionToken) &&
+        data.doctorId is string &&
+        data.doctorId.matches('^[a-zA-Z0-9_-]{1,64}$') &&
+        validStringValue(data.doctorName, 1, 100) &&
+        validStringValue(data.payoutDetails, 3, 180) &&
+        data.consultType in ['GP', 'Specialist'] &&
+        data.standardOpdFee is number &&
+        data.standardOpdFee >= 0 &&
+        data.standardOpdFee <= 100000 &&
+        data.discountPercent in [10, 20, 30, 35] &&
+        data.netPayableAmount is number &&
+        data.netPayableAmount >= 0 &&
+        data.netPayableAmount <= 100000 &&
+        data.completedAt is timestamp &&
+        data.status in ['pending', 'paid'] &&
+        (data.paidDate == null || isValidISODate(data.paidDate)) &&
+        (data.upiReference == null || validStringValue(data.upiReference, 1, 100)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDoctorPayoutLinkCheck(data) {
+      let linkPath = /databases/$(database)/documents/consultDoctorLinks/$(data.completionToken);
+      let linkBefore = get(linkPath);
+      let linkAfter = getAfter(linkPath);
+      return exists(linkPath) &&
+        linkBefore.data.status == 'assigned' &&
+        linkAfter.data.status == 'completed' &&
+        data.ticketId == linkBefore.data.ticketId &&
+        data.passId == linkBefore.data.passId &&
+        data.doctorId == linkBefore.data.doctorId &&
+        data.doctorName == linkBefore.data.doctorName &&
+        data.payoutDetails == linkBefore.data.payoutDetails &&
+        data.consultType == linkBefore.data.consultType &&
+        data.standardOpdFee == linkBefore.data.standardOpdFee &&
+        data.discountPercent == linkBefore.data.discountPercent &&
+        data.netPayableAmount == linkBefore.data.netPayableAmount;
+    }
+
+    function isValidDoctorPayoutCompletionCreate(data, payoutId) {
+      return payoutId == data.ticketId &&
+        data.status == 'pending' &&
+        data.paidDate == null &&
+        data.upiReference == null &&
+        data.completedAt == request.time &&
+        data.createdAt == request.time &&
+        data.updatedAt == request.time &&
+        isValidDoctorPayoutLinkCheck(data);
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -1124,23 +1579,23 @@ service cloud.firestore {
         isActiveAdmin() && (
           isValidOpsMemberUpdate() ||
           (isValidUnifiedMember(request.resource.data, memberId) &&
-            areImmutableFieldsUnchanged(['passId', 'memberCode', 'createdAt']) &&
+            areImmutableFieldsUnchanged(['passId', 'memberCode', 'lastConsultToken', 'createdAt']) &&
             request.resource.data.updatedAt == request.time) ||
           (isValidOpsMember(request.resource.data, memberId) &&
-            areImmutableFieldsUnchanged(['memberCode', 'createdAt']) &&
+            areImmutableFieldsUnchanged(['memberCode', 'lastConsultToken', 'createdAt']) &&
             request.resource.data.updatedAt == request.time) ||
           (isValidWebhookMember(request.resource.data, memberId) &&
-            areImmutableFieldsUnchanged(['passId', 'memberCode', 'createdAt']) &&
+            areImmutableFieldsUnchanged(['passId', 'memberCode', 'lastConsultToken', 'createdAt']) &&
             (!('razorpayPaymentId' in resource.data) ||
               areImmutableFieldsUnchanged(['razorpayPaymentId'])) &&
             request.resource.data.updatedAt == request.time) ||
           (isValidAnyMemberSchema(request.resource.data, memberId) &&
-            areImmutableFieldsUnchanged(['memberCode', 'createdAt']) &&
+            areImmutableFieldsUnchanged(['memberCode', 'lastConsultToken', 'createdAt']) &&
             (!('passId' in resource.data) || areImmutableFieldsUnchanged(['passId'])) &&
             (!('razorpayPaymentId' in resource.data) || areImmutableFieldsUnchanged(['razorpayPaymentId'])) &&
             request.resource.data.updatedAt == request.time)
         )
-      ) || isValidClinicRedemptionUpdate(memberId);
+      ) || isValidClinicRedemptionUpdate(memberId) || isValidConsultDoctorMemberUpdate(memberId);
       allow delete: if false;
     }
 
@@ -1237,6 +1692,138 @@ service cloud.firestore {
           'passId', 'registeredPhone', 'patientName', 'symptoms', 'createdAt'
         ]) &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Partner doctors collection (goyoh-admin-ops Video Consult Desk): active admins only
+    match /partnerDoctors/{doctorId} {
+      allow read: if isActiveAdmin();
+      allow create: if isActiveAdmin() &&
+        isValidPartnerDoctor(request.resource.data) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isActiveAdmin() &&
+        isValidPartnerDoctor(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']) &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Video consult tickets (goyoh-admin-ops):
+    // read restricted to active admins (contains registeredPhone PII);
+    // create restricted to active admins;
+    // update allows admin cancellation ('assigned' -> 'cancelled') OR
+    // transactional 1-tap doctor completion ('assigned' -> 'completed').
+    match /consultTickets/{ticketId} {
+      allow read: if isActiveAdmin();
+      allow create: if isActiveAdmin() &&
+        isValidConsultTicket(request.resource.data, ticketId) &&
+        isValidConsultTicketCreate(request.resource.data);
+      allow update: if isValidConsultTicket(request.resource.data, ticketId) && (
+        (
+          isActiveAdmin() &&
+          resource.data.status == 'assigned' &&
+          request.resource.data.status == 'cancelled' &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+          areImmutableFieldsUnchanged([
+            'ticketId', 'passId', 'registeredPhone', 'patientName', 'symptoms',
+            'consultType', 'doctorId', 'doctorName', 'doctorKmcNo', 'payoutDetails',
+            'standardOpdFee', 'discountPercent', 'netPayableAmount', 'completionToken',
+            'sourceRequestId', 'createdByUid', 'completedAt', 'clinicalRemark',
+            'rxAttachmentData', 'rxFileName', 'rxMimeType', 'createdAt'
+          ]) &&
+          request.resource.data.updatedAt == request.time
+        ) ||
+        isValidConsultTicketDoctorUpdate(ticketId)
+      );
+      allow delete: if false;
+    }
+
+    // 1-tap doctor completion links:
+    // list strictly denied to prevent token enumeration;
+    // get allowed for active admins or exact valid token format;
+    // create restricted to active admins;
+    // update allows admin cancellation OR unauthenticated doctor 1-tap completion.
+    match /consultDoctorLinks/{token} {
+      allow list: if false;
+      allow get: if isActiveAdmin() || isValidDoctorTokenFormat(token);
+      allow create: if isActiveAdmin() &&
+        isValidDoctorTokenFormat(token) &&
+        isValidConsultDoctorLink(request.resource.data, token) &&
+        request.resource.data.status == 'assigned' &&
+        (!('completedAt' in request.resource.data) || request.resource.data.completedAt == null) &&
+        (!('clinicalRemark' in request.resource.data) || request.resource.data.clinicalRemark == null) &&
+        (!('rxAttachmentData' in request.resource.data) || request.resource.data.rxAttachmentData == null) &&
+        (!('rxFileName' in request.resource.data) || request.resource.data.rxFileName == null) &&
+        (!('rxMimeType' in request.resource.data) || request.resource.data.rxMimeType == null) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isValidConsultDoctorLink(request.resource.data, token) && (
+        (
+          isActiveAdmin() &&
+          resource.data.status == 'assigned' &&
+          request.resource.data.status == 'cancelled' &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+          areImmutableFieldsUnchanged([
+            'token', 'ticketId', 'passId', 'patientName', 'symptoms',
+            'consultType', 'doctorId', 'doctorName', 'doctorKmcNo', 'payoutDetails',
+            'standardOpdFee', 'discountPercent', 'netPayableAmount',
+            'completedAt', 'clinicalRemark', 'rxAttachmentData', 'rxFileName',
+            'rxMimeType', 'createdAt'
+          ]) &&
+          request.resource.data.updatedAt == request.time
+        ) ||
+        (
+          isValidDoctorTokenFormat(token) &&
+          resource.data.status == 'assigned' &&
+          request.resource.data.status == 'completed' &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'completedAt', 'clinicalRemark',
+            'rxAttachmentData', 'rxFileName', 'rxMimeType', 'updatedAt'
+          ]) &&
+          areImmutableFieldsUnchanged([
+            'token', 'ticketId', 'passId', 'patientName', 'symptoms',
+            'consultType', 'doctorId', 'doctorName', 'doctorKmcNo', 'payoutDetails',
+            'standardOpdFee', 'discountPercent', 'netPayableAmount', 'createdAt'
+          ]) &&
+          'completedAt' in request.resource.data &&
+          request.resource.data.completedAt == request.time &&
+          request.resource.data.updatedAt == request.time
+        )
+      );
+      allow delete: if false;
+    }
+
+    // Sunday Doctor Settlement Ledger (doctorPayouts):
+    // read restricted to active admins;
+    // create allowed for active admins OR transactional 1-tap doctor completion matching link;
+    // update restricted to active admins ('pending' -> 'paid').
+    match /doctorPayouts/{payoutId} {
+      allow read: if isActiveAdmin();
+      allow create: if isValidDoctorPayout(request.resource.data) && (
+        (
+          isActiveAdmin() &&
+          request.resource.data.createdAt == request.time &&
+          request.resource.data.updatedAt == request.time
+        ) ||
+        isValidDoctorPayoutCompletionCreate(request.resource.data, payoutId)
+      );
+      allow update: if isActiveAdmin() &&
+        isValidDoctorPayout(request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'paidDate', 'upiReference', 'updatedAt'
+        ]) &&
+        areImmutableFieldsUnchanged([
+          'ticketId', 'passId', 'completionToken', 'doctorId', 'doctorName',
+          'payoutDetails', 'consultType', 'standardOpdFee', 'discountPercent',
+          'netPayableAmount', 'completedAt', 'createdAt'
+        ]) &&
+        resource.data.status == 'pending' &&
+        request.resource.data.status == 'paid' &&
+        isValidISODate(request.resource.data.paidDate) &&
+        (request.resource.data.upiReference == null ||
+          validStringValue(request.resource.data.upiReference, 1, 100)) &&
         request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
