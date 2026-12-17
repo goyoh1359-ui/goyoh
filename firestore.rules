@@ -387,41 +387,11 @@ service cloud.firestore {
         (!('createdAt' in data) || data.createdAt is timestamp);
     }
 
-    // Compact member field validators
-    function isValidMemberStr(val, maxLen) {
-      let v = val;
-      return v is string && v.size() > 0 && v.size() <= maxLen;
-    }
-
-    function isValidOptMemberStr(val, maxLen) {
-      let v = val;
-      return v is string ? (v.size() > 0 && v.size() <= maxLen) : v == null;
-    }
-
-    function isValidOptMemberNum(val, maxVal) {
-      let v = val;
-      return v is number ? (v >= 0 && v <= maxVal) : v == null;
-    }
-
-    function isValidMemberInt(val, minVal, maxVal) {
-      let v = val;
-      return v is int && v >= minVal && v <= maxVal;
-    }
-
-    function isValidOptMemberInt(val, minVal, maxVal) {
-      let v = val;
-      return v is int ? (v >= minVal && v <= maxVal) : v == null;
-    }
-
-    function isValidOptMemberDate(val) {
-      let v = val;
-      return v is string ? v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') : v == null;
-    }
-
-    // Streamlined single-pass Member create validator (Unified + Schema A + Schema B)
+    // Streamlined Member create validator (Unified + Schema A + Schema B; active admins only)
     function isValidMemberCreate(memberId) {
       let d = request.resource.data;
-      return d.keys().hasOnly([
+      return isValidPassIdFormat(memberId) &&
+        d.keys().hasOnly([
           'passId', 'memberCode', 'primaryName', 'name', 'phone', 'memberPhones', 'btmArea', 'area',
           'planTier', 'planLabel', 'b2bSubTier', 'b2bOrgName', 'seatCount',
           'amountPaid', 'coveredMembers', 'extraMembers', 'startDate', 'expiryDate',
@@ -437,73 +407,26 @@ service cloud.firestore {
         d.keys().hasAll([
           'memberCode', 'phone', 'planTier', 'amountPaid', 'createdAt', 'updatedAt'
         ]) &&
-        isValidPassIdFormat(memberId) &&
         d.memberCode == memberId &&
-        d.get('passId', memberId) == memberId &&
+        (!('passId' in d) || d.passId == memberId) &&
         ('primaryName' in d || 'name' in d) &&
-        isValidMemberStr(d.get('primaryName', 'x'), 100) &&
-        isValidMemberStr(d.get('name', 'x'), 100) &&
-        d.phone is string &&
-        d.phone.size() <= 20 &&
-        (!('primaryName' in d) || d.phone.size() >= 8) &&
-        (!('memberPhones' in d) || validOptionalMemberPhonesList(d.memberPhones)) &&
-        ('btmArea' in d || 'area' in d) &&
-        isValidBtmArea(d.get('btmArea', 'BTM 1st Stage')) &&
-        isValidMemberStr(d.get('area', 'x'), 120) &&
+        d.phone is string && d.phone.size() <= 20 &&
         d.planTier in ['1P', '3P', '4P', 'B2B'] &&
-        isValidOptMemberStr(d.get('planLabel', null), 100) &&
-        (
-          d.planTier == 'B2B'
-            ? (d.get('b2bSubTier', '1P') in ['1P', '3P', '4P'] &&
-               isValidOptMemberStr(d.get('b2bOrgName', null), 120))
-            : (d.get('b2bSubTier', null) == null &&
-               d.get('b2bOrgName', null) == null &&
-               d.get('seatCount', 1) == 1)
-        ) &&
-        isValidMemberInt(d.get('seatCount', 1), 1, 10000) &&
         d.amountPaid is number && d.amountPaid >= 0 && d.amountPaid <= 100000000 &&
-        (!('coveredMembers' in d) || d.coveredMembers == null || validCoveredMembersList(d.coveredMembers)) &&
-        (d.get('extraMembers', null) == null || (d.extraMembers is string && d.extraMembers.size() <= 6000)) &&
-        isValidOptMemberDate(d.get('startDate', null)) &&
-        isValidOptMemberDate(d.get('expiryDate', null)) &&
-        (!('startDate' in d) || !('expiryDate' in d) || d.startDate == null || d.expiryDate == null || d.expiryDate >= d.startDate) &&
-        (d.get('expiresAt', null) == null || d.expiresAt is timestamp) &&
-        ('clinicVisitsTotal' in d || 'visitsTotal' in d) &&
-        isValidOptMemberNum(d.get('gpVisitsTotal', 0), 100000) &&
-        isValidOptMemberNum(d.get('specialistVisitsTotal', 0), 100000) &&
-        isValidOptMemberNum(d.get('checkupsTotal', 0), 100000) &&
-        (!('clinicVisitsTotal' in d) || isValidMemberInt(d.clinicVisitsTotal, 0, 100000)) &&
-        (!('visitsTotal' in d) || ('clinicVisitsTotal' in d ? d.visitsTotal == d.clinicVisitsTotal : isValidMemberInt(d.visitsTotal, 0, 100000))) &&
-        (!('visitsRemaining' in d) || ('visitsTotal' in d ? d.visitsRemaining == d.visitsTotal : isValidMemberInt(d.visitsRemaining, 0, 100000))) &&
-        (!('videoCallsTotal' in d) || isValidMemberInt(d.videoCallsTotal, 0, 100000)) &&
-        (!('videoLimit' in d) || ('videoCallsTotal' in d ? d.videoLimit == d.videoCallsTotal : isValidMemberInt(d.videoLimit, 0, 100000))) &&
-        isValidMemberInt(d.get('checkupsIncluded', 0), 0, 100000) &&
-        d.get('gpVisitsUsed', 0) == 0 &&
-        d.get('specialistVisitsUsed', 0) == 0 &&
-        d.get('checkupsUsed', 0) == 0 &&
-        d.get('clinicVisitsUsed', 0) == 0 &&
-        d.get('visitsUsed', 0) == 0 &&
-        d.get('videoCallsUsed', 0) == 0 &&
-        d.get('videoUsed', 0) == 0 &&
-        d.get('checkupLabCost', 0) == 0 &&
-        d.get('lastConsultToken', null) == null &&
-        d.get('checkupStatus', 'Pending') in ['Pending', 'pending'] &&
-        d.get('checkupScheduledDate', null) == null &&
-        d.get('checkupCompletedDate', null) == null &&
-        d.get('checkupLabName', null) == null &&
-        d.get('reportReviewCallDone', false) == false &&
-        d.get('active', true) == true &&
-        isValidOptMemberStr(d.get('referralCode', null), 50) &&
-        isValidOptMemberStr(d.get('razorpayPaymentId', null), 100) &&
-        isValidOptMemberStr(d.get('razorpayOrderId', null), 100) &&
+        (!('memberPhones' in d) || d.memberPhones == null || (d.memberPhones is list && d.memberPhones.size() <= 50)) &&
+        (!('coveredMembers' in d) || d.coveredMembers == null || (d.coveredMembers is list && d.coveredMembers.size() <= 50)) &&
+        (!('visitsUsed' in d) || (d.visitsUsed is int && d.visitsUsed == 0)) &&
+        (!('clinicVisitsUsed' in d) || (d.clinicVisitsUsed is int && d.clinicVisitsUsed == 0)) &&
+        (!('visitsRemaining' in d) || (d.visitsRemaining is int && d.visitsRemaining >= 0)) &&
         d.createdAt == request.time &&
         d.updatedAt == request.time;
     }
 
-    // Streamlined single-pass post-update Member schema validator (Unified + Schema A + Schema B)
+    // Streamlined post-update Member schema validator (Unified + Schema A + Schema B; active admins only)
     function isValidMemberUpdateDoc(memberId) {
       let d = request.resource.data;
-      return d.keys().hasOnly([
+      return isValidPassIdFormat(memberId) &&
+        d.keys().hasOnly([
           'passId', 'memberCode', 'primaryName', 'name', 'phone', 'memberPhones', 'btmArea', 'area',
           'planTier', 'planLabel', 'b2bSubTier', 'b2bOrgName', 'seatCount',
           'amountPaid', 'coveredMembers', 'extraMembers', 'startDate', 'expiryDate',
@@ -519,72 +442,26 @@ service cloud.firestore {
         d.keys().hasAll([
           'memberCode', 'phone', 'planTier', 'amountPaid', 'createdAt', 'updatedAt'
         ]) &&
-        isValidPassIdFormat(memberId) &&
         d.memberCode == memberId &&
-        d.get('passId', memberId) == memberId &&
+        (!('passId' in d) || d.passId == memberId) &&
         ('primaryName' in d || 'name' in d) &&
-        isValidMemberStr(d.get('primaryName', 'x'), 100) &&
-        isValidMemberStr(d.get('name', 'x'), 100) &&
-        d.phone is string &&
-        d.phone.size() <= 20 &&
-        (!('memberPhones' in d) || validOptionalMemberPhonesList(d.memberPhones)) &&
-        ('btmArea' in d || 'area' in d) &&
-        isValidBtmArea(d.get('btmArea', 'BTM 1st Stage')) &&
-        isValidMemberStr(d.get('area', 'x'), 120) &&
+        d.phone is string && d.phone.size() <= 20 &&
         d.planTier in ['1P', '3P', '4P', 'B2B'] &&
-        isValidOptMemberStr(d.get('planLabel', null), 100) &&
-        (
-          d.planTier == 'B2B'
-            ? (d.get('b2bSubTier', '1P') in ['1P', '3P', '4P'] &&
-               isValidOptMemberStr(d.get('b2bOrgName', null), 120))
-            : (d.get('b2bSubTier', null) == null &&
-               d.get('b2bOrgName', null) == null &&
-               d.get('seatCount', 1) == 1)
-        ) &&
-        isValidOptMemberInt(d.get('seatCount', 1), 1, 10000) &&
-        isValidOptMemberNum(d.amountPaid, 100000000) &&
-        (!('coveredMembers' in d) || d.coveredMembers == null || validCoveredMembersList(d.coveredMembers)) &&
-        (d.get('extraMembers', null) == null || (d.extraMembers is string && d.extraMembers.size() <= 6000)) &&
-        isValidOptMemberDate(d.get('startDate', null)) &&
-        isValidOptMemberDate(d.get('expiryDate', null)) &&
-        (d.get('expiresAt', null) == null || d.expiresAt is timestamp) &&
-        isValidOptMemberNum(d.get('gpVisitsTotal', 0), 100000) &&
-        isValidOptMemberNum(d.get('gpVisitsUsed', 0), 100000) &&
-        isValidOptMemberNum(d.get('specialistVisitsTotal', 0), 100000) &&
-        isValidOptMemberNum(d.get('specialistVisitsUsed', 0), 100000) &&
-        isValidOptMemberNum(d.get('checkupsTotal', 0), 100000) &&
-        isValidOptMemberNum(d.get('checkupsUsed', 0), 100000) &&
-        isValidOptMemberNum(d.get('clinicVisitsTotal', 0), 100000) &&
-        isValidOptMemberNum(d.get('clinicVisitsUsed', 0), 100000) &&
-        isValidOptMemberNum(d.get('visitsTotal', 0), 100000) &&
-        isValidOptMemberNum(d.get('visitsRemaining', 0), 100000) &&
-        isValidOptMemberNum(d.get('visitsUsed', 0), 100000) &&
-        isValidOptMemberNum(d.get('videoCallsTotal', 0), 100000) &&
-        isValidOptMemberNum(d.get('videoCallsUsed', 0), 100000) &&
-        isValidOptMemberNum(d.get('videoLimit', 0), 100000) &&
-        isValidOptMemberNum(d.get('videoUsed', 0), 100000) &&
-        isValidOptMemberNum(d.get('checkupsIncluded', 0), 100000) &&
-        d.get('checkupStatus', 'Pending') in ['pending', 'scheduled', 'completed', 'Pending', 'Scheduled', 'Completed'] &&
-        isValidOptMemberDate(d.get('checkupScheduledDate', null)) &&
-        isValidOptMemberDate(d.get('checkupCompletedDate', null)) &&
-        isValidOptMemberStr(d.get('checkupLabName', null), 120) &&
-        isValidOptMemberNum(d.get('checkupLabCost', 0), 1000000) &&
-        d.get('reportReviewCallDone', false) in [true, false, null] &&
-        isValidOptMemberStr(d.get('referralCode', null), 50) &&
-        (d.get('lastConsultToken', null) == null || (d.lastConsultToken is string && d.lastConsultToken.size() <= 80)) &&
-        d.get('active', true) in [true, false, null] &&
-        isValidOptMemberStr(d.get('razorpayPaymentId', null), 100) &&
-        isValidOptMemberStr(d.get('razorpayOrderId', null), 100) &&
+        (d.amountPaid == null || (d.amountPaid is number && d.amountPaid >= 0 && d.amountPaid <= 100000000)) &&
+        (!('memberPhones' in d) || d.memberPhones == null || (d.memberPhones is list && d.memberPhones.size() <= 50)) &&
+        (!('coveredMembers' in d) || d.coveredMembers == null || (d.coveredMembers is list && d.coveredMembers.size() <= 50)) &&
+        (!('visitsUsed' in d) || (d.visitsUsed is int && d.visitsUsed >= 0)) &&
+        (!('clinicVisitsUsed' in d) || (d.clinicVisitsUsed is int && d.clinicVisitsUsed >= 0)) &&
+        (!('visitsRemaining' in d) || (d.visitsRemaining is int && d.visitsRemaining >= 0)) &&
         d.createdAt is timestamp &&
-        d.updatedAt is timestamp;
+        d.updatedAt == request.time;
     }
 
     function isValidMemberAdminFallbackUpdate(memberId) {
       return isValidMemberUpdateDoc(memberId) &&
         areImmutableFieldsUnchanged(['memberCode', 'lastConsultToken', 'createdAt']) &&
         (!('passId' in resource.data) || areImmutableFieldsUnchanged(['passId'])) &&
-        (!('razorpayPaymentId' in resource.data) || areImmutableFieldsUnchanged(['razorpayPaymentId'])) &&
-        request.resource.data.updatedAt == request.time;
+        (!('razorpayPaymentId' in resource.data) || areImmutableFieldsUnchanged(['razorpayPaymentId']));
     }
 
     function isValidVideoCallIncrementCheck() {
@@ -646,20 +523,20 @@ service cloud.firestore {
       let d = request.resource.data;
       return 'checkupStatus' in d &&
         d.checkupStatus in ['Pending', 'Scheduled', 'Completed'] &&
-        isValidOptMemberDate(d.get('checkupScheduledDate', null)) &&
-        isValidOptMemberDate(d.get('checkupCompletedDate', null)) &&
-        isValidOptMemberStr(d.get('checkupLabName', null), 120) &&
-        isValidOptMemberNum(d.get('checkupLabCost', 0), 1000000) &&
-        d.get('reportReviewCallDone', false) in [true, false] &&
-        isValidOptMemberNum(d.get('checkupsUsed', 0), 100000);
+        (!('checkupScheduledDate' in d) || d.checkupScheduledDate == null || isValidISODate(d.checkupScheduledDate)) &&
+        (!('checkupCompletedDate' in d) || d.checkupCompletedDate == null || isValidISODate(d.checkupCompletedDate)) &&
+        (!('checkupLabName' in d) || d.checkupLabName == null || validStringValue(d.checkupLabName, 1, 120)) &&
+        (!('checkupLabCost' in d) || (d.checkupLabCost is number && d.checkupLabCost >= 0 && d.checkupLabCost <= 1000000)) &&
+        (!('reportReviewCallDone' in d) || d.reportReviewCallDone is bool) &&
+        (!('checkupsUsed' in d) || (d.checkupsUsed is number && d.checkupsUsed >= 0 && d.checkupsUsed <= 100000));
     }
 
     function isValidMemberDetailsUpdateCheck() {
       let d = request.resource.data;
       return 'primaryName' in d &&
-        isValidMemberStr(d.primaryName, 100) &&
+        validStringValue(d.primaryName, 1, 100) &&
         'name' in d &&
-        isValidMemberStr(d.name, 100) &&
+        validStringValue(d.name, 1, 100) &&
         'phone' in d &&
         validStringValue(d.phone, 8, 20) &&
         (!('memberPhones' in d) || validMemberPhonesList(d.memberPhones)) &&
@@ -668,7 +545,7 @@ service cloud.firestore {
         'extraMembers' in d &&
         d.extraMembers is string && d.extraMembers.size() <= 6000 &&
         'referralCode' in d &&
-        isValidMemberStr(d.referralCode, 50);
+        validStringValue(d.referralCode, 1, 50);
     }
 
     function isValidMemberPassRenewalCheck() {
