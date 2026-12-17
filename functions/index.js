@@ -17,8 +17,8 @@ const PLAN_CONFIG = {
     planTier: "1P",
     planLabel: "Individual Pack (1 Member)",
     priceInr: 1799,
-    visitsTotal: 3,
-    gpVisitsTotal: 3,
+    visitsTotal: 4,
+    gpVisitsTotal: 4,
     specialistVisitsTotal: 1,
     videoLimit: 12,
     checkupsIncluded: 1,
@@ -32,8 +32,8 @@ const PLAN_CONFIG = {
     gpVisitsTotal: 6,
     specialistVisitsTotal: 1,
     videoLimit: 20,
-    checkupsIncluded: 2,
-    checkupsTotal: 2,
+    checkupsIncluded: 1,
+    checkupsTotal: 1,
   },
   "4P": {
     planTier: "4P",
@@ -43,8 +43,8 @@ const PLAN_CONFIG = {
     gpVisitsTotal: 8,
     specialistVisitsTotal: 2,
     videoLimit: 24,
-    checkupsIncluded: 3,
-    checkupsTotal: 3,
+    checkupsIncluded: 1,
+    checkupsTotal: 1,
   },
 };
 
