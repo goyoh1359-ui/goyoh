@@ -623,73 +623,8 @@ service cloud.firestore {
         );
     }
 
-    // Transactional quota update for 1-tap doctor video consult completion
-    function isValidConsultGpMemberUpdate(changed) {
-      let gpTotal = ('gpVisitsTotal' in resource.data && resource.data.gpVisitsTotal is number)
-        ? resource.data.gpVisitsTotal
-        : (('visitsTotal' in resource.data && resource.data.visitsTotal is number)
-          ? resource.data.visitsTotal
-          : (('clinicVisitsTotal' in resource.data && resource.data.clinicVisitsTotal is number)
-            ? resource.data.clinicVisitsTotal
-            : 0));
-      let prevGpUsed = ('gpVisitsUsed' in resource.data && resource.data.gpVisitsUsed is number)
-        ? resource.data.gpVisitsUsed
-        : (('visitsUsed' in resource.data && resource.data.visitsUsed is number)
-          ? resource.data.visitsUsed
-          : (('clinicVisitsUsed' in resource.data && resource.data.clinicVisitsUsed is number)
-            ? resource.data.clinicVisitsUsed
-            : 0));
-      let prevClinicUsed = ('clinicVisitsUsed' in resource.data && resource.data.clinicVisitsUsed is number)
-        ? resource.data.clinicVisitsUsed
-        : prevGpUsed;
-      let prevVisitsUsed = ('visitsUsed' in resource.data && resource.data.visitsUsed is number)
-        ? resource.data.visitsUsed
-        : prevGpUsed;
-      let prevRemaining = ('visitsRemaining' in resource.data && resource.data.visitsRemaining is number)
-        ? resource.data.visitsRemaining
-        : (gpTotal - prevGpUsed);
-
-      return changed.hasAny(['gpVisitsUsed', 'clinicVisitsUsed', 'visitsUsed']) &&
-        !changed.hasAny(['specialistVisitsUsed']) &&
-        (!changed.hasAny(['gpVisitsUsed']) ||
-          ('gpVisitsUsed' in request.resource.data &&
-           request.resource.data.gpVisitsUsed is int &&
-           request.resource.data.gpVisitsUsed == prevGpUsed + 1 &&
-           request.resource.data.gpVisitsUsed <= gpTotal)) &&
-        (!changed.hasAny(['clinicVisitsUsed']) ||
-          ('clinicVisitsUsed' in request.resource.data &&
-           request.resource.data.clinicVisitsUsed is int &&
-           request.resource.data.clinicVisitsUsed == prevClinicUsed + 1 &&
-           request.resource.data.clinicVisitsUsed <= gpTotal)) &&
-        (!changed.hasAny(['visitsUsed']) ||
-          ('visitsUsed' in request.resource.data &&
-           request.resource.data.visitsUsed is int &&
-           request.resource.data.visitsUsed == prevVisitsUsed + 1 &&
-           request.resource.data.visitsUsed <= gpTotal)) &&
-        (!changed.hasAny(['visitsRemaining']) ||
-          ('visitsRemaining' in request.resource.data &&
-           request.resource.data.visitsRemaining is int &&
-           request.resource.data.visitsRemaining >= 0 &&
-           request.resource.data.visitsRemaining == prevRemaining - 1));
-    }
-
-    function isValidConsultSpecMemberUpdate(changed) {
-      let specTotal = ('specialistVisitsTotal' in resource.data && resource.data.specialistVisitsTotal is number)
-        ? resource.data.specialistVisitsTotal
-        : 0;
-      let prevSpecUsed = ('specialistVisitsUsed' in resource.data && resource.data.specialistVisitsUsed is number)
-        ? resource.data.specialistVisitsUsed
-        : 0;
-
-      return changed.hasAll(['specialistVisitsUsed']) &&
-        !changed.hasAny(['gpVisitsUsed', 'clinicVisitsUsed', 'visitsUsed', 'visitsRemaining']) &&
-        'specialistVisitsUsed' in request.resource.data &&
-        request.resource.data.specialistVisitsUsed is int &&
-        request.resource.data.specialistVisitsUsed == prevSpecUsed + 1 &&
-        request.resource.data.specialistVisitsUsed <= specTotal;
-    }
-
-    function isValidConsultDoctorMemberUpdateWithLink(memberId, tok, changed) {
+    // Transactional video quota update for 1-tap doctor video consult completion
+    function isValidConsultDoctorMemberUpdateWithLink(memberId, tok) {
       let linkPath = /databases/$(database)/documents/consultDoctorLinks/$(tok);
       let linkBefore = get(linkPath);
       let linkAfter = getAfter(linkPath);
@@ -698,24 +633,37 @@ service cloud.firestore {
         linkBefore.data.status == 'assigned' &&
         linkAfter.data.status == 'completed' &&
         linkBefore.data.passId == memberId &&
-        (
-          (linkBefore.data.consultType == 'GP' && isValidConsultGpMemberUpdate(changed)) ||
-          (linkBefore.data.consultType == 'Specialist' && isValidConsultSpecMemberUpdate(changed))
-        );
+        linkBefore.data.consultType in ['GP', 'Specialist'];
     }
 
     function isValidConsultDoctorMemberUpdate(memberId) {
       let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let prevVideoUsed = ('videoCallsUsed' in resource.data && resource.data.videoCallsUsed is number)
+        ? resource.data.videoCallsUsed
+        : (('videoUsed' in resource.data && resource.data.videoUsed is number)
+          ? resource.data.videoUsed
+          : 0);
+      let videoTotal = ('videoCallsTotal' in resource.data && resource.data.videoCallsTotal is number)
+        ? resource.data.videoCallsTotal
+        : (('videoLimit' in resource.data && resource.data.videoLimit is number)
+          ? resource.data.videoLimit
+          : 0);
+
       return isValidPassIdFormat(memberId) &&
-        changed.hasAll(['lastConsultToken', 'updatedAt']) &&
-        changed.hasOnly([
-          'gpVisitsUsed', 'clinicVisitsUsed', 'visitsUsed', 'visitsRemaining',
-          'specialistVisitsUsed', 'lastConsultToken', 'updatedAt'
-        ]) &&
+        changed.hasAll(['videoCallsUsed', 'videoUsed', 'lastConsultToken', 'updatedAt']) &&
+        changed.hasOnly(['videoCallsUsed', 'videoUsed', 'lastConsultToken', 'updatedAt']) &&
+        'updatedAt' in request.resource.data &&
         request.resource.data.updatedAt == request.time &&
         'lastConsultToken' in request.resource.data &&
         isValidDoctorTokenFormat(request.resource.data.lastConsultToken) &&
-        isValidConsultDoctorMemberUpdateWithLink(memberId, request.resource.data.lastConsultToken, changed);
+        'videoCallsUsed' in request.resource.data &&
+        request.resource.data.videoCallsUsed is int &&
+        request.resource.data.videoCallsUsed >= 1 &&
+        request.resource.data.videoCallsUsed == prevVideoUsed + 1 &&
+        (videoTotal <= 0 || request.resource.data.videoCallsUsed <= videoTotal) &&
+        'videoUsed' in request.resource.data &&
+        request.resource.data.videoUsed == request.resource.data.videoCallsUsed &&
+        isValidConsultDoctorMemberUpdateWithLink(memberId, request.resource.data.lastConsultToken);
     }
 
     // Clinic reception pass redemption update (supports /clinic transaction)
