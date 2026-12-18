@@ -1336,7 +1336,8 @@ service cloud.firestore {
     // Video consult tickets (goyoh-admin-ops):
     // read restricted to active admins (contains registeredPhone PII);
     // create restricted to active admins;
-    // update allows admin cancellation ('assigned' -> 'cancelled') OR
+    // update allows admin cancellation ('assigned' -> 'cancelled'),
+    // admin Rx/clinicalRemark attachment ('assigned' or 'completed'), OR
     // transactional 1-tap doctor completion ('assigned' -> 'completed').
     match /consultTickets/{ticketId} {
       allow read: if isActiveAdmin();
@@ -1358,6 +1359,21 @@ service cloud.firestore {
           ]) &&
           request.resource.data.updatedAt == request.time
         ) ||
+        (
+          isActiveAdmin() &&
+          resource.data.status in ['assigned', 'completed'] &&
+          request.resource.data.status == resource.data.status &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'clinicalRemark', 'rxAttachmentData', 'rxFileName', 'rxMimeType', 'updatedAt'
+          ]) &&
+          areImmutableFieldsUnchanged([
+            'ticketId', 'passId', 'registeredPhone', 'patientName', 'symptoms',
+            'consultType', 'doctorId', 'doctorName', 'doctorKmcNo', 'payoutDetails',
+            'standardOpdFee', 'discountPercent', 'netPayableAmount', 'completionToken',
+            'sourceRequestId', 'createdByUid', 'status', 'completedAt', 'createdAt'
+          ]) &&
+          request.resource.data.updatedAt == request.time
+        ) ||
         isValidConsultTicketDoctorUpdate(ticketId)
       );
       allow delete: if false;
@@ -1367,7 +1383,8 @@ service cloud.firestore {
     // list strictly denied to prevent token enumeration;
     // get allowed for active admins or exact valid token format;
     // create restricted to active admins;
-    // update allows admin cancellation OR unauthenticated doctor 1-tap completion.
+    // update allows admin cancellation, admin Rx/clinicalRemark attachment ('assigned' or 'completed'),
+    // OR unauthenticated doctor 1-tap completion.
     match /consultDoctorLinks/{token} {
       allow list: if false;
       allow get: if isActiveAdmin() || isValidDoctorTokenFormat(token);
@@ -1394,6 +1411,21 @@ service cloud.firestore {
             'standardOpdFee', 'discountPercent', 'netPayableAmount',
             'completedAt', 'clinicalRemark', 'rxAttachmentData', 'rxFileName',
             'rxMimeType', 'createdAt'
+          ]) &&
+          request.resource.data.updatedAt == request.time
+        ) ||
+        (
+          isActiveAdmin() &&
+          resource.data.status in ['assigned', 'completed'] &&
+          request.resource.data.status == resource.data.status &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'clinicalRemark', 'rxAttachmentData', 'rxFileName', 'rxMimeType', 'updatedAt'
+          ]) &&
+          areImmutableFieldsUnchanged([
+            'token', 'ticketId', 'passId', 'patientName', 'symptoms',
+            'consultType', 'doctorId', 'doctorName', 'doctorKmcNo', 'payoutDetails',
+            'standardOpdFee', 'discountPercent', 'netPayableAmount', 'status',
+            'completedAt', 'createdAt'
           ]) &&
           request.resource.data.updatedAt == request.time
         ) ||
