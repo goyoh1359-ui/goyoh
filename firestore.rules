@@ -248,6 +248,25 @@ service cloud.firestore {
         hasActiveDoctorProfileFor(targetDoctorId);
     }
 
+    // Check if a doctor profile document is active with a non-empty doctorId
+    function isActiveDoctorRecord(data) {
+      return data.get('role', '') == 'doctor' &&
+        'doctorId' in data &&
+        data.doctorId is string &&
+        data.doctorId.size() > 0 &&
+        (!('active' in data) || data.active == true);
+    }
+
+    // Check if the caller is an active Tele-Doctor (doctors/{uid} primary, users/{uid} fallback)
+    function isAnyActiveDoctor() {
+      let dPath = /databases/$(database)/documents/doctors/$(request.auth.uid);
+      let uPath = /databases/$(database)/documents/users/$(request.auth.uid);
+      return isAuthenticated() && (
+        (exists(dPath) && isActiveDoctorRecord(get(dPath).data)) ||
+        (exists(uPath) && isActiveDoctorRecord(get(uPath).data))
+      );
+    }
+
     // Validate required fields exist
     function hasRequiredFields(fields) {
       return request.resource.data.keys().hasAll(fields);
@@ -1379,14 +1398,19 @@ service cloud.firestore {
     }
 
     // Member video consult requests (goyoh.in):
-    // read restricted to active admins (patients cannot read other requests);
+    // read allowed for active admins or active Tele-Doctors (patients cannot read other requests);
     // create allowed for verified active non-expired Pass ID + matching registeredPhone;
-    // update restricted to active admins (status & updatedAt only).
+    // update allowed for active admins (status & updatedAt only) OR active Tele-Doctors ('pending' -> 'in_progress' when assigning a ticket).
     match /consult_requests/{requestId} {
-      allow read: if isActiveAdmin();
+      allow read: if isActiveAdmin() || isAnyActiveDoctor();
       allow create: if isValidConsultRequest(request.resource.data) &&
         isValidConsultRequestCreate(request.resource.data);
-      allow update: if isActiveAdmin() &&
+      allow update: if (
+          isActiveAdmin() ||
+          (isAnyActiveDoctor() &&
+            resource.data.status == 'pending' &&
+            request.resource.data.status == 'in_progress')
+        ) &&
         isValidConsultRequest(request.resource.data) &&
         areImmutableFieldsUnchanged([
           'passId', 'registeredPhone', 'patientName', 'symptoms', 'createdAt'
@@ -1396,9 +1420,12 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Partner doctors collection (goyoh-admin-ops Video Consult Desk): active admins only
+    // Partner doctors collection (goyoh-admin-ops Video Consult Desk):
+    // get allowed for active admins or the active Tele-Doctor matching {doctorId};
+    // list/create/update strictly restricted to active admins.
     match /partnerDoctors/{doctorId} {
-      allow read: if isActiveAdmin();
+      allow get: if isActiveAdmin() || isActiveDoctorFor(doctorId);
+      allow list: if isActiveAdmin();
       allow create: if isActiveAdmin() &&
         isValidPartnerDoctor(request.resource.data) &&
         request.resource.data.createdAt == request.time &&
@@ -1411,14 +1438,21 @@ service cloud.firestore {
     }
 
     // Video consult tickets (goyoh-admin-ops):
-    // read restricted to active admins or the assigned active Tele-Doctor (scoped by doctorId);
-    // create restricted to active admins;
+    // get restricted to active admins, non-existent doc ID checks by active Tele-Doctors during Ticket ID allocation,
+    // or the assigned active Tele-Doctor (scoped by doctorId);
+    // list restricted to active admins or the assigned active Tele-Doctor (scoped by doctorId);
+    // create allowed for active admins or an active Tele-Doctor assigning strictly to their own doctorId;
     // update allows admin cancellation ('assigned' -> 'cancelled'),
     // admin or assigned Tele-Doctor Rx/clinicalRemark attachment ('assigned' or 'completed'), OR
     // transactional 1-tap doctor completion ('assigned' -> 'completed').
     match /consultTickets/{ticketId} {
-      allow read: if isActiveAdmin() || isActiveDoctorFor(resource.data.doctorId);
-      allow create: if isActiveAdmin() &&
+      allow get: if isActiveAdmin() || (
+        resource == null
+          ? isAnyActiveDoctor()
+          : isActiveDoctorFor(resource.data.doctorId)
+      );
+      allow list: if isActiveAdmin() || isActiveDoctorFor(resource.data.doctorId);
+      allow create: if (isActiveAdmin() || isActiveDoctorFor(request.resource.data.doctorId)) &&
         isValidConsultTicket(request.resource.data, ticketId) &&
         isValidConsultTicketCreate(request.resource.data);
       allow update: if isValidConsultTicket(request.resource.data, ticketId) && (
@@ -1459,13 +1493,13 @@ service cloud.firestore {
     // 1-tap doctor completion links:
     // list strictly denied to prevent token enumeration;
     // get allowed for active admins or exact valid token format;
-    // create restricted to active admins;
+    // create allowed for active admins or an active Tele-Doctor assigning strictly to their own doctorId;
     // update allows admin cancellation, admin or assigned Tele-Doctor Rx/clinicalRemark attachment ('assigned' or 'completed'),
     // OR unauthenticated doctor 1-tap completion.
     match /consultDoctorLinks/{token} {
       allow list: if false;
       allow get: if isActiveAdmin() || isValidDoctorTokenFormat(token);
-      allow create: if isActiveAdmin() &&
+      allow create: if (isActiveAdmin() || isActiveDoctorFor(request.resource.data.doctorId)) &&
         isValidDoctorTokenFormat(token) &&
         isValidConsultDoctorLink(request.resource.data, token) &&
         request.resource.data.status == 'assigned' &&
