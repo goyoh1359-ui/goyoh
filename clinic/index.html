@@ -123,6 +123,20 @@
     input:focus {
       border-color: var(--primary);
     }
+    select {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    select:focus {
+      border-color: var(--primary);
+    }
     .pass-input {
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -266,6 +280,14 @@
           </div>
 
           <div class="field">
+            <label for="visitTypeSelect">Consultation Type *</label>
+            <select id="visitTypeSelect" required>
+              <option value="GP" selected>GP Clinic Visit</option>
+              <option value="Specialist">Specialist Clinic Visit</option>
+            </select>
+          </div>
+
+          <div class="field">
             <label for="clinicPinInput">Clinic Reception PIN *</label>
             <input
               id="clinicPinInput"
@@ -329,6 +351,7 @@
     const submitBtn = document.getElementById("redeemSubmitBtn");
     const passInput = document.getElementById("passIdInput");
     const phoneInput = document.getElementById("phoneInput");
+    const visitTypeSelect = document.getElementById("visitTypeSelect");
     const pinInput = document.getElementById("clinicPinInput");
 
     form.addEventListener("submit", async (e) => {
@@ -342,13 +365,14 @@
           passId: passInput.value,
           registeredPhone: phoneInput.value,
           clinicPin: pinInput.value,
+          visitType: visitTypeSelect.value,
         });
 
         document.getElementById("confPassId").textContent = res.passId;
         document.getElementById("confMember").textContent = `${res.memberName} (${res.planLabel})`;
         document.getElementById("confClinic").textContent = `${res.clinicName} (${res.area})`;
         document.getElementById("confRemaining").textContent =
-          `${res.visitsRemaining} of ${res.visitsTotal} clinic visits remaining`;
+          `${res.gpRemaining}/${res.gpTotal} GP left • ${res.specialistRemaining}/${res.specialistTotal} Specialist left`;
 
         formSection.style.display = "none";
         confirmSection.style.display = "block";

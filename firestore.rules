@@ -81,6 +81,7 @@ rules_version = '2';
 // Fields:
 //   - passId: string (required, immutable, GYH-XXXXXX or legacy GYH-BTM-...)
 //   - registeredPhone: string (required on create, immutable, ^[6-9][0-9]{9}$; optional on historical docs)
+//   - visitType: string (optional, immutable, enum: 'GP' | 'Specialist')
 //   - clinicId: string (required, immutable, 1..64 chars, matches clinic_pins doc)
 //   - clinicName: string (required, immutable, 1..120 chars, matches clinic_pins doc)
 //   - area: string (required, immutable, 1..100 chars, matches clinic_pins doc)
@@ -106,14 +107,14 @@ rules_version = '2';
 //
 // Collection: partnerClinics (goyoh-admin-ops)
 // Document ID: {clinicId}
-// Fields: clinicName, doctorName, btmArea, phone, doctorUpiId, defaultPayout,
-//         isActive, createdAt, updatedAt
+// Fields: clinicName, doctorName, btmArea, phone, doctorUpiId, standardOpdFee,
+//         discountPercent, payoutOverridden, defaultPayout, isActive, createdAt, updatedAt
 //
 // Collection: clinicVisits (goyoh-admin-ops)
 // Document ID: {visitId}
-// Fields: memberId, memberCode, memberName, memberBtmArea, clinicId, clinicName,
-//         doctorName, doctorUpiId, payoutAmount, payoutStatus, visitDate, paidDate,
-//         upiReference, notes, createdAt, updatedAt
+// Fields: memberId, memberCode, memberName, memberBtmArea, visitType, clinicId, clinicName,
+//         doctorName, doctorUpiId, standardOpdFee, discountPercent, payoutAmount, payoutStatus,
+//         visitDate, paidDate, upiReference, notes, createdAt, updatedAt
 //
 // Collection: videoCallLogs (goyoh-admin-ops)
 // Document ID: {logId}
@@ -139,8 +140,9 @@ rules_version = '2';
 //   - specialtyType: string (required, enum: 'GP' | 'Specialist')
 //   - specialtyLabel: string (optional, 0..100 chars)
 //   - standardOpdFee: number (required, > 0 && <= 100000)
-//   - discountPercent: int (required, enum: 10 | 20 | 30 | 35)
+//   - discountPercent: number (required, 0..100)
 //   - netPayout: number (required, >= 0 && <= 100000)
+//   - payoutOverridden: bool (optional)
 //   - phone: string (required, 8..20 chars)
 //   - payoutDetails: string (required, 3..180 chars)
 //   - isActive: bool (required)
@@ -554,38 +556,72 @@ service cloud.firestore {
     }
 
     function isValidClinicVisitIncrementCheck(changed) {
-      let prevVisitsUsed = ('gpVisitsUsed' in resource.data && resource.data.gpVisitsUsed is number)
-        ? resource.data.gpVisitsUsed
-        : (('visitsUsed' in resource.data && resource.data.visitsUsed is number)
-          ? resource.data.visitsUsed
-          : (('clinicVisitsUsed' in resource.data && resource.data.clinicVisitsUsed is number)
-            ? resource.data.clinicVisitsUsed
-            : 0));
-      let visitsTotal = ('gpVisitsTotal' in resource.data && resource.data.gpVisitsTotal is number)
+      let isSpecialist = 'specialistVisitsUsed' in changed;
+      let hasSplitQuotas = ('gpVisitsTotal' in resource.data && resource.data.gpVisitsTotal is number) ||
+        ('specialistVisitsTotal' in resource.data && resource.data.specialistVisitsTotal is number);
+      let gpTotal = ('gpVisitsTotal' in resource.data && resource.data.gpVisitsTotal is number)
         ? resource.data.gpVisitsTotal
         : (('visitsTotal' in resource.data && resource.data.visitsTotal is number)
           ? resource.data.visitsTotal
           : (('clinicVisitsTotal' in resource.data && resource.data.clinicVisitsTotal is number)
             ? resource.data.clinicVisitsTotal
             : 0));
+      let prevGpUsed = ('gpVisitsUsed' in resource.data && resource.data.gpVisitsUsed is number)
+        ? resource.data.gpVisitsUsed
+        : (hasSplitQuotas
+          ? 0
+          : (('visitsUsed' in resource.data && resource.data.visitsUsed is number)
+            ? resource.data.visitsUsed
+            : (('clinicVisitsUsed' in resource.data && resource.data.clinicVisitsUsed is number)
+              ? resource.data.clinicVisitsUsed
+              : 0)));
+      let prevSpecUsed = ('specialistVisitsUsed' in resource.data && resource.data.specialistVisitsUsed is number)
+        ? resource.data.specialistVisitsUsed
+        : 0;
+      let combinedTotal = ('gpVisitsTotal' in resource.data && resource.data.gpVisitsTotal is number &&
+          'specialistVisitsTotal' in resource.data && resource.data.specialistVisitsTotal is number)
+        ? (resource.data.gpVisitsTotal + resource.data.specialistVisitsTotal)
+        : (('clinicVisitsTotal' in resource.data && resource.data.clinicVisitsTotal is number)
+          ? resource.data.clinicVisitsTotal
+          : (('visitsTotal' in resource.data && resource.data.visitsTotal is number)
+            ? resource.data.visitsTotal
+            : gpTotal));
+      let prevCombinedUsed = ('clinicVisitsUsed' in resource.data && resource.data.clinicVisitsUsed is number)
+        ? resource.data.clinicVisitsUsed
+        : (('visitsUsed' in resource.data && resource.data.visitsUsed is number)
+          ? resource.data.visitsUsed
+          : (prevGpUsed + prevSpecUsed));
       let prevRemaining = ('visitsRemaining' in resource.data && resource.data.visitsRemaining is number)
         ? resource.data.visitsRemaining
-        : (visitsTotal - prevVisitsUsed);
+        : (combinedTotal - prevCombinedUsed);
 
-      return 'clinicVisitsUsed' in request.resource.data &&
+      return !(changed.hasAll(['gpVisitsUsed', 'specialistVisitsUsed'])) &&
+        'clinicVisitsUsed' in request.resource.data &&
         request.resource.data.clinicVisitsUsed is int &&
         request.resource.data.clinicVisitsUsed >= 1 &&
-        request.resource.data.clinicVisitsUsed == prevVisitsUsed + 1 &&
-        request.resource.data.clinicVisitsUsed <= visitsTotal &&
-        (!('gpVisitsUsed' in request.resource.data) ||
-          request.resource.data.gpVisitsUsed == request.resource.data.clinicVisitsUsed) &&
+        request.resource.data.clinicVisitsUsed == prevCombinedUsed + 1 &&
+        request.resource.data.clinicVisitsUsed <= combinedTotal &&
         (!('visitsUsed' in request.resource.data) ||
           request.resource.data.visitsUsed == request.resource.data.clinicVisitsUsed) &&
         (!changed.hasAny(['visitsRemaining']) ||
           (prevRemaining > 0 &&
            request.resource.data.visitsRemaining is int &&
            request.resource.data.visitsRemaining >= 0 &&
-           request.resource.data.visitsRemaining == prevRemaining - 1));
+           request.resource.data.visitsRemaining == prevRemaining - 1)) &&
+        (isSpecialist
+          ? ('specialistVisitsTotal' in resource.data &&
+             resource.data.specialistVisitsTotal is number &&
+             resource.data.specialistVisitsTotal > 0 &&
+             request.resource.data.specialistVisitsUsed is int &&
+             request.resource.data.specialistVisitsUsed >= 1 &&
+             request.resource.data.specialistVisitsUsed == prevSpecUsed + 1 &&
+             request.resource.data.specialistVisitsUsed <= resource.data.specialistVisitsTotal)
+          : ((!hasSplitQuotas && !('gpVisitsUsed' in changed)) ||
+             ('gpVisitsUsed' in changed &&
+              request.resource.data.gpVisitsUsed is int &&
+              request.resource.data.gpVisitsUsed >= 1 &&
+              request.resource.data.gpVisitsUsed == prevGpUsed + 1 &&
+              request.resource.data.gpVisitsUsed <= gpTotal)));
     }
 
     function isValidCheckupUpdateCheck() {
@@ -619,15 +655,15 @@ service cloud.firestore {
 
     function isValidMemberPassRenewalCheck() {
       let hasRenewalVisitsTotal =
-        ('gpVisitsTotal' in resource.data && resource.data.gpVisitsTotal is number) ||
+        ('clinicVisitsTotal' in resource.data && resource.data.clinicVisitsTotal is number) ||
         ('visitsTotal' in resource.data && resource.data.visitsTotal is number) ||
-        ('clinicVisitsTotal' in resource.data && resource.data.clinicVisitsTotal is number);
-      let renewalVisitsTotal = ('gpVisitsTotal' in resource.data && resource.data.gpVisitsTotal is number)
-        ? resource.data.gpVisitsTotal
+        ('gpVisitsTotal' in resource.data && resource.data.gpVisitsTotal is number);
+      let renewalVisitsTotal = ('clinicVisitsTotal' in resource.data && resource.data.clinicVisitsTotal is number)
+        ? resource.data.clinicVisitsTotal
         : (('visitsTotal' in resource.data && resource.data.visitsTotal is number)
           ? resource.data.visitsTotal
-          : (('clinicVisitsTotal' in resource.data && resource.data.clinicVisitsTotal is number)
-            ? resource.data.clinicVisitsTotal
+          : (('gpVisitsTotal' in resource.data && resource.data.gpVisitsTotal is number)
+            ? resource.data.gpVisitsTotal
             : 0));
       let prevAmountPaid = ('amountPaid' in resource.data && resource.data.amountPaid is number)
         ? resource.data.amountPaid
@@ -668,8 +704,8 @@ service cloud.firestore {
           (changed.hasOnly(['videoCallsUsed', 'videoUsed', 'updatedAt']) &&
             changed.hasAny(['videoCallsUsed', 'videoUsed']) &&
             isValidVideoCallIncrementCheck()) ||
-          (changed.hasOnly(['clinicVisitsUsed', 'visitsUsed', 'visitsRemaining', 'gpVisitsUsed', 'updatedAt']) &&
-            changed.hasAny(['clinicVisitsUsed', 'visitsUsed', 'gpVisitsUsed']) &&
+          (changed.hasOnly(['clinicVisitsUsed', 'visitsUsed', 'visitsRemaining', 'gpVisitsUsed', 'specialistVisitsUsed', 'updatedAt']) &&
+            changed.hasAny(['clinicVisitsUsed', 'visitsUsed', 'gpVisitsUsed', 'specialistVisitsUsed']) &&
             isValidClinicVisitIncrementCheck(changed)) ||
           (changed.hasOnly([
               'checkupStatus', 'checkupScheduledDate', 'checkupCompletedDate',
@@ -738,8 +774,42 @@ service cloud.firestore {
     // Clinic reception pass redemption update (supports /clinic transaction)
     function isValidClinicRedemptionUpdate(memberId) {
       let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let hasCombinedTotal =
+        ('gpVisitsTotal' in resource.data && resource.data.gpVisitsTotal is int &&
+         'specialistVisitsTotal' in resource.data && resource.data.specialistVisitsTotal is int) ||
+        ('visitsTotal' in resource.data && resource.data.visitsTotal is int) ||
+        ('clinicVisitsTotal' in resource.data && resource.data.clinicVisitsTotal is int);
+      let combinedTotal = ('gpVisitsTotal' in resource.data && resource.data.gpVisitsTotal is int &&
+          'specialistVisitsTotal' in resource.data && resource.data.specialistVisitsTotal is int)
+        ? (resource.data.gpVisitsTotal + resource.data.specialistVisitsTotal)
+        : (('visitsTotal' in resource.data && resource.data.visitsTotal is int)
+          ? resource.data.visitsTotal
+          : (('clinicVisitsTotal' in resource.data && resource.data.clinicVisitsTotal is int)
+            ? resource.data.clinicVisitsTotal
+            : 0));
+      let hasSplitQuotas = ('gpVisitsTotal' in resource.data && resource.data.gpVisitsTotal is int) ||
+        ('specialistVisitsTotal' in resource.data && resource.data.specialistVisitsTotal is int);
+      let gpTotal = ('gpVisitsTotal' in resource.data && resource.data.gpVisitsTotal is int)
+        ? resource.data.gpVisitsTotal
+        : (('visitsTotal' in resource.data && resource.data.visitsTotal is int)
+          ? resource.data.visitsTotal
+          : (('clinicVisitsTotal' in resource.data && resource.data.clinicVisitsTotal is int)
+            ? resource.data.clinicVisitsTotal
+            : 0));
+      let prevGpUsed = ('gpVisitsUsed' in resource.data && resource.data.gpVisitsUsed is int)
+        ? resource.data.gpVisitsUsed
+        : (hasSplitQuotas
+          ? 0
+          : (('visitsUsed' in resource.data && resource.data.visitsUsed is int)
+            ? resource.data.visitsUsed
+            : 0));
+      let prevSpecUsed = ('specialistVisitsUsed' in resource.data && resource.data.specialistVisitsUsed is int)
+        ? resource.data.specialistVisitsUsed
+        : 0;
+
       return isValidPassIdFormat(memberId) &&
-        changed.hasOnly(['visitsRemaining', 'visitsUsed', 'updatedAt']) &&
+        changed.hasOnly(['visitsRemaining', 'visitsUsed', 'gpVisitsUsed', 'specialistVisitsUsed', 'updatedAt']) &&
+        !(changed.hasAll(['gpVisitsUsed', 'specialistVisitsUsed'])) &&
         ('visitsRemaining' in resource.data) &&
         resource.data.visitsRemaining is int &&
         resource.data.visitsRemaining > 0 &&
@@ -752,9 +822,25 @@ service cloud.firestore {
             resource.data.visitsUsed is int &&
             request.resource.data.visitsUsed == resource.data.visitsUsed + 1)
         ) &&
-        (!('visitsTotal' in resource.data) ||
-          !(resource.data.visitsTotal is int) ||
-          request.resource.data.visitsUsed <= resource.data.visitsTotal) &&
+        (!hasCombinedTotal || request.resource.data.visitsUsed <= combinedTotal) &&
+        (!('specialistVisitsUsed' in changed) || (
+          'specialistVisitsTotal' in resource.data &&
+          resource.data.specialistVisitsTotal is int &&
+          resource.data.specialistVisitsTotal > 0 &&
+          (!('specialistVisitsUsed' in resource.data) || resource.data.specialistVisitsUsed == null || resource.data.specialistVisitsUsed is int) &&
+          prevSpecUsed + 1 <= resource.data.specialistVisitsTotal &&
+          request.resource.data.specialistVisitsUsed is int &&
+          request.resource.data.specialistVisitsUsed == prevSpecUsed + 1
+        )) &&
+        (!('gpVisitsUsed' in changed) || (
+          gpTotal > 0 &&
+          (!('gpVisitsUsed' in resource.data) || resource.data.gpVisitsUsed == null || resource.data.gpVisitsUsed is int) &&
+          prevGpUsed + 1 <= gpTotal &&
+          request.resource.data.gpVisitsUsed is int &&
+          request.resource.data.gpVisitsUsed == prevGpUsed + 1
+        )) &&
+        (!('gpVisitsTotal' in resource.data && resource.data.gpVisitsTotal is int) ||
+          changed.hasAny(['gpVisitsUsed', 'specialistVisitsUsed'])) &&
         (!('active' in resource.data) || resource.data.active != false) &&
         (!('expiresAt' in resource.data) ||
           !(resource.data.expiresAt is timestamp) ||
@@ -765,7 +851,7 @@ service cloud.firestore {
     // Visit logs validator (/clinic reception redemption & Sunday payout)
     function isValidVisitLog(data) {
       return hasOnlyAllowedFields([
-          'passId', 'registeredPhone', 'clinicId', 'clinicName', 'area', 'payoutAmount',
+          'passId', 'registeredPhone', 'visitType', 'clinicId', 'clinicName', 'area', 'payoutAmount',
           'status', 'redeemedAt', 'clinicPin',
           'paidAt', 'paidDate', 'upiReference', 'updatedAt'
         ]) &&
@@ -778,6 +864,7 @@ service cloud.firestore {
         (!('registeredPhone' in data) ||
           (data.registeredPhone is string &&
            data.registeredPhone.matches('^[6-9][0-9]{9}$'))) &&
+        (!('visitType' in data) || data.visitType in ['GP', 'Specialist']) &&
         validStringValue(data.clinicId, 1, 64) &&
         validStringValue(data.clinicName, 1, 120) &&
         validStringValue(data.area, 1, 100) &&
@@ -799,6 +886,12 @@ service cloud.firestore {
       let pinDoc = get(pinPath);
       let memberBefore = get(memberPath);
       let memberAfter = getAfter(memberPath);
+      let prevSpecUsed = ('specialistVisitsUsed' in memberBefore.data && memberBefore.data.specialistVisitsUsed is int)
+        ? memberBefore.data.specialistVisitsUsed
+        : 0;
+      let prevGpUsed = ('gpVisitsUsed' in memberBefore.data && memberBefore.data.gpVisitsUsed is int)
+        ? memberBefore.data.gpVisitsUsed
+        : 0;
       return data.status == 'unpaid' &&
         data.payoutAmount == 180 &&
         data.redeemedAt == request.time &&
@@ -819,7 +912,19 @@ service cloud.firestore {
         memberMatchesRegisteredPhone(memberBefore.data, data.registeredPhone) &&
         memberBefore.data.visitsRemaining is int &&
         memberBefore.data.visitsRemaining > 0 &&
-        memberAfter.data.visitsRemaining == memberBefore.data.visitsRemaining - 1;
+        memberAfter.data.visitsRemaining == memberBefore.data.visitsRemaining - 1 &&
+        (data.get('visitType', 'GP') == 'Specialist'
+          ? ('specialistVisitsTotal' in memberBefore.data &&
+             memberBefore.data.specialistVisitsTotal is int &&
+             memberBefore.data.specialistVisitsTotal > 0 &&
+             memberAfter.data.specialistVisitsUsed is int &&
+             memberAfter.data.specialistVisitsUsed == prevSpecUsed + 1 &&
+             memberAfter.data.specialistVisitsUsed <= memberBefore.data.specialistVisitsTotal)
+          : (!('gpVisitsTotal' in memberBefore.data && memberBefore.data.gpVisitsTotal is int) || (
+             memberBefore.data.gpVisitsTotal > 0 &&
+             memberAfter.data.gpVisitsUsed is int &&
+             memberAfter.data.gpVisitsUsed == prevGpUsed + 1 &&
+             memberAfter.data.gpVisitsUsed <= memberBefore.data.gpVisitsTotal)));
     }
 
     function isValidVisitLogUpdate() {
@@ -827,7 +932,7 @@ service cloud.firestore {
           'status', 'paidAt', 'paidDate', 'upiReference', 'updatedAt'
         ]) &&
         areImmutableFieldsUnchanged([
-          'passId', 'registeredPhone', 'clinicId', 'clinicName', 'area',
+          'passId', 'registeredPhone', 'visitType', 'clinicId', 'clinicName', 'area',
           'payoutAmount', 'redeemedAt', 'clinicPin'
         ]) &&
         resource.data.status == 'unpaid' &&
@@ -841,6 +946,7 @@ service cloud.firestore {
     function isValidPartnerClinic(data) {
       return hasOnlyAllowedFields([
           'clinicName', 'doctorName', 'btmArea', 'phone', 'doctorUpiId',
+          'standardOpdFee', 'discountPercent', 'payoutOverridden',
           'defaultPayout', 'isActive', 'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
@@ -852,6 +958,11 @@ service cloud.firestore {
         isValidBtmArea(data.btmArea) &&
         validStringValue(data.phone, 8, 20) &&
         isValidUpiId(data.doctorUpiId) &&
+        (!('standardOpdFee' in data) ||
+          (data.standardOpdFee is number && data.standardOpdFee >= 0 && data.standardOpdFee <= 100000)) &&
+        (!('discountPercent' in data) ||
+          (data.discountPercent is number && data.discountPercent >= 0 && data.discountPercent <= 100)) &&
+        (!('payoutOverridden' in data) || data.payoutOverridden is bool) &&
         data.defaultPayout is number &&
         data.defaultPayout >= 0 &&
         data.defaultPayout <= 100000 &&
@@ -863,9 +974,9 @@ service cloud.firestore {
     function isValidClinicVisit(data) {
       return hasOnlyAllowedFields([
           'memberId', 'memberCode', 'memberName', 'memberBtmArea',
-          'clinicId', 'clinicName', 'doctorName', 'doctorUpiId',
-          'payoutAmount', 'payoutStatus', 'visitDate', 'paidDate',
-          'upiReference', 'notes', 'createdAt', 'updatedAt'
+          'visitType', 'clinicId', 'clinicName', 'doctorName', 'doctorUpiId',
+          'standardOpdFee', 'discountPercent', 'payoutAmount', 'payoutStatus',
+          'visitDate', 'paidDate', 'upiReference', 'notes', 'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
           'memberId', 'memberCode', 'memberName', 'memberBtmArea',
@@ -878,11 +989,16 @@ service cloud.firestore {
         validStringValue(data.memberCode, 1, 40) &&
         validStringValue(data.memberName, 1, 100) &&
         isValidBtmArea(data.memberBtmArea) &&
+        (!('visitType' in data) || data.visitType in ['GP', 'Specialist']) &&
         data.clinicId is string &&
         data.clinicId.matches('^[a-zA-Z0-9_-]{1,64}$') &&
         validStringValue(data.clinicName, 1, 120) &&
         validStringValue(data.doctorName, 1, 100) &&
         isValidUpiId(data.doctorUpiId) &&
+        (!('standardOpdFee' in data) ||
+          (data.standardOpdFee is number && data.standardOpdFee >= 0 && data.standardOpdFee <= 100000)) &&
+        (!('discountPercent' in data) ||
+          (data.discountPercent is number && data.discountPercent >= 0 && data.discountPercent <= 100)) &&
         data.payoutAmount is number &&
         data.payoutAmount >= 0 &&
         data.payoutAmount <= 100000 &&
@@ -990,7 +1106,7 @@ service cloud.firestore {
     function isValidPartnerDoctor(data) {
       return hasOnlyAllowedFields([
           'doctorName', 'kmcRegNo', 'specialtyType', 'specialtyLabel',
-          'standardOpdFee', 'discountPercent', 'netPayout',
+          'standardOpdFee', 'discountPercent', 'netPayout', 'payoutOverridden',
           'phone', 'payoutDetails', 'isActive', 'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
@@ -1005,10 +1121,13 @@ service cloud.firestore {
         data.standardOpdFee is number &&
         data.standardOpdFee > 0 &&
         data.standardOpdFee <= 100000 &&
-        data.discountPercent in [10, 20, 30, 35] &&
+        data.discountPercent is number &&
+        data.discountPercent >= 0 &&
+        data.discountPercent <= 100 &&
         data.netPayout is number &&
         data.netPayout >= 0 &&
         data.netPayout <= 100000 &&
+        (!('payoutOverridden' in data) || data.payoutOverridden is bool) &&
         validStringValue(data.phone, 8, 20) &&
         validStringValue(data.payoutDetails, 3, 180) &&
         data.isActive is bool &&
@@ -1047,7 +1166,9 @@ service cloud.firestore {
         data.standardOpdFee is number &&
         data.standardOpdFee >= 0 &&
         data.standardOpdFee <= 100000 &&
-        data.discountPercent in [10, 20, 30, 35] &&
+        data.discountPercent is number &&
+        data.discountPercent >= 0 &&
+        data.discountPercent <= 100 &&
         data.netPayableAmount is number &&
         data.netPayableAmount >= 0 &&
         data.netPayableAmount <= 100000 &&
@@ -1141,7 +1262,9 @@ service cloud.firestore {
         data.standardOpdFee is number &&
         data.standardOpdFee >= 0 &&
         data.standardOpdFee <= 100000 &&
-        data.discountPercent in [10, 20, 30, 35] &&
+        data.discountPercent is number &&
+        data.discountPercent >= 0 &&
+        data.discountPercent <= 100 &&
         data.netPayableAmount is number &&
         data.netPayableAmount >= 0 &&
         data.netPayableAmount <= 100000 &&
@@ -1180,7 +1303,9 @@ service cloud.firestore {
         data.standardOpdFee is number &&
         data.standardOpdFee >= 0 &&
         data.standardOpdFee <= 100000 &&
-        data.discountPercent in [10, 20, 30, 35] &&
+        data.discountPercent is number &&
+        data.discountPercent >= 0 &&
+        data.discountPercent <= 100 &&
         data.netPayableAmount is number &&
         data.netPayableAmount >= 0 &&
         data.netPayableAmount <= 100000 &&

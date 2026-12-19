@@ -101,12 +101,19 @@ function doesMemberMatchPhone(memberData, cleanPhone) {
  * 2. Reception / Clinic Visit Redemption (Firestore Transaction)
  * Verifies Clinic PIN via `clinic_pins/{pin}`, runs transaction on `members/{passId}`,
  * verifies `registeredPhone` matches `memberPhones` (or legacy `phone`),
- * decrements `visitsRemaining` by 1, and creates `visit_logs` record (₹180, unpaid).
+ * checks separate GP / Specialist balance (blocking Specialist if 0 even when GP remains),
+ * increments used count, and creates `visit_logs` record (₹180, unpaid).
  */
-export async function redeemVisitWithPin({ passId, registeredPhone, clinicPin }) {
+export async function redeemVisitWithPin({
+  passId,
+  registeredPhone,
+  clinicPin,
+  visitType = "GP",
+}) {
   const cleanPassId = String(passId || "").trim().toUpperCase();
   const cleanPhone = normalizeIndianPhone(registeredPhone);
   const cleanPin = String(clinicPin || "").trim();
+  const cleanVisitType = visitType === "Specialist" ? "Specialist" : "GP";
 
   if (!PASS_ID_REGEX.test(cleanPassId)) {
     throw new Error("Enter a valid Pass ID (e.g., GYH-8K4P9M).");
@@ -147,23 +154,57 @@ export async function redeemVisitWithPin({ passId, registeredPhone, clinicPin })
       throw new Error("Registered mobile number does not match this Pass ID.");
     }
 
-    const currentRemaining = Number(m.visitsRemaining ?? 0);
-    if (currentRemaining <= 0) {
-      throw new Error(`Pass ${cleanPassId} has 0 clinic visits remaining.`);
+    const hasSplitQuotas =
+      typeof m.gpVisitsTotal === "number" ||
+      typeof m.specialistVisitsTotal === "number";
+
+    const gpTotal = Number(m.gpVisitsTotal ?? m.visitsTotal ?? m.clinicVisitsTotal ?? 0);
+    const gpUsed = Number(m.gpVisitsUsed ?? (hasSplitQuotas ? 0 : m.visitsUsed ?? 0));
+    const gpRemaining = Math.max(0, gpTotal - gpUsed);
+
+    const specTotal = Number(m.specialistVisitsTotal ?? 0);
+    const specUsed = Number(m.specialistVisitsUsed ?? 0);
+    const specRemaining = Math.max(0, specTotal - specUsed);
+
+    const currentUsedTotal = Number(m.visitsUsed ?? m.clinicVisitsUsed ?? gpUsed + specUsed);
+    const currentRemaining = Number(m.visitsRemaining ?? gpRemaining + specRemaining);
+
+    let nextGpUsed = gpUsed;
+    let nextSpecUsed = specUsed;
+    let nextRemaining = Math.max(0, currentRemaining - 1);
+
+    if (cleanVisitType === "Specialist") {
+      if (specTotal <= 0 || specRemaining <= 0) {
+        throw new Error(
+          `Pass ${cleanPassId} has 0 Specialist visits remaining (even if GP visits remain).`
+        );
+      }
+      nextSpecUsed = specUsed + 1;
+    } else {
+      if (gpRemaining <= 0) {
+        throw new Error(`Pass ${cleanPassId} has 0 GP clinic visits remaining.`);
+      }
+      nextGpUsed = gpUsed + 1;
     }
 
-    const nextRemaining = currentRemaining - 1;
-    const nextUsed = Number(m.visitsUsed ?? 0) + 1;
-
-    tx.update(memberRef, {
+    const nextUsed = currentUsedTotal + 1;
+    const memberUpdatePayload = {
       visitsRemaining: nextRemaining,
       visitsUsed: nextUsed,
       updatedAt: serverTimestamp(),
-    });
+    };
+    if (cleanVisitType === "Specialist") {
+      memberUpdatePayload.specialistVisitsUsed = nextSpecUsed;
+    } else if (typeof m.gpVisitsTotal === "number" || typeof m.gpVisitsUsed === "number") {
+      memberUpdatePayload.gpVisitsUsed = nextGpUsed;
+    }
+
+    tx.update(memberRef, memberUpdatePayload);
 
     tx.set(visitLogRef, {
       passId: cleanPassId,
       registeredPhone: cleanPhone,
+      visitType: cleanVisitType,
       clinicId: String(clinicInfo.clinicId || ""),
       clinicName: String(clinicInfo.clinicName || ""),
       area: String(clinicInfo.area || ""),
@@ -173,15 +214,26 @@ export async function redeemVisitWithPin({ passId, registeredPhone, clinicPin })
       clinicPin: cleanPin,
     });
 
+    const nextGpRemaining = Math.max(0, gpTotal - nextGpUsed);
+    const nextSpecRemaining = Math.max(0, specTotal - nextSpecUsed);
+
     return {
       passId: cleanPassId,
       visitLogId: visitLogRef.id,
+      visitType: cleanVisitType,
       memberName: String(m.name || m.primaryName || "Member"),
       planLabel: String(m.planLabel || m.planTier || "GOYOH Pass"),
       clinicName: String(clinicInfo.clinicName || ""),
       area: String(clinicInfo.area || ""),
       visitsRemaining: nextRemaining,
-      visitsTotal: Number(m.visitsTotal ?? currentRemaining + Number(m.visitsUsed ?? 0)),
+      visitsTotal: Number(
+        m.visitsTotal ??
+          (hasSplitQuotas ? gpTotal + specTotal : gpTotal)
+      ),
+      gpRemaining: nextGpRemaining,
+      gpTotal,
+      specialistRemaining: nextSpecRemaining,
+      specialistTotal: specTotal,
     };
   });
 
