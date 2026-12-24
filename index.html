@@ -142,13 +142,17 @@
 
     /* Hero */
     .hero {
-      padding: 64px 0 72px;
-      background: radial-gradient(circle at top right, #f0fdfa 0%, #ffffff 60%);
+      padding: 68px 0 78px;
+      background:
+        radial-gradient(circle at 82% 18%, rgba(20, 184, 166, 0.16) 0%, rgba(240, 253, 250, 0.78) 38%, rgba(255, 255, 255, 0) 68%),
+        radial-gradient(circle at 10% 85%, rgba(15, 118, 110, 0.08) 0%, rgba(255, 255, 255, 0) 55%),
+        #ffffff;
+      overflow: hidden;
     }
 
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
+      grid-template-columns: 1.15fr 0.85fr;
       gap: 48px;
       align-items: center;
     }
@@ -156,15 +160,38 @@
     .eyebrow {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       font-size: 0.82rem;
       font-weight: 700;
-      color: var(--primary);
-      background: var(--primary-soft);
-      border: 1px solid #ccfbf1;
-      padding: 5px 13px;
+      color: var(--primary-dark);
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 6px 14px;
       border-radius: 999px;
       margin-bottom: 18px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #10b981;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .pulse-dot::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.4);
+      animation: pulseRing 1.8s ease-out infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.7); opacity: 0.9; }
+      75%, 100% { transform: scale(1.9); opacity: 0; }
     }
 
     .hero h1 {
@@ -204,13 +231,85 @@
       color: var(--muted);
     }
 
-    /* Sample QR Card Visual */
+    /* Sample QR Card Visual with 3D Glass Tilt & Floating Pills */
+    .hero-card-stage {
+      position: relative;
+      padding: 18px 10px 22px;
+      perspective: 1100px;
+    }
+
     .qr-card-visual {
-      background: linear-gradient(145deg, #0f766e 0%, #0f172a 100%);
+      position: relative;
+      background: linear-gradient(140deg, rgba(15, 118, 110, 0.96) 0%, rgba(11, 37, 44, 0.98) 55%, rgba(15, 23, 42, 1) 100%);
       color: #fff;
       border-radius: 22px;
-      padding: 26px;
-      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.16);
+      padding: 28px 26px;
+      border: 1px solid rgba(94, 234, 212, 0.28);
+      box-shadow:
+        0 26px 52px -12px rgba(11, 37, 44, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(14px);
+      transform-style: preserve-3d;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .hero-card-stage:hover .qr-card-visual {
+      transform: rotateX(4deg) rotateY(-5deg) translateY(-4px);
+      box-shadow:
+        0 34px 64px -14px rgba(15, 118, 110, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .float-pill {
+      position: absolute;
+      z-index: 3;
+      background: rgba(255, 255, 255, 0.97);
+      color: #0b252c;
+      border: 1px solid #99f6e4;
+      box-shadow: 0 10px 24px rgba(11, 37, 44, 0.14);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .float-pill::before {
+      content: "●";
+      color: #0f766e;
+      font-size: 0.65rem;
+      margin-right: 6px;
+      vertical-align: 1px;
+    }
+
+    .float-pill-1 {
+      top: 0;
+      left: 0;
+    }
+
+    .float-pill-2 {
+      top: -4px;
+      right: 4px;
+    }
+
+    .float-pill-3 {
+      bottom: 2px;
+      right: 14px;
+    }
+
+    .hero-card-stage:hover .float-pill-1 {
+      transform: translateY(-4px) translateX(-2px);
+    }
+
+    .hero-card-stage:hover .float-pill-2 {
+      transform: translateY(-5px) translateX(2px);
+    }
+
+    .hero-card-stage:hover .float-pill-3 {
+      transform: translateY(3px) translateX(2px);
     }
 
     .qr-card-top {
@@ -292,11 +391,32 @@
 
     /* Sections */
     .section {
-      padding: 72px 0;
+      padding: 76px 0;
+    }
+
+    .section-mint {
+      padding: 76px 0;
+      background: #F3FAF8;
+      border-top: 1px solid #d9efe9;
+      border-bottom: 1px solid #d9efe9;
+    }
+
+    .section-dark {
+      padding: 78px 0;
+      background: #0B252C;
+      color: #ffffff;
+    }
+
+    .section-dark .section-header h2 {
+      color: #ffffff;
+    }
+
+    .section-dark .section-header p {
+      color: #cbd5e1;
     }
 
     .section-tinted {
-      padding: 72px 0;
+      padding: 76px 0;
       background: var(--surface);
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
@@ -329,12 +449,20 @@
 
     .benefit-card {
       background: #fff;
-      border: 1px solid var(--border);
+      border: 1px solid #d8ebe6;
       border-radius: var(--radius);
       padding: 26px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .benefit-card:hover {
+      transform: translateY(-4px);
+      border-color: #14b8a6;
+      box-shadow: 0 18px 36px -12px rgba(15, 118, 110, 0.22), 0 0 0 1px rgba(20, 184, 166, 0.2);
     }
 
     .icon-box {
@@ -401,100 +529,245 @@
       text-decoration: underline;
     }
 
-    /* How It Works */
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
+    /* How It Works (Dark Navy-Teal Flow with Connecting Arrows) */
+    .steps-flow {
+      display: flex;
+      align-items: stretch;
+      gap: 14px;
     }
 
     .step-card {
-      background: #fff;
-      border: 1px solid var(--border);
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(94, 234, 212, 0.2);
       border-radius: var(--radius);
       padding: 26px;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .step-card:hover {
+      transform: translateY(-3px);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(94, 234, 212, 0.45);
+    }
+
+    .step-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #2dd4bf;
+      font-size: 1.4rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      padding: 0 2px;
     }
 
     .step-num {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 4px 12px;
+      padding: 5px 13px;
       border-radius: 999px;
-      background: var(--primary-soft);
-      color: var(--primary);
-      border: 1px solid #ccfbf1;
+      background: rgba(20, 184, 166, 0.18);
+      color: #5eead4;
+      border: 1px solid rgba(94, 234, 212, 0.35);
       font-size: 0.78rem;
       font-weight: 800;
-      margin-bottom: 12px;
+      letter-spacing: 0.03em;
+      margin-bottom: 14px;
     }
 
     .step-card h3 {
-      font-size: 1.12rem;
+      font-size: 1.14rem;
       font-weight: 800;
+      color: #ffffff;
       margin-bottom: 8px;
     }
 
     .step-card p {
       font-size: 0.93rem;
-      color: var(--muted);
+      color: #cbd5e1;
       line-height: 1.6;
     }
 
-    /* Payback Strip */
+    /* Visual Savings Comparison Card */
     .payback-strip {
-      max-width: 860px;
-      margin: 0 auto 30px;
+      max-width: 900px;
+      margin: 0 auto 32px;
       text-align: center;
     }
 
     .payback-title {
-      font-size: 1.25rem;
+      font-size: 1.45rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
       color: var(--text);
-      margin-bottom: 16px;
+      margin-bottom: 6px;
     }
 
-    .payback-grid {
+    .payback-subtitle {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .savings-compare-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
       text-align: left;
     }
 
-    .payback-item {
+    .compare-panel {
       background: #fff;
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 20px;
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
     }
 
-    .payback-item strong {
-      display: block;
-      font-size: 0.96rem;
+    .compare-panel.member {
+      border: 2px solid var(--primary);
+      background: linear-gradient(180deg, #f3faf8 0%, #ffffff 100%);
+      box-shadow: 0 14px 32px rgba(15, 118, 110, 0.12);
+    }
+
+    .compare-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .compare-badge {
+      font-size: 0.72rem;
       font-weight: 800;
-      color: var(--text);
-      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
     }
 
-    .payback-item span {
-      display: block;
+    .compare-panel.member .compare-badge {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .bar-row {
+      margin-bottom: 14px;
+    }
+
+    .bar-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
       font-size: 0.86rem;
+      margin-bottom: 6px;
+    }
+
+    .bar-meta strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .bar-meta span {
+      font-weight: 800;
+      color: #64748b;
+      white-space: nowrap;
+    }
+
+    .compare-panel.member .bar-meta span {
+      color: var(--primary-dark);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .bar-fill-walkin {
+      background: linear-gradient(90deg, #94a3b8 0%, #64748b 100%);
+    }
+
+    .bar-fill-member {
+      background: linear-gradient(90deg, #14b8a6 0%, #0f766e 100%);
+    }
+
+    .bar-note {
+      font-size: 0.78rem;
       color: var(--muted);
-      line-height: 1.5;
+      margin-top: 4px;
+    }
+
+    .compare-panel.member .bar-note {
+      color: #0f766e;
+      font-weight: 600;
     }
 
     .payback-highlight {
-      margin-top: 14px;
+      margin-top: 18px;
       display: inline-block;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: var(--primary-dark);
-      background: var(--primary-soft);
-      border: 1px solid #ccfbf1;
-      padding: 6px 16px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 8px 18px;
       border-radius: 999px;
+    }
+
+    /* Bengaluru Localities Pill Strip */
+    .localities-strip {
+      max-width: 780px;
+      margin: 28px auto 0;
+      text-align: center;
+    }
+
+    .localities-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .localities-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .locality-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid #cce7e1;
+      color: #0b252c;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
     }
 
     /* Single Pricing Highlight */
@@ -689,9 +962,27 @@
     @media (max-width: 860px) {
       .hero-grid,
       .grid-2,
-      .grid-3,
-      .payback-grid {
+      .savings-compare-grid {
         grid-template-columns: 1fr;
+      }
+
+      .steps-flow {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .step-arrow {
+        transform: rotate(90deg);
+        padding: 2px 0;
+      }
+
+      .hero-card-stage {
+        padding: 16px 4px 20px;
+      }
+
+      .float-pill {
+        font-size: 0.7rem;
+        padding: 5px 10px;
       }
 
       .nav-links {
@@ -707,6 +998,8 @@
       }
 
       .section,
+      .section-mint,
+      .section-dark,
       .section-tinted {
         padding: 52px 0;
       }
@@ -739,7 +1032,10 @@
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <div class="eyebrow">Bengaluru • Everyday Health Card</div>
+        <div class="eyebrow">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>Active across Bengaluru</span>
+        </div>
         <h1>Health insurance is for the hospital. GOYOH is for everyday health.</h1>
         <p class="hero-lead">
           One digital card for predictable member rates at trusted clinics, pharmacies, and home blood tests—right within 1 km of your home or PG in Bengaluru.
@@ -756,52 +1052,58 @@
         </p>
       </div>
 
-      <!-- Compact Digital Card Visual -->
-      <div class="qr-card-visual" aria-label="GOYOH ₹499/Year Digital QR Card preview">
-        <div class="qr-card-top">
-          <span class="qr-card-logo">GOYOH HEALTH CARD</span>
-          <span class="qr-card-pill">12 MONTHS</span>
-        </div>
-        <div class="qr-card-main">
-          <div>
-            <div class="qr-card-label">Annual Membership</div>
-            <div class="qr-card-price">₹499 / year</div>
-            <div class="qr-card-sub">Only ₹41/month • Pay partners direct</div>
+      <!-- Compact 3D Glass QR Card Visual + Floating Pills -->
+      <div class="hero-card-stage">
+        <div class="float-pill float-pill-1">₹425 GP Fee</div>
+        <div class="float-pill float-pill-2">Up to 20% Off Generics</div>
+        <div class="float-pill float-pill-3">₹799 Home Lab</div>
+
+        <div class="qr-card-visual" aria-label="GOYOH ₹499/Year Digital QR Card preview">
+          <div class="qr-card-top">
+            <span class="qr-card-logo">GOYOH HEALTH CARD</span>
+            <span class="qr-card-pill">12 MONTHS</span>
           </div>
-          <div class="qr-box" aria-hidden="true">
-            <svg viewBox="0 0 36 36" width="54" height="54" fill="#0f172a">
-              <rect x="2" y="2" width="10" height="10" rx="1.5"/>
-              <rect x="4" y="4" width="6" height="6" fill="#fff"/>
-              <rect x="5.5" y="5.5" width="3" height="3"/>
-              <rect x="24" y="2" width="10" height="10" rx="1.5"/>
-              <rect x="26" y="4" width="6" height="6" fill="#fff"/>
-              <rect x="27.5" y="5.5" width="3" height="3"/>
-              <rect x="2" y="24" width="10" height="10" rx="1.5"/>
-              <rect x="4" y="26" width="6" height="6" fill="#fff"/>
-              <rect x="5.5" y="27.5" width="3" height="3"/>
-              <rect x="15" y="4" width="3" height="3"/>
-              <rect x="15" y="10" width="6" height="3"/>
-              <rect x="4" y="15" width="3" height="6"/>
-              <rect x="10" y="15" width="8" height="3"/>
-              <rect x="15" y="21" width="6" height="3"/>
-              <rect x="24" y="15" width="4" height="4"/>
-              <rect x="30" y="15" width="4" height="7"/>
-              <rect x="16" y="27" width="5" height="7"/>
-              <rect x="24" y="24" width="4" height="4"/>
-              <rect x="30" y="26" width="4" height="8"/>
-            </svg>
+          <div class="qr-card-main">
+            <div>
+              <div class="qr-card-label">Annual Membership</div>
+              <div class="qr-card-price">₹499 / year</div>
+              <div class="qr-card-sub">Only ₹41/month • Pay partners direct</div>
+            </div>
+            <div class="qr-box" aria-hidden="true">
+              <svg viewBox="0 0 36 36" width="54" height="54" fill="#0f172a">
+                <rect x="2" y="2" width="10" height="10" rx="1.5"/>
+                <rect x="4" y="4" width="6" height="6" fill="#fff"/>
+                <rect x="5.5" y="5.5" width="3" height="3"/>
+                <rect x="24" y="2" width="10" height="10" rx="1.5"/>
+                <rect x="26" y="4" width="6" height="6" fill="#fff"/>
+                <rect x="27.5" y="5.5" width="3" height="3"/>
+                <rect x="2" y="24" width="10" height="10" rx="1.5"/>
+                <rect x="4" y="26" width="6" height="6" fill="#fff"/>
+                <rect x="5.5" y="27.5" width="3" height="3"/>
+                <rect x="15" y="4" width="3" height="3"/>
+                <rect x="15" y="10" width="6" height="3"/>
+                <rect x="4" y="15" width="3" height="6"/>
+                <rect x="10" y="15" width="8" height="3"/>
+                <rect x="15" y="21" width="6" height="3"/>
+                <rect x="24" y="15" width="4" height="4"/>
+                <rect x="30" y="15" width="4" height="7"/>
+                <rect x="16" y="27" width="5" height="7"/>
+                <rect x="24" y="24" width="4" height="4"/>
+                <rect x="30" y="26" width="4" height="8"/>
+              </svg>
+            </div>
           </div>
-        </div>
-        <div class="qr-card-bottom">
-          <span>Pharmacies • Clinics • Home Labs</span>
-          <span>Instant QR on WhatsApp</span>
+          <div class="qr-card-bottom">
+            <span>Pharmacies • Clinics • Home Labs</span>
+            <span>Instant QR on WhatsApp</span>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- Benefits Section -->
-  <section id="included" class="section-tinted">
+  <section id="included" class="section-mint">
     <div class="container">
       <div class="section-header">
         <h2>What’s Included in the ₹499/Year Card</h2>
@@ -849,25 +1151,29 @@
   </section>
 
   <!-- How It Works -->
-  <section id="how-it-works" class="section">
+  <section id="how-it-works" class="section-dark">
     <div class="container">
       <div class="section-header">
         <h2>How It Works</h2>
         <p>Activate once on UPI and start saving at nearby partners the same day.</p>
       </div>
 
-      <div class="grid-3">
+      <div class="steps-flow">
         <div class="step-card">
           <span class="step-num">Step 1</span>
           <h3>Activate in 60 seconds</h3>
           <p>Pay ₹499/year via UPI and receive your digital GOYOH QR card instantly on WhatsApp.</p>
         </div>
 
+        <div class="step-arrow" aria-hidden="true">→</div>
+
         <div class="step-card">
           <span class="step-num">Step 2</span>
           <h3>Visit a nearby partner</h3>
           <p>Walk into any GOYOH-listed pharmacy or clinic within your locality.</p>
         </div>
+
+        <div class="step-arrow" aria-hidden="true">→</div>
 
         <div class="step-card">
           <span class="step-num">Step 3</span>
@@ -883,20 +1189,90 @@
     <div class="container">
       <div class="payback-strip">
         <div class="payback-title">How fast it pays for itself</div>
-        <div class="payback-grid">
-          <div class="payback-item">
-            <strong>1 Full-Body Blood Test</strong>
-            <span>Save ~₹400–₹700 vs typical lab walk-in rates</span>
+        <p class="payback-subtitle">Typical Walk-In Cost vs. GOYOH Member Cost across everyday needs</p>
+
+        <div class="savings-compare-grid">
+          <div class="compare-panel">
+            <div class="compare-head">
+              <strong style="font-size:0.96rem; color:var(--text);">Without GOYOH</strong>
+              <span class="compare-badge">Typical Walk-In Cost</span>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-meta">
+                <strong>1 Full-Body Blood Test</strong>
+                <span>₹1,200–₹1,500</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-fill-walkin" style="width: 100%;"></div>
+              </div>
+              <div class="bar-note">Standard walk-in lab diagnostic MRP</div>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-meta">
+                <strong>1 Monthly Medicine Bill</strong>
+                <span>₹2,000 MRP</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-fill-walkin" style="width: 100%;"></div>
+              </div>
+              <div class="bar-note">Full retail MRP at regular counter</div>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-meta">
+                <strong>1 GP / Dental / Eye Visit</strong>
+                <span>₹600–₹700</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-fill-walkin" style="width: 100%;"></div>
+              </div>
+              <div class="bar-note">Unpredictable walk-in clinic rates</div>
+            </div>
           </div>
-          <div class="payback-item">
-            <strong>1 Monthly Medicine Bill (₹2,000)</strong>
-            <span>Save ₹200–₹300 every month</span>
-          </div>
-          <div class="payback-item">
-            <strong>1 GP / Dental / Eye Visit</strong>
-            <span>Fixed, transparent member tariff (no surprises)</span>
+
+          <div class="compare-panel member">
+            <div class="compare-head">
+              <strong style="font-size:0.96rem; color:var(--primary-dark);">With ₹499/Yr Card</strong>
+              <span class="compare-badge">GOYOH Member Cost</span>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-meta">
+                <strong>1 Full-Body Blood Test</strong>
+                <span>₹799</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-fill-member" style="width: 58%;"></div>
+              </div>
+              <div class="bar-note">Save ~₹400–₹700 vs typical lab walk-in rates</div>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-meta">
+                <strong>1 Monthly Medicine Bill (₹2,000)</strong>
+                <span>₹1,700–₹1,800</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-fill-member" style="width: 85%;"></div>
+              </div>
+              <div class="bar-note">Save ₹200–₹300 every month (10%–15% branded, up to 20% generics)</div>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-meta">
+                <strong>1 GP / Dental / Eye Visit</strong>
+                <span>From ₹425</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-fill-member" style="width: 64%;"></div>
+              </div>
+              <div class="bar-note">Fixed, transparent member tariff (no surprises)</div>
+            </div>
           </div>
         </div>
+
         <div class="payback-highlight">
           Just 1–2 visits recovers your entire ₹499 annual card.
         </div>
@@ -916,6 +1292,13 @@
         <p class="trust-line" style="margin-top: 12px; font-size: 0.8rem;">
           Valid for 12 months • Instant QR card on WhatsApp • 7-day refund if no partner is available in your pincode
         </p>
+      </div>
+
+      <div class="localities-strip" aria-label="Bengaluru localities covered">
+        <div class="localities-label">Bengaluru Neighbourhoods</div>
+        <div class="localities-pills">
+          <span class="locality-pill">HSR Layout • Koramangala • Bellandur • Indiranagar • Kengeri • Whitefield • JP Nagar</span>
+        </div>
       </div>
     </div>
   </section>
