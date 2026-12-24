@@ -179,9 +179,16 @@
     .hero-lead {
       font-size: 1.08rem;
       color: var(--muted);
-      margin-bottom: 26px;
+      margin-bottom: 10px;
       max-width: 530px;
       line-height: 1.65;
+    }
+
+    .hero-micro {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+      margin-bottom: 24px;
     }
 
     .hero-cta {
@@ -353,15 +360,41 @@
       line-height: 1.6;
     }
 
+    .concierge-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 18px;
+      margin-top: 4px;
+    }
+
     .inline-wa-link {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      margin-top: 4px;
       font-size: 0.88rem;
       font-weight: 700;
       color: var(--primary);
       width: fit-content;
+    }
+
+    .inline-wa-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1px solid #ccfbf1;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      width: fit-content;
+      transition: background 0.15s ease;
+    }
+
+    .inline-wa-pill:hover {
+      background: #ccfbf1;
     }
 
     .inline-wa-link:hover {
@@ -406,6 +439,62 @@
       font-size: 0.93rem;
       color: var(--muted);
       line-height: 1.6;
+    }
+
+    /* Payback Strip */
+    .payback-strip {
+      max-width: 860px;
+      margin: 0 auto 30px;
+      text-align: center;
+    }
+
+    .payback-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .payback-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      text-align: left;
+    }
+
+    .payback-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .payback-item strong {
+      display: block;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .payback-item span {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .payback-highlight {
+      margin-top: 14px;
+      display: inline-block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      border: 1px solid #ccfbf1;
+      padding: 6px 16px;
+      border-radius: 999px;
     }
 
     /* Single Pricing Highlight */
@@ -600,7 +689,8 @@
     @media (max-width: 860px) {
       .hero-grid,
       .grid-2,
-      .grid-3 {
+      .grid-3,
+      .payback-grid {
         grid-template-columns: 1fr;
       }
 
@@ -653,6 +743,9 @@
         <h1>Health insurance is for the hospital. GOYOH is for everyday health.</h1>
         <p class="hero-lead">
           One digital card for predictable member rates at trusted clinics, pharmacies, and home blood tests—right within 1 km of your home or PG in Bengaluru.
+        </p>
+        <p class="hero-micro">
+          Built for working professionals, PG residents &amp; young families in Bengaluru.
         </p>
         <div class="hero-cta">
           <button type="button" class="btn btn-primary" onclick="openCardModal()">Get Your ₹499/Year Card</button>
@@ -746,7 +839,10 @@
           </div>
           <h3>WhatsApp Health Concierge</h3>
           <p>Don’t know where to go? Message us on WhatsApp and we’ll point you to the nearest verified partner clinic or pharmacy in your area.</p>
-          <a href="https://wa.me/919353473594?text=Hi%20GOYOH!%20Please%20help%20me%20find%20a%20nearby%20verified%20partner%20clinic%20or%20pharmacy." target="_blank" rel="noopener noreferrer" class="inline-wa-link">Message Concierge on WhatsApp →</a>
+          <div class="concierge-actions">
+            <a href="https://wa.me/919353473594?text=Hi%20GOYOH!%20Please%20help%20me%20find%20a%20nearby%20verified%20partner%20clinic%20or%20pharmacy." target="_blank" rel="noopener noreferrer" class="inline-wa-link">Message Concierge →</a>
+            <a href="https://wa.me/919353473594?text=Hi%20GOYOH%2C%20I%20want%20to%20check%20partner%20pharmacies%20%26%20clinics%20near%20my%20pincode%3A%20%5Benter%20pincode%5D" target="_blank" rel="noopener noreferrer" class="inline-wa-pill">Check partners near your area →</a>
+          </div>
         </div>
       </div>
     </div>
@@ -785,6 +881,27 @@
   <!-- Pricing Highlight -->
   <section id="plans" class="section-tinted">
     <div class="container">
+      <div class="payback-strip">
+        <div class="payback-title">How fast it pays for itself</div>
+        <div class="payback-grid">
+          <div class="payback-item">
+            <strong>1 Full-Body Blood Test</strong>
+            <span>Save ~₹400–₹700 vs typical lab walk-in rates</span>
+          </div>
+          <div class="payback-item">
+            <strong>1 Monthly Medicine Bill (₹2,000)</strong>
+            <span>Save ₹200–₹300 every month</span>
+          </div>
+          <div class="payback-item">
+            <strong>1 GP / Dental / Eye Visit</strong>
+            <span>Fixed, transparent member tariff (no surprises)</span>
+          </div>
+        </div>
+        <div class="payback-highlight">
+          Just 1–2 visits recovers your entire ₹499 annual card.
+        </div>
+      </div>
+
       <div class="pricing-card">
         <span class="pricing-pill">GOYOH Health Card</span>
         <div class="pricing-amount">₹499 <span>/ year</span></div>
@@ -797,7 +914,7 @@
         </ul>
         <button type="button" class="btn btn-primary" style="width: 100%;" onclick="openCardModal()">Get Your ₹499/Year Card</button>
         <p class="trust-line" style="margin-top: 12px; font-size: 0.8rem;">
-          Valid for 12 months • Instant digital QR card • No hidden commissions
+          Valid for 12 months • Instant QR card on WhatsApp • 7-day refund if no partner is available in your pincode
         </p>
       </div>
     </div>
