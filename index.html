@@ -733,6 +733,126 @@
       border-radius: 999px;
     }
 
+    /* Trust Strip directly below Hero */
+    .trust-strip {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding: 18px 0;
+    }
+
+    .trust-strip-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px 16px;
+      align-items: center;
+    }
+
+    .trust-badge-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .trust-badge-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      border: 1px solid #ccfbf1;
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Area Transparency Card above ₹499 Pricing Box */
+    .verify-area-card {
+      max-width: 720px;
+      margin: 0 auto 28px;
+      background: #ffffff;
+      border: 1px solid #cce7e1;
+      border-radius: 18px;
+      padding: 24px 26px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 118, 110, 0.06);
+    }
+
+    .verify-area-card h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .verify-area-card p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 600px;
+      margin: 0 auto 16px;
+    }
+
+    .verify-support-line {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    /* Honest FAQ */
+    .faq-list {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      gap: 12px;
+    }
+
+    .faq-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .faq-item summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-item summary::after {
+      content: "+";
+      font-size: 1.15rem;
+      color: var(--primary);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .faq-item[open] summary::after {
+      content: "−";
+    }
+
+    .faq-item p {
+      margin-top: 10px;
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
     /* Bengaluru Localities Pill Strip */
     .localities-strip {
       max-width: 780px;
@@ -882,8 +1002,13 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      font-size: 0.8rem;
-      color: #94a3b8;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+    }
+
+    .footer-entity-line {
+      color: #f8fafc;
+      font-weight: 600;
     }
 
     .footer-legal-links {
@@ -964,6 +1089,10 @@
       .grid-2,
       .savings-compare-grid {
         grid-template-columns: 1fr;
+      }
+
+      .trust-strip-grid {
+        grid-template-columns: repeat(2, 1fr);
       }
 
       .steps-flow {
@@ -1097,6 +1226,38 @@
             <span>Pharmacies • Clinics • Home Labs</span>
             <span>Instant QR on WhatsApp</span>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust Strip -->
+  <section class="trust-strip" aria-label="GOYOH trust guarantees">
+    <div class="container">
+      <div class="trust-strip-grid">
+        <div class="trust-badge-item">
+          <span class="trust-badge-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+          </span>
+          <span>Registered Pvt. Ltd. (Bengaluru)</span>
+        </div>
+        <div class="trust-badge-item">
+          <span class="trust-badge-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6l-4.5 7.5A2 2 0 0 0 7.2 19.5h9.6a2 2 0 0 0 1.7-3L14 9V3"/></svg>
+          </span>
+          <span>NABL-Accredited Lab Partners</span>
+        </div>
+        <div class="trust-badge-item">
+          <span class="trust-badge-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+          </span>
+          <span>Pay Clinics &amp; Pharmacies Direct</span>
+        </div>
+        <div class="trust-badge-item">
+          <span class="trust-badge-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <span>7-Day Area-Availability Refund</span>
         </div>
       </div>
     </div>
@@ -1278,6 +1439,19 @@
         </div>
       </div>
 
+      <div class="verify-area-card">
+        <h3>Don't guess—verify your area first</h3>
+        <p>
+          GOYOH Health Connect Pvt. Ltd. operates across selected Bengaluru neighbourhoods. Message us your pincode on WhatsApp before you pay, and we'll share the exact partner pharmacies and clinics near you.
+        </p>
+        <a href="https://wa.me/919353473594?text=Hi%20GOYOH%2C%20I%20want%20to%20verify%20the%20exact%20partner%20pharmacies%20and%20clinics%20near%20my%20pincode%20before%20joining%3A%20%5Benter%20pincode%5D" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" style="border-color: #99f6e4; background: #f0fdfa; color: var(--primary-dark);">
+          Verify My Pincode on WhatsApp →
+        </a>
+        <div class="verify-support-line">
+          Real Bengaluru support • +91 93534 73594 • 9 AM – 9 PM
+        </div>
+      </div>
+
       <div class="pricing-card">
         <span class="pricing-pill">GOYOH Health Card</span>
         <div class="pricing-amount">₹499 <span>/ year</span></div>
@@ -1303,6 +1477,31 @@
     </div>
   </section>
 
+  <!-- Honest FAQ -->
+  <section id="faq" class="section">
+    <div class="container">
+      <div class="section-header" style="margin-bottom: 28px;">
+        <h2>Honest FAQ</h2>
+        <p>Clear answers before you join.</p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Is this health insurance?</summary>
+          <p>No. Insurance is for hospitalisation. GOYOH is an everyday health membership for medicines, fixed local clinic fees, and preventive blood tests.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What if there's no partner near my home or PG?</summary>
+          <p>Check your pincode on WhatsApp first—or get a full refund within 7 days if we don't have a partner in your area yet.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Do I pay doctors or pharmacies through GOYOH?</summary>
+          <p>Never. You pay your ₹499 membership once a year. All medicine bills and clinic visits are paid directly at the counter.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
   <!-- Minimal Footer -->
   <footer>
     <div class="container">
@@ -1318,7 +1517,7 @@
       </div>
 
       <div class="footer-meta">
-        <span>GOYOH Health Connect Pvt. Ltd. • Bengaluru</span>
+        <span class="footer-entity-line">GOYOH Health Connect Pvt. Ltd. • Kengeri, Bengaluru • Support: +91 93534 73594</span>
         <div class="footer-legal-links">
           <a href="./contact/">Contact</a>
           <a href="./terms/">Terms</a>
