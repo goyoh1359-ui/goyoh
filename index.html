@@ -383,10 +383,17 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.8rem;
-      color: #cbd5e1;
+      gap: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #e2e8f0;
       padding-top: 12px;
       border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .hero-float-row {
+      display: contents;
     }
 
     /* Sections */
@@ -1152,6 +1159,40 @@
         font-size: 1.65rem;
       }
     }
+
+    @media (max-width: 639px) {
+      .hero-card-stage {
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .qr-card-visual {
+        order: 1;
+      }
+
+      .hero-float-row {
+        order: 2;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .float-pill {
+        position: static;
+        transform: none !important;
+        font-size: 0.68rem;
+        padding: 5px 9px;
+        box-shadow: 0 4px 12px rgba(11, 37, 44, 0.08);
+      }
+
+      .qr-card-bottom {
+        font-size: 0.68rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1178,7 +1219,7 @@
       <div>
         <div class="eyebrow">
           <span class="pulse-dot" aria-hidden="true"></span>
-          <span>Active across Bengaluru</span>
+          <span>Active across Bengaluru • Founding Member Rate ₹499/yr</span>
         </div>
         <h1>Health insurance is for the hospital. GOYOH is for everyday health.</h1>
         <p class="hero-lead">
@@ -1198,9 +1239,11 @@
 
       <!-- Compact 3D Glass QR Card Visual + Floating Pills -->
       <div class="hero-card-stage">
-        <div class="float-pill float-pill-1">₹425 GP Fee</div>
-        <div class="float-pill float-pill-2">Up to 20% Off Generics</div>
-        <div class="float-pill float-pill-3">₹799 Home Lab</div>
+        <div class="hero-float-row">
+          <div class="float-pill float-pill-1">₹425 GP Fee</div>
+          <div class="float-pill float-pill-2">Up to 20% Off Generics</div>
+          <div class="float-pill float-pill-3">₹799 Home Lab</div>
+        </div>
 
         <div class="qr-card-visual" aria-label="GOYOH ₹499/Year Digital QR Card preview">
           <div class="qr-card-top">
@@ -1238,8 +1281,8 @@
             </div>
           </div>
           <div class="qr-card-bottom">
-            <span>Pharmacies • Clinics • Home Labs</span>
-            <span>Instant QR on WhatsApp</span>
+            <span>MEMBER: ARJUN K. (BLR-1042)</span>
+            <span>VALID 12 MONTHS</span>
           </div>
         </div>
       </div>
