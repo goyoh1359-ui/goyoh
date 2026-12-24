@@ -499,40 +499,24 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px 18px;
-      margin-top: 4px;
+      gap: 10px 16px;
+      margin-top: 6px;
     }
 
-    .inline-wa-link {
+    .inline-wa-quiet {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      min-height: 44px;
+      padding: 8px 4px;
       font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--primary);
+      font-weight: 600;
+      color: var(--muted);
       width: fit-content;
+      transition: color 0.15s ease;
     }
 
-    .inline-wa-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--primary-soft);
-      border: 1px solid #ccfbf1;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-      width: fit-content;
-      transition: background 0.15s ease;
-    }
-
-    .inline-wa-pill:hover {
-      background: #ccfbf1;
-    }
-
-    .inline-wa-link:hover {
+    .inline-wa-quiet:hover {
+      color: var(--text);
       text-decoration: underline;
     }
 
@@ -1343,7 +1327,7 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>
           </div>
           <h3>Trusted Local Clinics (Fixed Member Fees)</h3>
-          <p>Published, transparent consultation fees—such as ₹425 at listed GPs—across verified Dentists, Eye clinics, Gynaecologists, and Orthopaedists near you. Pay directly at the clinic.</p>
+          <p>Transparent consultation fees with published member tariffs upfront (varies by clinic and specialty)—across verified GPs, Dentists, Eye clinics, Gynaecologists, and Orthopaedists near you. Pay directly at the clinic.</p>
         </div>
 
         <div class="benefit-card">
@@ -1351,7 +1335,7 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
           </div>
           <h3>Full-Body Home Blood Tests (₹799)</h3>
-          <p>Access comprehensive 60+ parameter preventive lab panels at member pricing with convenient home collection.</p>
+          <p>60+ parameter preventive lab panels with free home sample collection at member pricing.</p>
         </div>
 
         <div class="benefit-card">
@@ -1361,8 +1345,8 @@
           <h3>WhatsApp Health Concierge</h3>
           <p>Don’t know where to go? Message us on WhatsApp and we’ll point you to the nearest verified partner clinic or pharmacy in your area.</p>
           <div class="concierge-actions">
-            <a href="https://wa.me/919353473594?text=Hi%20GOYOH!%20Please%20help%20me%20find%20a%20nearby%20verified%20partner%20clinic%20or%20pharmacy." target="_blank" rel="noopener noreferrer" class="inline-wa-link">Message Concierge →</a>
-            <a href="https://wa.me/919353473594?text=Hi%20GOYOH%2C%20I%20want%20to%20check%20partner%20pharmacies%20%26%20clinics%20near%20my%20pincode%3A%20%5Benter%20pincode%5D" target="_blank" rel="noopener noreferrer" class="inline-wa-pill">Check partners near your area →</a>
+            <a href="https://wa.me/919353473594?text=Hi%20GOYOH%2C%20I%20want%20to%20check%20partner%20pharmacies%20%26%20clinics%20near%20my%20pincode%3A%20%5Benter%20pincode%5D" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="min-height: 44px;">Check partners near your area →</a>
+            <a href="https://wa.me/919353473594?text=Hi%20GOYOH!%20Please%20help%20me%20find%20a%20nearby%20verified%20partner%20clinic%20or%20pharmacy." target="_blank" rel="noopener noreferrer" class="inline-wa-quiet">Message Concierge →</a>
           </div>
         </div>
       </div>
