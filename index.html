@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GOYOH | Prepaid Annual Primary Care Package in BTM, Bengaluru</title>
-  <meta name="description" content="Pay once for the year in BTM Layout. Cashless nearby clinic visits, 1 home full-body checkup, and unlimited doctor video calls starting at ₹1,799/year." />
+  <title>GOYOH | ₹499/Year Everyday Health Card in Bengaluru</title>
+  <meta name="description" content="One digital card for predictable member rates at trusted clinics, pharmacies (10%–15% off MRP), and ₹799 full-body home blood tests right within 1 km of your home or PG in Bengaluru." />
   <style>
     :root {
       --primary: #0f766e;
@@ -43,17 +43,17 @@
 
     .container {
       width: 100%;
-      max-width: 1080px;
+      max-width: 1060px;
       margin: 0 auto;
-      padding: 0 24px;
+      padding: 0 20px;
     }
 
-    /* Minimal Header */
+    /* Header */
     header {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
@@ -62,7 +62,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 72px;
+      height: 68px;
+      gap: 16px;
     }
 
     .brand {
@@ -70,7 +71,7 @@
       align-items: center;
       gap: 10px;
       font-weight: 800;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       color: var(--text);
       letter-spacing: -0.02em;
     }
@@ -89,8 +90,8 @@
 
     .nav-links {
       display: flex;
-      gap: 28px;
-      font-size: 0.94rem;
+      gap: 26px;
+      font-size: 0.92rem;
       font-weight: 500;
       color: var(--muted);
     }
@@ -103,10 +104,10 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
       padding: 13px 22px;
       border-radius: 10px;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.95rem;
       cursor: pointer;
       border: none;
@@ -116,6 +117,7 @@
     .btn-primary {
       background: var(--primary);
       color: #fff;
+      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.2);
     }
 
     .btn-primary:hover {
@@ -133,16 +135,21 @@
       background: #f1f5f9;
     }
 
+    .btn-sm {
+      padding: 10px 16px;
+      font-size: 0.88rem;
+    }
+
     /* Hero */
     .hero {
-      padding: 72px 0 80px;
-      background: radial-gradient(circle at top right, #f0fdfa 0%, #ffffff 55%);
+      padding: 64px 0 72px;
+      background: radial-gradient(circle at top right, #f0fdfa 0%, #ffffff 60%);
     }
 
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 56px;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 48px;
       align-items: center;
     }
 
@@ -150,30 +157,30 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: var(--primary);
       background: var(--primary-soft);
       border: 1px solid #ccfbf1;
-      padding: 6px 14px;
+      padding: 5px 13px;
       border-radius: 999px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .hero h1 {
-      font-size: 2.85rem;
+      font-size: 2.7rem;
       line-height: 1.12;
       letter-spacing: -0.035em;
       font-weight: 800;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       color: var(--text);
     }
 
     .hero-lead {
-      font-size: 1.12rem;
+      font-size: 1.08rem;
       color: var(--muted);
-      margin-bottom: 30px;
-      max-width: 500px;
+      margin-bottom: 26px;
+      max-width: 530px;
       line-height: 1.65;
     }
 
@@ -181,113 +188,121 @@
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 24px;
+      margin-bottom: 14px;
     }
 
-    .hero-note {
-      font-size: 0.88rem;
+    .trust-line {
+      font-size: 0.86rem;
+      font-weight: 600;
       color: var(--muted);
     }
 
-    .hero-note strong {
-      color: var(--text);
-    }
-
-    /* Pass Card */
-    .pass-card {
+    /* Sample QR Card Visual */
+    .qr-card-visual {
       background: linear-gradient(145deg, #0f766e 0%, #0f172a 100%);
       color: #fff;
       border-radius: 22px;
-      padding: 30px;
+      padding: 26px;
       box-shadow: 0 24px 48px rgba(15, 23, 42, 0.16);
     }
 
-    .pass-top {
+    .qr-card-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
     }
 
-    .pass-logo {
+    .qr-card-logo {
       font-weight: 800;
-      letter-spacing: 0.04em;
-      font-size: 0.95rem;
-      opacity: 0.95;
+      letter-spacing: 0.05em;
+      font-size: 0.92rem;
     }
 
-    .pass-badge {
+    .qr-card-pill {
       background: rgba(255, 255, 255, 0.15);
-      padding: 4px 12px;
+      color: #ccfbf1;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
     }
 
-    .pass-label {
-      font-size: 0.8rem;
-      color: #99f6e4;
+    .qr-card-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      margin-bottom: 16px;
+    }
+
+    .qr-card-label {
+      font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
+      color: #99f6e4;
       font-weight: 700;
+      margin-bottom: 4px;
     }
 
-    .pass-heading {
-      font-size: 1.5rem;
+    .qr-card-price {
+      font-size: 1.75rem;
       font-weight: 800;
-      margin: 4px 0 22px;
+      line-height: 1.1;
     }
 
-    .pass-metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      padding: 16px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      margin-bottom: 22px;
-    }
-
-    .pass-metrics strong {
-      display: block;
-      font-size: 1.15rem;
-      margin-bottom: 2px;
-    }
-
-    .pass-metrics span {
-      font-size: 0.78rem;
+    .qr-card-sub {
+      font-size: 0.8rem;
       color: #cbd5e1;
-      line-height: 1.3;
-      display: block;
+      margin-top: 4px;
     }
 
-    .pass-bottom {
+    .qr-box {
+      width: 68px;
+      height: 68px;
+      border-radius: 10px;
+      background: #fff;
+      padding: 6px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .qr-card-bottom {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #cbd5e1;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
     }
 
-    /* Feature Strip */
-    .features-section {
+    /* Sections */
+    .section {
       padding: 72px 0;
+    }
+
+    .section-tinted {
+      padding: 72px 0;
+      background: var(--surface);
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
-      background: var(--surface);
     }
 
     .section-header {
       text-align: center;
-      max-width: 620px;
+      max-width: 640px;
       margin: 0 auto 40px;
     }
 
     .section-header h2 {
-      font-size: 2.05rem;
+      font-size: 2rem;
       font-weight: 800;
       letter-spacing: -0.025em;
       margin-bottom: 10px;
@@ -295,20 +310,24 @@
 
     .section-header p {
       color: var(--muted);
-      font-size: 1.02rem;
+      font-size: 1rem;
     }
 
-    .grid-3 {
+    /* 4 Benefits Grid */
+    .grid-2 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 28px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
     }
 
-    .feature-card {
+    .benefit-card {
       background: #fff;
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 28px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .icon-box {
@@ -319,101 +338,137 @@
       color: var(--primary);
       display: grid;
       place-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 4px;
     }
 
-    .feature-card h3 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-bottom: 8px;
+    .benefit-card h3 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text);
     }
 
-    .feature-card p {
+    .benefit-card p {
       font-size: 0.94rem;
       color: var(--muted);
       line-height: 1.6;
     }
 
-    /* Sections */
-    .section {
-      padding: 80px 0;
-    }
-
-    /* Pricing Cards */
-    .plan-card {
-      background: #fff;
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      padding: 32px 28px;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-
-    .plan-card.featured {
-      border-color: var(--primary);
-      box-shadow: 0 20px 40px rgba(15, 118, 110, 0.08);
-    }
-
-    .featured-pill {
-      position: absolute;
-      top: -12px;
-      left: 28px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .plan-tag {
-      font-size: 0.82rem;
+    .inline-wa-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 4px;
+      font-size: 0.88rem;
       font-weight: 700;
       color: var(--primary);
-      margin-bottom: 6px;
+      width: fit-content;
     }
 
-    .plan-title {
-      font-size: 1.35rem;
+    .inline-wa-link:hover {
+      text-decoration: underline;
+    }
+
+    /* How It Works */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .step-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #ccfbf1;
+      font-size: 0.78rem;
       font-weight: 800;
       margin-bottom: 12px;
     }
 
-    .plan-amount {
-      font-size: 2.35rem;
+    .step-card h3 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .step-card p {
+      font-size: 0.93rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Single Pricing Highlight */
+    .pricing-card {
+      max-width: 460px;
+      margin: 0 auto;
+      background: #fff;
+      border: 2px solid var(--primary);
+      border-radius: 22px;
+      padding: 34px 30px;
+      box-shadow: 0 20px 44px rgba(15, 118, 110, 0.1);
+      text-align: center;
+    }
+
+    .pricing-pill {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 5px 13px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .pricing-amount {
+      font-size: 2.8rem;
       font-weight: 800;
       letter-spacing: -0.03em;
-      margin-bottom: 4px;
+      color: var(--text);
+      line-height: 1.1;
     }
 
-    .plan-amount span {
-      font-size: 0.95rem;
-      font-weight: 500;
+    .pricing-amount span {
+      font-size: 1.05rem;
+      font-weight: 600;
       color: var(--muted);
     }
 
-    .plan-caption {
-      font-size: 0.88rem;
-      color: var(--muted);
-      padding-bottom: 20px;
-      margin-bottom: 20px;
-      border-bottom: 1px solid var(--border);
+    .pricing-monthly {
+      margin-top: 6px;
+      margin-bottom: 22px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
     }
 
-    .plan-list {
+    .pricing-points {
       list-style: none;
+      text-align: left;
       display: grid;
-      gap: 12px;
-      margin-bottom: 28px;
-      flex-grow: 1;
-      font-size: 0.94rem;
+      gap: 10px;
+      padding: 18px 0;
+      margin-bottom: 22px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.93rem;
       color: #334155;
     }
 
-    .plan-list li {
+    .pricing-points li {
       display: flex;
       align-items: flex-start;
       gap: 10px;
@@ -424,318 +479,72 @@
       font-weight: 800;
     }
 
-    /* Live GPS & Area Finder */
-    .location-controls {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 28px;
-    }
-
-    .gps-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 12px 22px;
-      border-radius: 999px;
-      font-size: 0.94rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.22);
-      transition: all 0.18s ease;
-    }
-
-    .gps-btn:hover {
-      background: var(--primary-dark);
-      transform: translateY(-1px);
-    }
-
-    .gps-status {
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--primary);
-      min-height: 20px;
-      text-align: center;
-    }
-
-    .btm-pills {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    .area-chip {
-      padding: 9px 18px;
-      border-radius: 999px;
-      border: 1.5px solid var(--border);
-      background: #fff;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .area-chip:hover {
-      border-color: var(--primary);
-      color: var(--text);
-    }
-
-    .area-chip.active {
-      background: var(--text);
-      color: #fff;
-      border-color: var(--text);
-    }
-
-    .nearby-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 22px;
-      margin-bottom: 24px;
-    }
-
-    .nearby-card {
-      background: #fff;
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: border-color 0.15s ease;
-    }
-
-    .nearby-card:hover {
-      border-color: var(--primary);
-    }
-
-    .nearby-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .distance-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: var(--primary-soft);
-      color: var(--primary);
-      border: 1px solid #ccfbf1;
-      font-size: 0.82rem;
-      font-weight: 800;
-      padding: 4px 11px;
-      border-radius: 999px;
-    }
-
-    .fee-pill {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: #065f46;
-      background: #d1fae5;
-      padding: 4px 9px;
-      border-radius: 6px;
-    }
-
-    .nearby-card h4 {
-      font-size: 1.12rem;
-      font-weight: 800;
-      margin-bottom: 3px;
-      color: var(--text);
-    }
-
-    .nearby-doc {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--primary);
-      margin-bottom: 4px;
-    }
-
-    .nearby-spec {
-      font-size: 0.86rem;
-      font-weight: 500;
-      color: #334155;
-      margin-bottom: 10px;
-    }
-
-    .nearby-meta {
-      font-size: 0.84rem;
-      color: var(--muted);
-      line-height: 1.55;
-      padding-bottom: 16px;
-      margin-bottom: 16px;
-      border-bottom: 1px dashed var(--border);
-    }
-
-    .card-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .btn-dir {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border: 1px solid #ccfbf1;
-      padding: 10px 10px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      cursor: pointer;
-    }
-
-    .btn-dir:hover {
-      background: #ccfbf1;
-    }
-
-    .btn-pass-sm {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 10px 10px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-pass-sm:hover {
-      background: var(--primary-dark);
-    }
-
-    .nearby-footer-cta {
-      text-align: center;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
-    .value-anchor-line {
-      color: var(--primary-dark);
-      font-size: 0.98rem;
-      font-weight: 600;
-      line-height: 1.5;
-      margin-bottom: 6px;
-    }
-
-    .proof-quote-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .proof-quote-text {
-      font-size: 0.95rem;
-      color: #1e293b;
-      line-height: 1.6;
-    }
-
-    .proof-author-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    .proof-avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 999px;
-      object-fit: cover;
-      border: 1px solid var(--border);
-    }
-
-    /* FAQ */
-    .faq-wrap {
-      max-width: 740px;
-      margin: 0 auto;
-      display: grid;
-      gap: 14px;
-    }
-
-    details {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px 24px;
-    }
-
-    summary {
-      font-weight: 700;
-      cursor: pointer;
-      list-style: none;
-    }
-
-    details p {
-      margin-top: 10px;
-      color: var(--muted);
-      font-size: 0.94rem;
-    }
-
     /* Footer */
     footer {
-      background: var(--text);
-      color: #94a3b8;
-      padding: 60px 0 36px;
-      font-size: 0.9rem;
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 40px 0 28px;
     }
 
-    .footer-cols {
-      display: grid;
-      grid-template-columns: 1.4fr 0.9fr 1fr 1.1fr;
-      gap: 32px;
-      margin-bottom: 36px;
+    .footer-links-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
 
-    footer h4 {
-      color: #fff;
-      margin-bottom: 12px;
-      font-size: 1rem;
+    .footer-cta-link {
+      font-size: 0.92rem;
+      color: #e2e8f0;
     }
 
-    .legal {
-      border-top: 1px solid #1e293b;
-      padding-top: 24px;
-      font-size: 0.82rem;
-      line-height: 1.6;
-    }
-
-    .admin-trigger {
-      display: inline-block;
-      margin-top: 12px;
-      font-size: 0.78rem;
-      color: #64748b;
+    .footer-cta-link a,
+    .footer-cta-link button {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: #5eead4;
+      font-weight: 700;
       cursor: pointer;
       text-decoration: underline;
     }
 
-    /* Modal */
+    .footer-meta {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    .footer-legal-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .footer-legal-links a:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    /* Modals */
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.58);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 200;
-      overflow-y: auto;
+      z-index: 999;
     }
 
     .modal-bg.open {
@@ -744,23 +553,23 @@
 
     .modal-box {
       background: #fff;
-      border-radius: var(--radius);
-      max-width: 460px;
+      border-radius: 18px;
       width: 100%;
-      padding: 28px;
+      max-width: 440px;
+      padding: 26px;
       position: relative;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.2);
       max-height: 92vh;
       overflow-y: auto;
     }
 
     .close-btn {
       position: absolute;
-      top: 16px;
-      right: 18px;
+      top: 14px;
+      right: 16px;
       background: none;
       border: none;
-      font-size: 1.4rem;
+      font-size: 1.45rem;
       cursor: pointer;
       color: var(--muted);
     }
@@ -774,47 +583,24 @@
       font-size: 0.84rem;
       font-weight: 600;
       margin-bottom: 4px;
+      color: var(--text);
     }
 
     .field input,
-    .field select,
-    .field textarea {
+    .field select {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       font-family: inherit;
+      background: #fff;
     }
 
-    .saved-clinic-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 8px;
-      font-size: 0.84rem;
-    }
-
-    .del-btn {
-      background: #fee2e2;
-      color: #b91c1c;
-      border: none;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    @media (max-width: 900px) {
+    @media (max-width: 860px) {
       .hero-grid,
-      .grid-3,
-      .nearby-grid,
-      .footer-cols {
+      .grid-2,
+      .grid-3 {
         grid-template-columns: 1fr;
       }
 
@@ -823,18 +609,27 @@
       }
 
       .hero {
-        padding: 48px 0 56px;
+        padding: 40px 0 52px;
       }
 
       .hero h1 {
-        font-size: 2.15rem;
+        font-size: 2.05rem;
+      }
+
+      .section,
+      .section-tinted {
+        padding: 52px 0;
+      }
+
+      .section-header h2 {
+        font-size: 1.65rem;
       }
     }
   </style>
 </head>
 <body>
 
-  <!-- Navigation -->
+  <!-- Header -->
   <header>
     <div class="container nav">
       <a href="#" class="brand">
@@ -842,1215 +637,354 @@
         <span>GOYOH</span>
       </a>
       <nav class="nav-links">
-        <a href="#included">What's Included</a>
-        <a href="#plans">Prepaid Packs</a>
-        <a href="#area-check">Nearby Clinics</a>
-        <a href="#faq">FAQ</a>
-        <a href="#video-consult" onclick="event.preventDefault();openVideoConsultModal()">Member Video Consult</a>
+        <a href="#included">What’s Included</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#plans">₹499 Card</a>
       </nav>
-      <a href="#plans" class="btn btn-primary">View Packs</a>
+      <button type="button" class="btn btn-primary btn-sm" onclick="openCardModal()">Get Your ₹499/Year Card</button>
     </div>
   </header>
 
-  <!-- Hero -->
+  <!-- Hero Section -->
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <div class="eyebrow">Prepaid Annual Health Pack • BTM, Bengaluru</div>
-        <h1>Pay Once. Use Everyday Healthcare All Year.</h1>
+        <div class="eyebrow">Bengaluru • Everyday Health Card</div>
+        <h1>Health insurance is for the hospital. GOYOH is for everyday health.</h1>
         <p class="hero-lead">
-          A simple prepaid pass for families and PG residents in BTM—covering cashless nearby clinic visits, a home full-body checkup, and unlimited doctor video calls.
+          One digital card for predictable member rates at trusted clinics, pharmacies, and home blood tests—right within 1 km of your home or PG in Bengaluru.
         </p>
         <div class="hero-cta">
-          <a href="#plans" class="btn btn-primary">Explore Packs (From ₹1,799/yr)</a>
-          <a href="#area-check" onclick="detectUserLocation()" class="btn btn-ghost">Find Clinics Near Me</a>
+          <button type="button" class="btn btn-primary" onclick="openCardModal()">Get Your ₹499/Year Card</button>
+          <a href="#included" class="btn btn-ghost">See What’s Included</a>
         </div>
-        <p class="hero-note">
-          <strong>₹0 consultation fee</strong> at onboarded clinics near you • Instant Digital Pass
+        <p class="trust-line">
+          Valid for 12 months • Instant digital QR card • No hidden commissions
         </p>
       </div>
 
-      <!-- Pass Card -->
-      <div class="pass-card">
-        <div class="pass-top">
-          <span class="pass-logo">GOYOH PASS</span>
-          <span class="pass-badge">SAMPLE PREPAID WALLET</span>
+      <!-- Compact Digital Card Visual -->
+      <div class="qr-card-visual" aria-label="GOYOH ₹499/Year Digital QR Card preview">
+        <div class="qr-card-top">
+          <span class="qr-card-logo">GOYOH HEALTH CARD</span>
+          <span class="qr-card-pill">12 MONTHS</span>
         </div>
-        <div class="pass-label">3-Member Family Pack</div>
-        <div class="pass-heading">₹2,999 / year</div>
-
-        <div class="pass-metrics">
+        <div class="qr-card-main">
           <div>
-            <strong>6 Visits</strong>
-            <span>Cashless Clinic Consults</span>
+            <div class="qr-card-label">Annual Membership</div>
+            <div class="qr-card-price">₹499 / year</div>
+            <div class="qr-card-sub">Only ₹41/month • Pay partners direct</div>
           </div>
-          <div>
-            <strong>2 Checkups</strong>
-            <span>60+ Tests • 2 Members</span>
-          </div>
-          <div>
-            <strong>Unlimited</strong>
-            <span>Doctor Video Calls</span>
+          <div class="qr-box" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="54" height="54" fill="#0f172a">
+              <rect x="2" y="2" width="10" height="10" rx="1.5"/>
+              <rect x="4" y="4" width="6" height="6" fill="#fff"/>
+              <rect x="5.5" y="5.5" width="3" height="3"/>
+              <rect x="24" y="2" width="10" height="10" rx="1.5"/>
+              <rect x="26" y="4" width="6" height="6" fill="#fff"/>
+              <rect x="27.5" y="5.5" width="3" height="3"/>
+              <rect x="2" y="24" width="10" height="10" rx="1.5"/>
+              <rect x="4" y="26" width="6" height="6" fill="#fff"/>
+              <rect x="5.5" y="27.5" width="3" height="3"/>
+              <rect x="15" y="4" width="3" height="3"/>
+              <rect x="15" y="10" width="6" height="3"/>
+              <rect x="4" y="15" width="3" height="6"/>
+              <rect x="10" y="15" width="8" height="3"/>
+              <rect x="15" y="21" width="6" height="3"/>
+              <rect x="24" y="15" width="4" height="4"/>
+              <rect x="30" y="15" width="4" height="7"/>
+              <rect x="16" y="27" width="5" height="7"/>
+              <rect x="24" y="24" width="4" height="4"/>
+              <rect x="30" y="26" width="4" height="8"/>
+            </svg>
           </div>
         </div>
-
-        <div class="pass-bottom">
-          <span>Valid 365 Days • BTM Coverage</span>
-          <span>ID: GYH-BTM-01</span>
+        <div class="qr-card-bottom">
+          <span>Pharmacies • Clinics • Home Labs</span>
+          <span>Instant QR on WhatsApp</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- What's Included -->
-  <section id="included" class="features-section">
+  <!-- Benefits Section -->
+  <section id="included" class="section-tinted">
     <div class="container">
       <div class="section-header">
-        <h2>What Every Prepaid Pack Includes</h2>
-        <p>Three everyday healthcare essentials preloaded into one simple annual pass.</p>
+        <h2>What’s Included in the ₹499/Year Card</h2>
+        <p>Transparent member pricing at everyday healthcare partners right in your neighbourhood.</p>
       </div>
 
-      <div class="grid-3">
-        <div class="feature-card">
+      <div class="grid-2">
+        <div class="benefit-card">
           <div class="icon-box">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
           </div>
-          <h3>Cashless Clinic Visits</h3>
-          <p>Walk into an onboarded clinic within walking distance of your home or PG, show your Pass ID, and consult with ₹0 fee.</p>
+          <h3>Neighbourhood Pharmacies (10%–15% Off MRP)</h3>
+          <p>Flat member rates at verified partner pharmacies near your home—pay directly at the counter with zero minimum bill.</p>
         </div>
 
-        <div class="feature-card">
+        <div class="benefit-card">
+          <div class="icon-box">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>
+          </div>
+          <h3>Trusted Local Clinics (Member Tariffs)</h3>
+          <p>Published, predictable consultation rates with verified GPs, Dentists, Eye clinics, Gynaecologists, and Orthopaedists.</p>
+        </div>
+
+        <div class="benefit-card">
           <div class="icon-box">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
           </div>
-          <h3>Home Full-Body Checkup</h3>
-          <p>60+ lab parameters (CBC, Blood Sugar, HbA1c, Thyroid, Liver, Kidney, Cholesterol) with free morning home or PG sample collection.</p>
+          <h3>Full-Body Home Blood Tests (₹799)</h3>
+          <p>Access comprehensive 60+ parameter preventive lab panels at member pricing with convenient home collection.</p>
         </div>
 
-        <div class="feature-card">
+        <div class="benefit-card">
           <div class="icon-box">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           </div>
-          <h3>Unlimited Doctor Video Calls</h3>
-          <p>Connect with a qualified doctor from home or your PG for fever, cold, stomach issues, or a free review of your blood test report.</p>
+          <h3>WhatsApp Health Concierge</h3>
+          <p>Don’t know where to go? Message us on WhatsApp and we’ll point you to the nearest verified partner clinic or pharmacy in your area.</p>
+          <a href="https://wa.me/919353473594?text=Hi%20GOYOH!%20Please%20help%20me%20find%20a%20nearby%20verified%20partner%20clinic%20or%20pharmacy." target="_blank" rel="noopener noreferrer" class="inline-wa-link">Message Concierge on WhatsApp →</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Pricing Plans -->
-  <section id="plans" class="section">
+  <!-- How It Works -->
+  <section id="how-it-works" class="section">
     <div class="container">
-      <div class="section-header" style="max-width: 820px;">
-        <h2>Choose Your Prepaid Pack</h2>
-        <p class="value-anchor-line">A family of 3 typically spends ₹5,000+ a year on clinic visits &amp; checkups. Pay ₹2,999 once and visit your neighbourhood clinic cashless.</p>
-        <p style="font-size: 0.94rem;">Pay once upfront. Activate your PG or family pass on WhatsApp within 10 minutes.</p>
+      <div class="section-header">
+        <h2>How It Works</h2>
+        <p>Activate once on UPI and start saving at nearby partners the same day.</p>
       </div>
 
       <div class="grid-3">
-        <!-- 1 Member -->
-        <div class="plan-card">
-          <div class="plan-tag">1 Person • PGs & Singles</div>
-          <div class="plan-title">Individual Pack</div>
-          <div class="plan-amount">₹1,799 <span>/ yr</span></div>
-          <div class="plan-caption">~₹150/month • 1 Registered Member</div>
-          <ul class="plan-list">
-            <li><span class="tick">✓</span><span><strong>4 Prepaid Clinic Visits</strong> (3 GP + 1 Specialist)</span></li>
-            <li><span class="tick">✓</span><span><strong>1 Full-Body Checkup</strong> (60+ tests at home/PG)</span></li>
-            <li><span class="tick">✓</span><span><strong>Unlimited Video Consults</strong> (up to 12/yr FUP)</span></li>
-            <li><span class="tick">✓</span><span><strong>Up to 20% Off on Medicines</strong> (at partner pharmacies)</span></li>
-            <li><span class="tick">✓</span><span>Up to 15% discount on extra lab tests</span></li>
-          </ul>
-          <a href="https://rzp.io/rzp/ZsqaIKm" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Select ₹1,799 Pack</a>
+        <div class="step-card">
+          <span class="step-num">Step 1</span>
+          <h3>Activate in 60 seconds</h3>
+          <p>Pay ₹499/year via UPI and receive your digital GOYOH QR card instantly on WhatsApp.</p>
         </div>
 
-        <!-- 3 Members -->
-        <div class="plan-card featured">
-          <span class="featured-pill">Most Popular</span>
-          <div class="plan-tag">3 Members • Small Family</div>
-          <div class="plan-title">Family Care Pack</div>
-          <div class="plan-amount">₹2,999 <span>/ yr</span></div>
-          <div class="plan-caption">~₹1,000/person/yr • 3 Family Members</div>
-          <ul class="plan-list">
-            <li><span class="tick">✓</span><span><strong>6 Shared Clinic Visits</strong> (4 GP + 2 Specialist)</span></li>
-            <li><span class="tick">✓</span><span><strong>2 Full-Body Checkups</strong> (60+ tests for 2 members)</span></li>
-            <li><span class="tick">✓</span><span><strong>Unlimited Video Consults</strong> (up to 20/yr FUP)</span></li>
-            <li><span class="tick">✓</span><span><strong>Up to 20% Off on Medicines</strong> (at partner pharmacies)</span></li>
-            <li><span class="tick">✓</span><span>Extra family Full-Body Checkups at ₹699 each</span></li>
-          </ul>
-          <a href="https://rzp.io/rzp/AWADPqX" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Select ₹2,999 Pack</a>
+        <div class="step-card">
+          <span class="step-num">Step 2</span>
+          <h3>Visit a nearby partner</h3>
+          <p>Walk into any GOYOH-listed pharmacy or clinic within your locality.</p>
         </div>
 
-        <!-- 4 Members -->
-        <div class="plan-card">
-          <div class="plan-tag">4 Members • Complete Family</div>
-          <div class="plan-title">Family Plus Pack</div>
-          <div class="plan-amount">₹3,999 <span>/ yr</span></div>
-          <div class="plan-caption">~₹1,000/person/yr • 4 Family Members</div>
-          <ul class="plan-list">
-            <li><span class="tick">✓</span><span><strong>8 Shared Clinic Visits</strong> (5 GP + 3 Specialist)</span></li>
-            <li><span class="tick">✓</span><span><strong>3 Full-Body Checkups</strong> (60+ tests for 3 members)</span></li>
-            <li><span class="tick">✓</span><span><strong>Unlimited Video Consults</strong> (up to 24/yr FUP)</span></li>
-            <li><span class="tick">✓</span><span><strong>Up to 20% Off on Medicines</strong> (at partner pharmacies)</span></li>
-            <li><span class="tick">✓</span><span>Extra family Full-Body Checkups at ₹699 each</span></li>
-          </ul>
-          <a href="https://rzp.io/rzp/OVQm8nT" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Select ₹3,999 Pack</a>
+        <div class="step-card">
+          <span class="step-num">Step 3</span>
+          <h3>Show your card &amp; pay direct</h3>
+          <p>Flash your QR card at the counter and pay the published member tariff directly to the partner.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Live GPS & Nearby Onboarded Clinics -->
-  <section id="area-check" class="features-section">
+  <!-- Pricing Highlight -->
+  <section id="plans" class="section-tinted">
     <div class="container">
-      <div class="section-header" style="margin-bottom: 24px;">
-        <h2>Onboarded Clinics Near Your Location</h2>
-        <p>Tap below to detect your GPS location, see exact distance, and open Google Maps directions.</p>
-      </div>
-
-      <div class="location-controls">
-        <button class="gps-btn" id="gpsBtn" onclick="detectUserLocation()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/></svg>
-          Use My Current Location
-        </button>
-        <div class="gps-status" id="gpsStatus">Showing BTM 1st Stage • Tap above for exact distance from you</div>
-
-        <div class="btm-pills">
-          <button class="area-chip active" onclick="selectManualArea('BTM 1st Stage', this)">BTM 1st Stage</button>
-          <button class="area-chip" onclick="selectManualArea('BTM 2nd Stage', this)">BTM 2nd Stage</button>
-          <button class="area-chip" onclick="selectManualArea('NS Palya', this)">NS Palya</button>
-          <button class="area-chip" onclick="selectManualArea('Kuvempu Nagar', this)">Kuvempu Nagar</button>
-        </div>
-      </div>
-
-      <div class="nearby-grid" id="nearbyClinicsGrid"></div>
-
-      <p class="nearby-footer-cta">
-        Show your active GOYOH Digital Pass ID at any listed partner clinic for ₹0 consultation fee.
-      </p>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section id="faq" class="section">
-    <div class="container">
-      <div class="section-header">
-        <h2>Common Questions</h2>
-      </div>
-      <div class="faq-wrap">
-        <details>
-          <summary>Is GOYOH a health insurance policy?</summary>
-          <p>No. GOYOH is a prepaid primary-care and wellness package covering routine outpatient clinic visits, doctor video consultations, and preventive checkups. It complements hospitalization insurance.</p>
-        </details>
-        <details>
-          <summary>How do I use my GOYOH Pass at a partner clinic?</summary>
-          <p>Tap "Directions" to reach your nearest partner clinic, show your GOYOH Digital Pass ID at the reception desk, and consult the doctor with ₹0 consultation fee.</p>
-        </details>
-        <details>
-          <summary>How do prepaid clinic visits work for 3-member and 4-member packs?</summary>
-          <p>Your prepaid visit balance (4 GP + 2 Specialist in Family Care; 5 GP + 3 Specialist in Family Plus) is shared across registered family members for 365 days at covered partner clinics.</p>
-        </details>
-        <details>
-          <summary>Can extra family members get the full-body checkup?</summary>
-          <p>Individual includes 1 full-body checkup, Family Care includes 2 checkups (for 2 members), and Family Plus includes 3 checkups (for 3 members) covering 60+ parameters each. Additional family members can book the same home or PG checkup anytime for ₹699.</p>
-        </details>
-        <details>
-          <summary>Why "Up to 20% Off" on medicines instead of Flat 20%?</summary>
-          <p>Partner pharmacies offer 10–12% off on branded medicines and up to 20% off on generic and OTC items. Keeping it realistic ensures your neighbourhood chemist stays happy to serve you reliably all year.</p>
-        </details>
-        <details>
-          <summary>Are medicines included in the ₹0 clinic visit?</summary>
-          <p>Your included GP/Specialist clinic consultations and Full-Body Checkups are cashless (₹0 at the clinic). Medicines are billed separately at our partner pharmacy with your Up to 20% Off member discount.</p>
-        </details>
-        <details>
-          <summary>What happens if I want to visit a different partner clinic?</summary>
-          <p>Your GOYOH pass works across our partner clinics in the network, so you aren't locked into a single clinic if one is closed or busy.</p>
-        </details>
+      <div class="pricing-card">
+        <span class="pricing-pill">GOYOH Health Card</span>
+        <div class="pricing-amount">₹499 <span>/ year</span></div>
+        <div class="pricing-monthly">Only ₹41/month</div>
+        <ul class="pricing-points">
+          <li><span class="tick">✓</span><span><strong>10%–15% Off MRP</strong> at verified neighbourhood pharmacies</span></li>
+          <li><span class="tick">✓</span><span><strong>Published Member Tariffs</strong> at local GPs &amp; specialists</span></li>
+          <li><span class="tick">✓</span><span><strong>₹799 Full-Body Home Blood Tests</strong> (60+ parameters)</span></li>
+          <li><span class="tick">✓</span><span><strong>WhatsApp Health Concierge</strong> for instant local guidance</span></li>
+        </ul>
+        <button type="button" class="btn btn-primary" style="width: 100%;" onclick="openCardModal()">Get Your ₹499/Year Card</button>
+        <p class="trust-line" style="margin-top: 12px; font-size: 0.8rem;">
+          Valid for 12 months • Instant digital QR card • No hidden commissions
+        </p>
       </div>
     </div>
   </section>
 
-  <!-- Member & Partner Doctor Proof (Hidden until real entries are added in MEMBER_PROOF_CONFIG) -->
-  <section id="member-proof" class="features-section" style="display: none;">
-    <div class="container">
-      <div class="section-header" style="margin-bottom: 28px;">
-        <h2>From BTM Layout Members &amp; Partner Doctors</h2>
-      </div>
-      <div class="grid-3" id="memberProofGrid"></div>
-    </div>
-  </section>
-
-  <!-- Footer -->
+  <!-- Minimal Footer -->
   <footer>
     <div class="container">
-      <div class="footer-cols">
-        <div>
-          <h4>GOYOH Health Connect Pvt. Ltd.</h4>
-          <p>Prepaid neighborhood primary-care memberships connecting families and PG residents with trusted doctors and labs in Bengaluru.</p>
-          <p style="margin-top: 10px;">Registered Office: No. 50/A, 1st Main, 1st Cross, Sonnenahalli, Chikkabasti, Kengeri, Bengaluru, Karnataka – 560060</p>
+      <div class="footer-links-row">
+        <div class="footer-cta-link">
+          <strong>For Companies (Teams of 20+):</strong>
+          <a href="https://wa.me/919353473594?text=Hi%20GOYOH!%20We%20want%20to%20enquire%20about%20custom%20corporate%20wellness%20plans%20for%20our%20team%20of%2020%2B." target="_blank" rel="noopener noreferrer">Custom corporate wellness plans</a>
         </div>
-        <div>
-          <h4>Links</h4>
-          <p><a href="#included">What's Included</a></p>
-          <p><a href="#plans">Prepaid Packs</a></p>
-          <p><a href="#area-check">Nearby Clinics</a></p>
-          <p><a href="#faq">FAQ</a></p>
-          <p><a href="#video-consult" onclick="event.preventDefault();openVideoConsultModal()">Member Video Consult</a></p>
-        </div>
-        <div>
-          <h4>Legal &amp; Policies</h4>
-          <p><a href="./contact/">Contact Us</a></p>
-          <p><a href="./terms/">Terms &amp; Conditions</a></p>
-          <p><a href="./refund-policy/">Cancellation &amp; Refund Policy</a></p>
-          <p><a href="./privacy-policy/">Privacy Policy</a></p>
-        </div>
-        <div>
-          <h4>Support</h4>
-          <p>WhatsApp / Call: +91 9353473594</p>
-          <p>Email: goyoh@goyoh.in</p>
-          <p>Monday – Sunday, 9:00 AM – 8:00 PM IST</p>
-          <span class="admin-trigger" onclick="openClinicAdminModal()">+ Manage Onboarded Clinics</span>
-          <span style="margin: 0 8px; color: #475569;">•</span>
-          <a href="./clinic/" class="admin-trigger" onclick="if(location.protocol==='file:'){event.preventDefault();openClinicRedeemHash();}">Clinic Reception Desk</a>
+        <div class="footer-cta-link">
+          <strong>For Clinics &amp; Pharmacies:</strong>
+          <button type="button" onclick="openPartnerModal()">List your clinic or pharmacy</button>
         </div>
       </div>
-      <div class="legal">
-        <strong>Disclosure:</strong> GOYOH is a prepaid outpatient primary-care and preventive wellness membership package and is not an insurance product under IRDAI. In-person consultations are valid at covered partner clinics subject to plan visit limits. Teleconsultations are provided by Registered Medical Practitioners in accordance with Indian telemedicine guidelines and are not for medical emergencies.
+
+      <div class="footer-meta">
+        <span>GOYOH Health Connect Pvt. Ltd. • Bengaluru</span>
+        <div class="footer-legal-links">
+          <a href="./contact/">Contact</a>
+          <a href="./terms/">Terms</a>
+          <a href="./refund-policy/">Refunds</a>
+          <a href="./privacy-policy/">Privacy</a>
+        </div>
       </div>
     </div>
   </footer>
 
-  <!-- Enrollment Modal -->
-  <div class="modal-bg" id="enrollModal">
+  <!-- ₹499/Year Card Activation Modal -->
+  <div class="modal-bg" id="enrollModal" role="dialog" aria-modal="true" aria-labelledby="enrollHeading" onclick="if(event.target===this)closeCardModal()">
     <div class="modal-box">
-      <button class="close-btn" onclick="closeEnrollModal()">×</button>
-      <h3 style="margin-bottom: 4px;">Activate Your Prepaid Pack</h3>
-      <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 10px;" id="selectedPlanLabel">Selected Plan</p>
-      <p id="enrollRefBadge" style="display:none; font-size: 0.78rem; font-weight: 700; color: var(--primary); background: var(--primary-soft); border: 1px solid #ccfbf1; padding: 4px 10px; border-radius: 999px; margin-bottom: 14px; width: fit-content;"></p>
+      <button class="close-btn" type="button" aria-label="Close modal" onclick="closeCardModal()">×</button>
+      <h3 id="enrollHeading" style="margin-bottom: 4px;">Get Your ₹499/Year Card</h3>
+      <p style="font-size: 0.88rem; color: var(--muted); margin-bottom: 14px;">
+        Pay ₹499 via UPI and get your digital GOYOH QR card on WhatsApp in 60 seconds.
+      </p>
 
-      <form onsubmit="submitEnrollment(event)">
+      <form onsubmit="submitCardActivation(event)">
         <div class="field">
-          <label>Primary Member Full Name *</label>
+          <label for="memberName">Full Name *</label>
           <input type="text" id="memberName" required placeholder="e.g., Arjun Rao" />
         </div>
         <div class="field">
-          <label>WhatsApp Mobile Number *</label>
-          <input type="tel" id="memberPhone" required placeholder="10-digit mobile number" pattern="[0-9]{10}" />
+          <label for="memberPhone">WhatsApp Mobile Number *</label>
+          <input type="tel" id="memberPhone" required placeholder="10-digit mobile number" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" />
         </div>
         <div class="field">
-          <label>Your BTM Area / Landmark *</label>
-          <input type="text" id="memberArea" required value="BTM 1st Stage" />
-        </div>
-        <div class="field">
-          <label>Additional Member Names (If Family)</label>
-          <input type="text" id="extraMembers" placeholder="e.g., Priya (32), Aarav (6)" />
+          <label for="memberArea">Bengaluru Locality / Area *</label>
+          <input type="text" id="memberArea" required placeholder="e.g., BTM 1st Stage, HSR, Koramangala" />
         </div>
         <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">
-          Proceed to UPI Payment &amp; Digital Pass
+          Activate via UPI on WhatsApp (₹499/yr)
         </button>
       </form>
     </div>
   </div>
 
-  <!-- Member Video Consult Modal -->
-  <div class="modal-bg" id="videoConsultModal" role="dialog" aria-modal="true" aria-labelledby="videoConsultHeading" onclick="if(event.target===this)closeVideoConsultModal()">
-    <div class="modal-box" style="max-width: 470px;">
-      <button class="close-btn" type="button" aria-label="Close modal" onclick="closeVideoConsultModal()">×</button>
-      <div id="videoConsultFormWrap">
-        <span class="eyebrow" style="margin-bottom: 10px;">MBBS Teleconsult • Active Members</span>
-        <h3 id="videoConsultHeading" style="margin-bottom: 6px;">Member Video Consult</h3>
-        <p style="font-size: 0.84rem; font-weight: 600; color: var(--primary-dark); background: var(--primary-soft); border: 1px solid #99f6e4; padding: 9px 12px; border-radius: 10px; margin-bottom: 14px; line-height: 1.45;">
-          On-Duty MBBS Doctors: 9:00 AM – 2:00 PM &amp; 4:00 PM – 9:30 PM (Avg. callback: 15–20 mins)
-        </p>
-        <div id="videoConsultError" style="display:none; background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; font-size:0.84rem; font-weight:600; padding:10px 12px; border-radius:10px; margin-bottom:12px;"></div>
-        <form onsubmit="submitVideoConsult(event)">
-          <div class="field">
-            <label for="consultPassId">Member Pass ID *</label>
-            <input type="text" id="consultPassId" required autocomplete="off" placeholder="e.g., GYH-8K4P9M" style="text-transform:uppercase; font-family:monospace; font-weight:700;" />
-          </div>
-          <div class="field">
-            <label for="consultPhone">Registered 10-Digit Mobile Number *</label>
-            <input type="tel" id="consultPhone" required inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit registered mobile" />
-          </div>
-          <div class="field">
-            <label for="consultPatientName">Patient Name &amp; Age *</label>
-            <input type="text" id="consultPatientName" required placeholder="e.g., Ananya Rao, 29" />
-          </div>
-          <div class="field">
-            <label for="consultSymptoms">Symptom / Temperature or Report Review *</label>
-            <textarea id="consultSymptoms" rows="2" required placeholder="e.g., Fever 100.5°F for 1 day, or Blood Report Review"></textarea>
-          </div>
-          <button type="submit" id="videoConsultSubmitBtn" class="btn btn-primary" style="width: 100%; margin-top: 4px;">
-            Request Doctor Video Callback
-          </button>
-        </form>
-      </div>
-      <div id="videoConsultSuccessWrap" style="display:none; text-align:center;">
-        <div style="width:52px; height:52px; border-radius:999px; background:#dcfce7; color:#15803d; display:grid; place-items:center; font-size:1.5rem; font-weight:800; margin:0 auto 12px;">✓</div>
-        <h3 style="margin-bottom: 6px;">Consult Request Logged!</h3>
-        <p style="font-size: 0.86rem; color: var(--muted); margin-bottom: 14px; line-height: 1.5;">
-          Tap below if WhatsApp didn't open automatically so our on-duty MBBS doctor can be assigned immediately.
-        </p>
-        <div id="videoConsultSummary" style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px; text-align:left; font-size:0.84rem; margin-bottom:14px;"></div>
-        <a id="videoConsultWaLink" href="https://wa.me/919353473594" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width:100%; margin-bottom: 8px;">
-          Open WhatsApp Now
-        </a>
-        <button type="button" class="btn btn-ghost" style="width:100%;" onclick="resetVideoConsultModal()">Submit Another Request</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Clinic Reception Visit Redemption (#clinic-redeem) -->
-  <div class="modal-bg" id="clinicRedeemModal">
-    <div class="modal-box" style="max-width: 440px;">
-      <button class="close-btn" onclick="closeClinicRedeemModal()">×</button>
-      <div id="hashRedeemFormWrap">
-        <span class="eyebrow" style="margin-bottom: 10px;">Partner Reception • ₹0 Patient Fee</span>
-        <h3 style="margin-bottom: 4px;">Redeem Member Visit</h3>
-        <p style="font-size: 0.86rem; color: var(--muted); margin-bottom: 16px;">
-          Enter the patient's GOYOH Pass ID, registered mobile number, and your clinic PIN to verify active balance and log this visit.
-        </p>
-        <div id="hashRedeemError" style="display:none; background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; font-size:0.84rem; font-weight:600; padding:10px 12px; border-radius:10px; margin-bottom:12px;"></div>
-        <form onsubmit="submitHashRedeem(event)">
-          <div class="field">
-            <label>Member Pass ID *</label>
-            <input type="text" id="hashPassId" required placeholder="GYH-8K4P9M" style="text-transform:uppercase; font-family:monospace; font-weight:700;" />
-          </div>
-          <div class="field">
-            <label>Registered 10-Digit Mobile Number *</label>
-            <input type="tel" id="hashRegisteredPhone" required inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit registered mobile" />
-          </div>
-          <div class="field">
-            <label>Clinic Reception PIN *</label>
-            <input type="password" id="hashClinicPin" required placeholder="Enter clinic PIN" />
-          </div>
-          <button type="submit" id="hashRedeemBtn" class="btn btn-primary" style="width: 100%; margin-top: 4px;">
-            Verify &amp; Redeem 1 Visit
-          </button>
-        </form>
-      </div>
-      <div id="hashRedeemSuccessWrap" style="display:none; text-align:center;">
-        <div style="width:52px; height:52px; border-radius:999px; background:#dcfce7; color:#15803d; display:grid; place-items:center; font-size:1.5rem; font-weight:800; margin:0 auto 12px;">✓</div>
-        <h3 style="margin-bottom: 4px;">Visit Redeemed!</h3>
-        <p style="font-size: 0.86rem; color: var(--muted); margin-bottom: 14px;">Collect ₹0 from patient • ₹180 Sunday UPI payout queued</p>
-        <div id="hashRedeemRemaining" style="background:var(--primary-soft); border:1px solid #99f6e4; color:var(--primary-dark); padding:10px; border-radius:10px; font-weight:800; margin-bottom:14px;"></div>
-        <div id="hashRedeemDetails" style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px; text-align:left; font-size:0.85rem; margin-bottom:14px;"></div>
-        <button type="button" class="btn btn-ghost" style="width:100%;" onclick="resetHashRedeem()">Redeem Another Pass</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Firebase Admin Clinic Entry & Google Maps Pin Modal -->
-  <div class="modal-bg" id="clinicAdminModal">
-    <div class="modal-box" style="max-width: 520px;">
-      <button class="close-btn" onclick="closeClinicAdminModal()">×</button>
-      <h3 style="margin-bottom: 4px;">Firebase Admin: Onboarded Clinics</h3>
-      <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 16px;">
-        Sign in with your GOYOH Firebase Admin account to manage live partner clinics &amp; reception PINs.
+  <!-- Partner Clinic / Pharmacy Onboarding Modal -->
+  <div class="modal-bg" id="partnerModal" role="dialog" aria-modal="true" aria-labelledby="partnerHeading" onclick="if(event.target===this)closePartnerModal()">
+    <div class="modal-box">
+      <button class="close-btn" type="button" aria-label="Close modal" onclick="closePartnerModal()">×</button>
+      <h3 id="partnerHeading" style="margin-bottom: 4px;">List Your Clinic or Pharmacy</h3>
+      <p style="font-size: 0.88rem; color: var(--muted); margin-bottom: 14px;">
+        Join the GOYOH neighbourhood network in Bengaluru. Patients pay you directly at your published member tariff.
       </p>
 
-      <!-- Admin Sign-In Gate -->
-      <div id="adminLoginGate">
-        <div id="adminAuthError" style="display:none; background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; font-size:0.83rem; font-weight:600; padding:9px 12px; border-radius:8px; margin-bottom:12px;"></div>
-        <form onsubmit="submitAdminLogin(event)">
-          <div class="field">
-            <label>Admin Email *</label>
-            <input type="email" id="admAuthEmail" required placeholder="goyoh571@gmail.com" />
-          </div>
-          <div class="field">
-            <label>Password *</label>
-            <input type="password" id="admAuthPassword" required placeholder="••••••••" />
-          </div>
-          <button type="submit" id="admLoginBtn" class="btn btn-primary" style="width: 100%;">
-            Sign In to Clinic Manager
-          </button>
-        </form>
-      </div>
-
-      <!-- Authenticated Clinic Manager -->
-      <div id="adminAuthedBody" style="display: none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--surface); border:1px solid var(--border); padding:8px 12px; border-radius:10px; margin-bottom:14px; font-size:0.82rem;">
-          <span id="admSignedInLabel" style="font-weight:600; color:var(--primary);">Signed in</span>
-          <button type="button" class="del-btn" style="background:#e2e8f0; color:#334155;" onclick="handleAdminSignOut()">Sign Out</button>
+      <form onsubmit="submitPartnerOnboarding(event)">
+        <div class="field">
+          <label for="partnerType">Partner Type *</label>
+          <select id="partnerType" required>
+            <option value="Clinic">Clinic / Doctor Consultation</option>
+            <option value="Pharmacy">Neighbourhood Pharmacy</option>
+            <option value="Diagnostic Lab">Diagnostic / Blood Test Lab</option>
+          </select>
         </div>
-
-        <form onsubmit="addNewClinic(event)">
-          <div class="field">
-            <label>Clinic Name *</label>
-            <input type="text" id="admClinicName" required placeholder="e.g., Sri Lakshmi Family Clinic" />
-          </div>
-          <div class="field">
-            <label>Doctor Name &amp; Qualification *</label>
-            <input type="text" id="admDoctorName" required placeholder="e.g., Dr. Kiran Kumar (MBBS)" />
-          </div>
-          <div class="field">
-            <label>Specialty *</label>
-            <input type="text" id="admSpecialty" required placeholder="e.g., General Physician &amp; Fever Care" />
-          </div>
-          <div class="field">
-            <label>BTM Area *</label>
-            <select id="admArea">
-              <option value="BTM 1st Stage">BTM 1st Stage</option>
-              <option value="BTM 2nd Stage">BTM 2nd Stage</option>
-              <option value="NS Palya">NS Palya</option>
-              <option value="Kuvempu Nagar">Kuvempu Nagar</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Google Maps Link OR Latitude, Longitude *</label>
-            <input type="text" id="admGmapsInput" required placeholder="e.g., 12.9166, 77.6101 or paste Google Maps URL" />
-          </div>
-          <div class="field">
-            <label>Landmark / Street *</label>
-            <input type="text" id="admLandmark" required placeholder="e.g., Near 29th Main, BTM 1st Stage" />
-          </div>
-          <div class="field">
-            <label>Clinic Timings *</label>
-            <input type="text" id="admTimings" required value="9:30 AM – 1:30 PM • 5:30 PM – 9:00 PM" />
-          </div>
-          <div class="field">
-            <label>Reception Redemption PIN (4+ chars) *</label>
-            <input type="text" id="admClinicPin" required minlength="4" placeholder="e.g., 4821" />
-          </div>
-          <button type="submit" id="admSaveClinicBtn" class="btn btn-primary" style="width: 100%; margin-top: 4px;">
-            + Add Clinic &amp; Update Map Directions
-          </button>
-        </form>
-
-        <div style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
-            <strong style="font-size: 0.9rem;">Firestore Clinics (<span id="clinicCount">0</span>)</strong>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="btn btn-ghost" style="padding: 6px 10px; font-size: 0.78rem;" onclick="seedClinicsNow()">
-                Sync Starter Clinics
-              </button>
-              <button type="button" class="btn btn-ghost" style="padding: 6px 10px; font-size: 0.78rem;" onclick="copyClinicsJson()">
-                Copy JSON
-              </button>
-            </div>
-          </div>
-          <div id="adminClinicList"></div>
+        <div class="field">
+          <label for="partnerOrgName">Clinic or Pharmacy Name *</label>
+          <input type="text" id="partnerOrgName" required placeholder="e.g., Sri Lakshmi Clinic / MedPlus Partner" />
         </div>
-      </div>
+        <div class="field">
+          <label for="partnerContactName">Doctor / Owner Name *</label>
+          <input type="text" id="partnerContactName" required placeholder="e.g., Dr. Kiran Kumar" />
+        </div>
+        <div class="field">
+          <label for="partnerArea">Bengaluru Locality / Area *</label>
+          <input type="text" id="partnerArea" required placeholder="e.g., BTM Layout, HSR, Indiranagar" />
+        </div>
+        <div class="field">
+          <label for="partnerPhone">WhatsApp Mobile Number *</label>
+          <input type="tel" id="partnerPhone" required placeholder="10-digit mobile number" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">
+          Submit on WhatsApp →
+        </button>
+      </form>
     </div>
   </div>
 
-  <script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
+  <script>
+    const REF_STORAGE_KEY = "goyoh_ref";
 
-  <script type="module">
-    import {
-      addClinicToFirestore,
-      adminSignIn,
-      adminSignOut,
-      captureReferralCode,
-      getReferralCode,
-      redeemVisitWithPin,
-      removeClinicFromFirestore,
-      seedDefaultClinicsToFirestore,
-      submitVideoConsultRequest,
-      subscribeClinics,
-      watchAdminAuth,
-    } from "./js/goyoh-firebase.js";
+    function captureReferralCode() {
+      try {
+        const rawRef = new URLSearchParams(window.location.search).get("ref");
+        if (rawRef && rawRef.trim()) {
+          const cleaned = rawRef.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+          if (cleaned) {
+            localStorage.setItem(REF_STORAGE_KEY, cleaned);
+            return cleaned;
+          }
+        }
+        return localStorage.getItem(REF_STORAGE_KEY) || "DIRECT";
+      } catch {
+        return "DIRECT";
+      }
+    }
 
-    // Optional: Paste your Razorpay Key ID (rzp_live_... or rzp_test_...) to launch
-    // Razorpay Standard Checkout directly; leaves WhatsApp checkout active when empty.
-    const RAZORPAY_KEY_ID = "";
-
-    let currentPlan = "";
-    let currentPrice = "";
-    let activeArea = "BTM 1st Stage";
-    let userCoords = null;
-    let isFirebaseAdmin = false;
-
-    // 1. Capture ?ref=CODE on load -> localStorage("goyoh_ref")
     captureReferralCode();
 
-    // Default onboarded clinics (used until Firestore clinics are populated)
-    const defaultClinics = [
-      {
-        id: 1,
-        clinicName: "BTM 1st Stage Partner Clinic",
-        doctorName: "Duty General Physician",
-        area: "BTM 1st Stage",
-        lat: 12.9166,
-        lng: 77.6101,
-        specialty: "General Physician • MBBS",
-        landmark: "29th Main / Udupi Garden Belt, BTM 1st Stage",
-        timings: "9:30 AM – 1:30 PM • 5:30 PM – 9:00 PM"
-      },
-      {
-        id: 2,
-        clinicName: "BTM 1st Stage Family Care",
-        doctorName: "Duty Family Physician",
-        area: "BTM 1st Stage",
-        lat: 12.9189,
-        lng: 77.6142,
-        specialty: "General Medicine & Fever Care",
-        landmark: "Water Tank / 20th Main Junction, BTM 1st Stage",
-        timings: "10:00 AM – 2:00 PM • 6:00 PM – 9:00 PM"
-      },
-      {
-        id: 3,
-        clinicName: "BTM 2nd Stage Partner Clinic",
-        doctorName: "Duty General Physician",
-        area: "BTM 2nd Stage",
-        lat: 12.9122,
-        lng: 77.6085,
-        specialty: "General Physician • MBBS",
-        landmark: "16th Main / Mico Layout Belt, BTM 2nd Stage",
-        timings: "9:30 AM – 1:30 PM • 5:30 PM – 9:00 PM"
-      },
-      {
-        id: 4,
-        clinicName: "NS Palya Partner Clinic",
-        doctorName: "Duty General Physician",
-        area: "NS Palya",
-        lat: 12.9068,
-        lng: 77.6019,
-        specialty: "General Physician • MBBS",
-        landmark: "NS Palya Main Road PG Pocket",
-        timings: "9:30 AM – 1:30 PM • 6:00 PM – 9:00 PM"
-      },
-      {
-        id: 5,
-        clinicName: "Kuvempu Nagar Partner Clinic",
-        doctorName: "Duty General Physician",
-        area: "Kuvempu Nagar",
-        lat: 12.9141,
-        lng: 77.6032,
-        specialty: "General Medicine & Child Care",
-        landmark: "Kuvempu Nagar Main Residential Pocket",
-        timings: "9:30 AM – 1:30 PM • 5:30 PM – 9:00 PM"
-      }
-    ];
-
-    let onboardedClinics = defaultClinics;
-    let firestoreClinics = [];
-
-    const areaCenters = {
-      "BTM 1st Stage": { lat: 12.9172, lng: 77.6115 },
-      "BTM 2nd Stage": { lat: 12.9112, lng: 77.6072 },
-      "NS Palya": { lat: 12.9065, lng: 77.6015 },
-      "Kuvempu Nagar": { lat: 12.9140, lng: 77.6035 }
-    };
-
-    function getDistanceKm(lat1, lon1, lat2, lon2) {
-      const R = 6371;
-      const dLat = (lat2 - lat1) * Math.PI / 180;
-      const dLon = (lon2 - lon1) * Math.PI / 180;
-      const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-        Math.sin(dLon / 2) * Math.sin(dLon / 2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return R * c;
-    }
-
-    function renderClinicsFromPoint(lat, lng, isLiveGps) {
-      const withDistance = onboardedClinics.map(clinic => {
-        const km = getDistanceKm(lat, lng, clinic.lat, clinic.lng);
-        return { ...clinic, distanceKm: km };
-      });
-
-      withDistance.sort((a, b) => a.distanceKm - b.distanceKm);
-      const nearestThree = withDistance.slice(0, 3);
-
-      if (isLiveGps && nearestThree.length > 0) {
-        activeArea = nearestThree[0].area;
-        document.getElementById("memberArea").value = `${activeArea} (GPS Verified)`;
-        document.querySelectorAll(".area-chip").forEach(btn => {
-          btn.classList.toggle("active", btn.textContent.trim() === activeArea);
-        });
-      }
-
-      const grid = document.getElementById("nearbyClinicsGrid");
-      grid.innerHTML = nearestThree.map(clinic => {
-        const displayDist = clinic.distanceKm < 0.2
-          ? "0.2 km away"
-          : `${clinic.distanceKm.toFixed(1)} km away`;
-
-        const gmapsDirectionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${clinic.lat},${clinic.lng}`;
-
-        return `
-          <div class="nearby-card">
-            <div>
-              <div class="nearby-top">
-                <span class="distance-pill">📍 ${displayDist}</span>
-                <span class="fee-pill">₹0 Pass Fee</span>
-              </div>
-              <h4>${clinic.clinicName}</h4>
-              <div class="nearby-doc">${clinic.doctorName}</div>
-              <div class="nearby-spec">${clinic.specialty}</div>
-              <div class="nearby-meta">
-                ${clinic.landmark}<br/>
-                ${clinic.timings}
-              </div>
-            </div>
-            <div class="card-actions">
-              <a href="${gmapsDirectionsUrl}" target="_blank" rel="noopener" class="btn-dir">
-                Directions ↗
-              </a>
-              <button class="btn-pass-sm" onclick="openPassForClinic('${clinic.clinicName.replace(/'/g, "\\'")}', '${clinic.area}')">
-                Use Pass →
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function refreshCurrentClinicCards() {
-      const center = userCoords || areaCenters[activeArea] || areaCenters["BTM 1st Stage"];
-      renderClinicsFromPoint(center.lat, center.lng, Boolean(userCoords));
-    }
-
-    // Subscribe to live Firestore clinics (gracefully falls back to defaultClinics if empty)
-    subscribeClinics(
-      (list) => {
-        firestoreClinics = list;
-        onboardedClinics = list.length > 0 ? list : defaultClinics;
-        refreshCurrentClinicCards();
-        if (isFirebaseAdmin) renderAdminClinicList();
-      },
-      () => {
-        onboardedClinics = defaultClinics;
-        refreshCurrentClinicCards();
-      }
-    );
-
-    function detectUserLocation() {
-      const statusEl = document.getElementById("gpsStatus");
-      const btnEl = document.getElementById("gpsBtn");
-
-      if (!navigator.geolocation) {
-        statusEl.textContent = "GPS not supported on this browser — select your BTM pocket below.";
-        return;
-      }
-
-      statusEl.textContent = "Fetching your exact location...";
-      btnEl.disabled = true;
-
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          btnEl.disabled = false;
-          userCoords = {
-            lat: position.coords.latitude,
-            lng: position.coords.longitude
-          };
-          statusEl.textContent = "✓ Live location detected — sorted by closest onboarded clinics";
-          renderClinicsFromPoint(userCoords.lat, userCoords.lng, true);
-        },
-        () => {
-          btnEl.disabled = false;
-          statusEl.textContent = "Location permission denied — select your BTM pocket below:";
-          const fallback = areaCenters[activeArea];
-          renderClinicsFromPoint(fallback.lat, fallback.lng, false);
-        },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
-      );
-    }
-
-    function selectManualArea(area, btn) {
-      activeArea = area;
-      userCoords = null;
-      document.querySelectorAll(".area-chip").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-      document.getElementById("memberArea").value = area;
-      document.getElementById("gpsStatus").textContent = `Showing onboarded clinics near ${area}`;
-      const center = areaCenters[area];
-      renderClinicsFromPoint(center.lat, center.lng, false);
-    }
-
-    function openPassForClinic(clinicName, area) {
-      document.getElementById("memberArea").value = `${area} (Preferred: ${clinicName})`;
-      openEnrollModal("Family Care Pack (3 Members)", "2999");
-    }
-
-    function openEnrollModal(plan, price) {
-      currentPlan = plan;
-      currentPrice = price;
-      document.getElementById("selectedPlanLabel").textContent = `${plan} — ₹${price}/year`;
-
-      const refCode = getReferralCode();
-      const refBadge = document.getElementById("enrollRefBadge");
-      if (refCode && refCode !== "DIRECT") {
-        refBadge.textContent = `Referral Code Applied: ${refCode}`;
-        refBadge.style.display = "inline-block";
-      } else {
-        refBadge.style.display = "none";
-      }
-
+    function openCardModal() {
       document.getElementById("enrollModal").classList.add("open");
+      setTimeout(() => document.getElementById("memberName")?.focus(), 40);
     }
 
-    function closeEnrollModal() {
+    function closeCardModal() {
       document.getElementById("enrollModal").classList.remove("open");
     }
 
-    function getPlanTierCode(planLabel, priceStr) {
-      if (String(priceStr) === "3999" || /4\s*Member/i.test(planLabel)) return "4P";
-      if (String(priceStr) === "2999" || /3\s*Member/i.test(planLabel)) return "3P";
-      return "1P";
-    }
-
-    function buildEnrollmentPayload() {
+    function submitCardActivation(e) {
+      e.preventDefault();
       const name = document.getElementById("memberName").value.trim();
       const phone = document.getElementById("memberPhone").value.trim();
       const area = document.getElementById("memberArea").value.trim();
-      const extraMembers = document.getElementById("extraMembers").value.trim() || "None";
-      const referralCode = getReferralCode();
-      const planTier = getPlanTierCode(currentPlan, currentPrice);
+      const ref = captureReferralCode();
 
-      return {
-        plan: currentPlan,
-        planTier,
-        priceInr: Number(currentPrice || 1799),
-        name,
-        phone,
-        area,
-        extraMembers,
-        referralCode,
-        ref: referralCode,
-      };
-    }
-
-    function submitEnrollment(e) {
-      e.preventDefault();
-      const payload = buildEnrollmentPayload();
-
-      // If Razorpay Key ID is configured, open Razorpay Checkout with `notes` for razorpayWebhook
-      if (RAZORPAY_KEY_ID && window.Razorpay) {
-        const options = {
-          key: RAZORPAY_KEY_ID,
-          amount: payload.priceInr * 100,
-          currency: "INR",
-          name: "GOYOH Health Connect",
-          description: payload.plan,
-          prefill: {
-            name: payload.name,
-            contact: payload.phone,
-          },
-          notes: {
-            planTier: payload.planTier,
-            plan: payload.plan,
-            name: payload.name,
-            phone: payload.phone,
-            area: payload.area,
-            extraMembers: payload.extraMembers,
-            ref: payload.referralCode,
-          },
-          theme: { color: "#0f766e" },
-          handler: function () {
-            closeEnrollModal();
-            alert("Payment received! Your GOYOH Digital Pass ID will arrive on WhatsApp shortly.");
-          },
-        };
-        const rzp = new window.Razorpay(options);
-        rzp.open();
-        return;
-      }
-
-      // Default / fallback: WhatsApp checkout link carrying referralCode
-      const gpsNote = userCoords
-        ? `\n• GPS Pin: https://maps.google.com/?q=${userCoords.lat.toFixed(5)},${userCoords.lng.toFixed(5)}`
-        : "";
-
-      const message = encodeURIComponent(
-        `Hi GOYOH! I want to buy a prepaid annual health pack:\n` +
-        `• Plan: ${payload.plan} (₹${payload.priceInr}/yr)\n` +
-        `• Primary Name: ${payload.name}\n` +
-        `• Phone: ${payload.phone}\n` +
-        `• Area: ${payload.area}${gpsNote}\n` +
-        `• Family Members: ${payload.extraMembers}\n` +
-        `• Ref: ${payload.referralCode}\n` +
-        `Please share the UPI payment link to activate my Digital Pass.`
+      const msg = encodeURIComponent(
+        "Hi GOYOH! I want to get the ₹499/year GOYOH Health Card:\n" +
+        "• Name: " + name + "\n" +
+        "• WhatsApp Mobile: " + phone + "\n" +
+        "• Area in Bengaluru: " + area + "\n" +
+        "• Ref: " + ref + "\n" +
+        "Please share the ₹499 UPI link so I can receive my digital QR card."
       );
 
-      window.open(`https://wa.me/919353473594?text=${message}`, "_blank");
-      closeEnrollModal();
+      window.open("https://wa.me/919353473594?text=" + msg, "_blank", "noopener");
+      closeCardModal();
     }
 
-    // Member Video Consult modal handlers
-    function openVideoConsultModal() {
-      document.getElementById("videoConsultModal").classList.add("open");
-      setTimeout(() => document.getElementById("consultPassId")?.focus(), 40);
+    function openPartnerModal() {
+      document.getElementById("partnerModal").classList.add("open");
+      setTimeout(() => document.getElementById("partnerOrgName")?.focus(), 40);
     }
 
-    function closeVideoConsultModal() {
-      document.getElementById("videoConsultModal").classList.remove("open");
+    function closePartnerModal() {
+      document.getElementById("partnerModal").classList.remove("open");
     }
 
-    function resetVideoConsultModal() {
-      document.getElementById("consultPassId").value = "";
-      document.getElementById("consultPhone").value = "";
-      document.getElementById("consultPatientName").value = "";
-      document.getElementById("consultSymptoms").value = "";
-      document.getElementById("videoConsultError").style.display = "none";
-      document.getElementById("videoConsultSuccessWrap").style.display = "none";
-      document.getElementById("videoConsultFormWrap").style.display = "block";
-    }
-
-    function escapeHtmlText(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    async function submitVideoConsult(e) {
+    function submitPartnerOnboarding(e) {
       e.preventDefault();
-      const errEl = document.getElementById("videoConsultError");
-      const btn = document.getElementById("videoConsultSubmitBtn");
-      errEl.style.display = "none";
-      btn.disabled = true;
-      btn.textContent = "Verifying Pass & Logging...";
+      const type = document.getElementById("partnerType").value;
+      const orgName = document.getElementById("partnerOrgName").value.trim();
+      const contactName = document.getElementById("partnerContactName").value.trim();
+      const area = document.getElementById("partnerArea").value.trim();
+      const phone = document.getElementById("partnerPhone").value.trim();
 
-      try {
-        const res = await submitVideoConsultRequest({
-          passId: document.getElementById("consultPassId").value,
-          registeredPhone: document.getElementById("consultPhone").value,
-          patientName: document.getElementById("consultPatientName").value,
-          symptoms: document.getElementById("consultSymptoms").value,
-        });
+      const msg = encodeURIComponent(
+        "Hi GOYOH! Partner Onboarding Request (" + type + "):\n" +
+        "• Name: " + orgName + "\n" +
+        "• Contact Person: " + contactName + "\n" +
+        "• Locality: " + area + "\n" +
+        "• WhatsApp Mobile: " + phone + "\n" +
+        "Please share onboarding details to list on GOYOH."
+      );
 
-        const waMessage = encodeURIComponent(
-          `Hi GOYOH Doctor Desk! Video Consult Request:\n` +
-          `• Pass ID: ${res.passId}\n` +
-          `• Registered Mobile: ${res.registeredPhone}\n` +
-          `• Patient Name & Age: ${res.patientName}\n` +
-          `• Symptoms / Report Review: ${res.symptoms}\n` +
-          `Please assign an on-duty MBBS doctor.`
-        );
-        const waUrl = `https://wa.me/919353473594?text=${waMessage}`;
-
-        document.getElementById("videoConsultWaLink").href = waUrl;
-        document.getElementById("videoConsultSummary").innerHTML = `
-          <div><strong>Pass ID:</strong> ${escapeHtmlText(res.passId)}</div>
-          <div><strong>Mobile:</strong> ${escapeHtmlText(res.registeredPhone)}</div>
-          <div><strong>Patient:</strong> ${escapeHtmlText(res.patientName)}</div>
-          <div><strong>Details:</strong> ${escapeHtmlText(res.symptoms)}</div>
-        `;
-        document.getElementById("videoConsultFormWrap").style.display = "none";
-        document.getElementById("videoConsultSuccessWrap").style.display = "block";
-
-        window.open(waUrl, "_blank", "noopener");
-      } catch (err) {
-        errEl.textContent = err.message || "Could not submit video consult request.";
-        errEl.style.display = "block";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Request Doctor Video Callback";
-      }
+      window.open("https://wa.me/919353473594?text=" + msg, "_blank", "noopener");
+      closePartnerModal();
     }
 
     window.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
-        closeVideoConsultModal();
+        closeCardModal();
+        closePartnerModal();
       }
     });
-
-    // #clinic-redeem hash route support
-    function openClinicRedeemHash() {
-      document.getElementById("clinicRedeemModal").classList.add("open");
-    }
-
-    function closeClinicRedeemModal() {
-      document.getElementById("clinicRedeemModal").classList.remove("open");
-      if (window.location.hash === "#clinic-redeem") {
-        history.replaceState(null, "", window.location.pathname + window.location.search);
-      }
-    }
-
-    function resetHashRedeem() {
-      document.getElementById("hashPassId").value = "";
-      document.getElementById("hashRegisteredPhone").value = "";
-      document.getElementById("hashRedeemError").style.display = "none";
-      document.getElementById("hashRedeemSuccessWrap").style.display = "none";
-      document.getElementById("hashRedeemFormWrap").style.display = "block";
-    }
-
-    async function submitHashRedeem(e) {
-      e.preventDefault();
-      const errEl = document.getElementById("hashRedeemError");
-      const btn = document.getElementById("hashRedeemBtn");
-      errEl.style.display = "none";
-      btn.disabled = true;
-      btn.textContent = "Verifying Pass...";
-
-      try {
-        const res = await redeemVisitWithPin({
-          passId: document.getElementById("hashPassId").value,
-          registeredPhone: document.getElementById("hashRegisteredPhone").value,
-          clinicPin: document.getElementById("hashClinicPin").value,
-        });
-        document.getElementById("hashRedeemRemaining").textContent =
-          `${res.visitsRemaining} of ${res.visitsTotal} clinic visits remaining`;
-        document.getElementById("hashRedeemDetails").innerHTML = `
-          <div><strong>Pass ID:</strong> ${res.passId}</div>
-          <div><strong>Member:</strong> ${res.memberName} (${res.planLabel})</div>
-          <div><strong>Clinic:</strong> ${res.clinicName} (${res.area})</div>
-        `;
-        document.getElementById("hashRedeemFormWrap").style.display = "none";
-        document.getElementById("hashRedeemSuccessWrap").style.display = "block";
-      } catch (err) {
-        errEl.textContent = err.message || "Could not redeem visit.";
-        errEl.style.display = "block";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Verify & Redeem 1 Visit";
-      }
-    }
-
-    function syncHashRoute() {
-      if (window.location.hash === "#clinic-redeem") {
-        openClinicRedeemHash();
-      }
-    }
-    window.addEventListener("hashchange", syncHashRoute);
-    syncHashRoute();
-
-    // Extract Latitude & Longitude from either "12.9166, 77.6101" or a Google Maps URL
-    function parseLatLng(input) {
-      const coordMatch = input.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
-      if (coordMatch) {
-        return { lat: parseFloat(coordMatch[1]), lng: parseFloat(coordMatch[2]) };
-      }
-      const atMatch = input.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
-      if (atMatch) {
-        return { lat: parseFloat(atMatch[1]), lng: parseFloat(atMatch[2]) };
-      }
-      return null;
-    }
-
-    // Watch Firebase Admin Auth state
-    watchAdminAuth(({ user, isAdmin }) => {
-      isFirebaseAdmin = Boolean(user && isAdmin);
-      const loginGate = document.getElementById("adminLoginGate");
-      const authedBody = document.getElementById("adminAuthedBody");
-      const label = document.getElementById("admSignedInLabel");
-
-      if (isFirebaseAdmin) {
-        loginGate.style.display = "none";
-        authedBody.style.display = "block";
-        label.textContent = `Signed in: ${user.email}`;
-        renderAdminClinicList();
-      } else {
-        loginGate.style.display = "block";
-        authedBody.style.display = "none";
-      }
-    });
-
-    function openClinicAdminModal() {
-      document.getElementById("adminAuthError").style.display = "none";
-      document.getElementById("clinicAdminModal").classList.add("open");
-    }
-
-    function closeClinicAdminModal() {
-      document.getElementById("clinicAdminModal").classList.remove("open");
-    }
-
-    async function submitAdminLogin(e) {
-      e.preventDefault();
-      const errEl = document.getElementById("adminAuthError");
-      const btn = document.getElementById("admLoginBtn");
-      errEl.style.display = "none";
-      btn.disabled = true;
-      btn.textContent = "Signing in...";
-
-      try {
-        await adminSignIn(
-          document.getElementById("admAuthEmail").value,
-          document.getElementById("admAuthPassword").value
-        );
-      } catch (err) {
-        errEl.textContent = err.message || "Sign-in failed.";
-        errEl.style.display = "block";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Sign In to Clinic Manager";
-      }
-    }
-
-    async function handleAdminSignOut() {
-      await adminSignOut();
-    }
-
-    async function addNewClinic(e) {
-      e.preventDefault();
-      const btn = document.getElementById("admSaveClinicBtn");
-      const clinicName = document.getElementById("admClinicName").value.trim();
-      const doctorName = document.getElementById("admDoctorName").value.trim();
-      const specialty = document.getElementById("admSpecialty").value.trim();
-      const area = document.getElementById("admArea").value;
-      const rawLocation = document.getElementById("admGmapsInput").value.trim();
-      const landmark = document.getElementById("admLandmark").value.trim();
-      const timings = document.getElementById("admTimings").value.trim();
-      const clinicPin = document.getElementById("admClinicPin").value.trim();
-
-      const coords = parseLatLng(rawLocation);
-      if (!coords) {
-        alert("Could not read Latitude/Longitude. Please right-click the clinic pin in Google Maps, click the coordinates to copy (e.g., 12.9166, 77.6101), and paste them here.");
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "Saving to Firestore...";
-      try {
-        await addClinicToFirestore({
-          clinicName,
-          doctorName,
-          specialty,
-          area,
-          lat: coords.lat,
-          lng: coords.lng,
-          landmark,
-          timings,
-          clinicPin,
-        });
-        e.target.reset();
-        document.getElementById("admTimings").value = "9:30 AM – 1:30 PM • 5:30 PM – 9:00 PM";
-      } catch (err) {
-        alert(err.message || "Failed to save clinic.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "+ Add Clinic & Update Map Directions";
-      }
-    }
-
-    async function deleteClinic(id) {
-      try {
-        await removeClinicFromFirestore(id);
-      } catch (err) {
-        alert(err.message || "Failed to remove clinic.");
-      }
-    }
-
-    async function seedClinicsNow() {
-      try {
-        await seedDefaultClinicsToFirestore(defaultClinics);
-        alert("Starter BTM clinics synced to Firestore!");
-      } catch (err) {
-        alert(err.message || "Failed to sync starter clinics.");
-      }
-    }
-
-    function renderAdminClinicList() {
-      const list = firestoreClinics;
-      document.getElementById("clinicCount").textContent = list.length;
-      const listEl = document.getElementById("adminClinicList");
-      if (list.length === 0) {
-        listEl.innerHTML = `<p style="font-size:0.82rem; color:var(--muted);">No clinics saved in Firestore yet (homepage is currently showing default starter clinics). Add a clinic above or click "Sync Starter Clinics".</p>`;
-        return;
-      }
-      listEl.innerHTML = list.map(c => `
-        <div class="saved-clinic-item">
-          <div>
-            <strong>${c.clinicName}</strong> (${c.area})<br/>
-            <span style="color: var(--muted);">${c.doctorName} • ${Number(c.lat).toFixed(4)}, ${Number(c.lng).toFixed(4)}</span>
-          </div>
-          <button type="button" class="del-btn" onclick="deleteClinic('${String(c.id).replace(/'/g, "\\'")}')">Remove</button>
-        </div>
-      `).join("");
-    }
-
-    function copyClinicsJson() {
-      const code = `const defaultClinics = ${JSON.stringify(onboardedClinics, null, 2)};`;
-      navigator.clipboard.writeText(code).then(() => {
-        alert("Copied! Paste this over 'const defaultClinics = [...]' in index.html if needed.");
-      });
-    }
-
-    // Expose handlers to inline HTML attributes
-    Object.assign(window, {
-      detectUserLocation,
-      selectManualArea,
-      openPassForClinic,
-      openEnrollModal,
-      closeEnrollModal,
-      submitEnrollment,
-      openVideoConsultModal,
-      closeVideoConsultModal,
-      resetVideoConsultModal,
-      submitVideoConsult,
-      openClinicRedeemHash,
-      closeClinicRedeemModal,
-      resetHashRedeem,
-      submitHashRedeem,
-      openClinicAdminModal,
-      closeClinicAdminModal,
-      submitAdminLogin,
-      handleAdminSignOut,
-      addNewClinic,
-      deleteClinic,
-      seedClinicsNow,
-      copyClinicsJson,
-    });
-
-    // Real BTM Layout Member & Partner Doctor Proof Config
-    // Add verified entries as: { quote: "...", author: "...", roleOrArea: "...", photoUrl: "" }
-    // Section stays hidden automatically while empty.
-    const MEMBER_PROOF_CONFIG = [];
-
-    function renderMemberProof() {
-      const section = document.getElementById("member-proof");
-      const grid = document.getElementById("memberProofGrid");
-      if (!section || !grid) return;
-
-      const items = Array.isArray(MEMBER_PROOF_CONFIG)
-        ? MEMBER_PROOF_CONFIG.filter(
-            (item) =>
-              item &&
-              typeof item.quote === "string" &&
-              item.quote.trim() &&
-              typeof item.author === "string" &&
-              item.author.trim()
-          )
-        : [];
-
-      if (items.length === 0) {
-        section.style.display = "none";
-        grid.innerHTML = "";
-        return;
-      }
-
-      const esc = (str) =>
-        String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-
-      grid.innerHTML = items
-        .map(
-          (item) => `
-          <div class="proof-quote-card">
-            <p class="proof-quote-text">"${esc(item.quote.trim())}"</p>
-            <div class="proof-author-row">
-              ${
-                item.photoUrl && String(item.photoUrl).trim()
-                  ? `<img class="proof-avatar" src="${esc(item.photoUrl)}" alt="${esc(item.author)}" />`
-                  : ""
-              }
-              <div>
-                <strong style="display:block; font-size:0.9rem; color:var(--text);">${esc(item.author)}</strong>
-                ${
-                  item.roleOrArea
-                    ? `<span style="font-size:0.8rem; color:var(--muted);">${esc(item.roleOrArea)}</span>`
-                    : ""
-                }
-              </div>
-            </div>
-          </div>`
-        )
-        .join("");
-
-      section.style.display = "block";
-    }
-
-    // Initial render
-    renderMemberProof();
-    renderClinicsFromPoint(areaCenters["BTM 1st Stage"].lat, areaCenters["BTM 1st Stage"].lng, false);
   </script>
 </body>
 </html>
