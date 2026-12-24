@@ -740,25 +740,31 @@
       padding: 18px 0;
     }
 
+    .trust-strip .container {
+      max-width: 1120px;
+    }
+
     .trust-strip-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px 16px;
+      display: flex;
+      justify-content: space-between;
       align-items: center;
+      flex-wrap: nowrap;
+      gap: 14px;
     }
 
     .trust-badge-item {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 0.84rem;
+      gap: 8px;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--text);
+      white-space: nowrap;
     }
 
     .trust-badge-icon {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 9px;
       background: var(--primary-soft);
       border: 1px solid #ccfbf1;
@@ -1084,15 +1090,24 @@
       background: #fff;
     }
 
+    @media (max-width: 960px) {
+      .trust-strip-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px 14px;
+      }
+
+      .trust-badge-item {
+        white-space: normal;
+        font-size: 0.82rem;
+      }
+    }
+
     @media (max-width: 860px) {
       .hero-grid,
       .grid-2,
       .savings-compare-grid {
         grid-template-columns: 1fr;
-      }
-
-      .trust-strip-grid {
-        grid-template-columns: repeat(2, 1fr);
       }
 
       .steps-flow {
@@ -1239,7 +1254,7 @@
           <span class="trust-badge-icon" aria-hidden="true">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
           </span>
-          <span>Registered Pvt. Ltd. (Bengaluru)</span>
+          <span>GOYOH Health Connect Pvt. Ltd. • Bengaluru</span>
         </div>
         <div class="trust-badge-item">
           <span class="trust-badge-icon" aria-hidden="true">
