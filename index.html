@@ -48,6 +48,25 @@
       padding: 0 20px;
     }
 
+    @media (min-width: 768px) {
+      header .container,
+      .hero .container,
+      .trust-strip .container {
+        max-width: 1280px;
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      header .container,
+      .hero .container,
+      .trust-strip .container {
+        padding-left: 40px;
+        padding-right: 40px;
+      }
+    }
+
     /* Header */
     header {
       position: sticky;
@@ -236,6 +255,9 @@
       position: relative;
       padding: 18px 10px 22px;
       perspective: 1100px;
+      width: 100%;
+      max-width: 440px;
+      justify-self: end;
     }
 
     .qr-card-visual {
@@ -731,10 +753,6 @@
       padding: 18px 0;
     }
 
-    .trust-strip .container {
-      max-width: 1120px;
-    }
-
     .trust-strip-grid {
       display: flex;
       justify-content: space-between;
@@ -1113,6 +1131,8 @@
 
       .hero-card-stage {
         padding: 16px 4px 20px;
+        max-width: none;
+        justify-self: stretch;
       }
 
       .float-pill {
