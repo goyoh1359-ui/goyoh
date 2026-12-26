@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bengaluru Overpay Calculator | GOYOH Health Card</title>
+  <meta name="description" content="Calculate how much you spend out-of-pocket on medicines, doctor visits, and blood tests in Bengaluru—and what you can save with the ₹499/year GOYOH Health Card." />
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #f0fdfa;
+      --text: #0f172a;
+      --muted: #64748b;
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 85% 8%, rgba(20, 184, 166, 0.12) 0%, rgba(240, 253, 250, 0.65) 35%, rgba(255, 255, 255, 0) 65%),
+        var(--surface);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.3rem;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      background: var(--primary);
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.2);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: #ffffff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    .btn-sm {
+      padding: 10px 16px;
+      font-size: 0.88rem;
+    }
+
+    /* Main Layout */
+    main {
+      flex: 1;
+      padding: 44px 0 64px;
+    }
+
+    .calc-shell {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 5px 13px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .page-header h1 {
+      font-size: 2.25rem;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .page-header p {
+      font-size: 1.02rem;
+      color: var(--muted);
+      max-width: 580px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* Cards */
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05);
+    }
+
+    .step-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step-tag {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #ccfbf1;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .input-group {
+      margin-bottom: 22px;
+    }
+
+    .input-label {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .input-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .pincode-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--text);
+      background: #ffffff;
+      transition: border-color 0.15s ease;
+    }
+
+    .pincode-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    /* Pill Selector */
+    .med-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .med-pill {
+      padding: 11px 8px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .med-pill:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .med-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(15, 118, 110, 0.18);
+    }
+
+    /* Steppers */
+    .steppers-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .stepper-box {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stepper-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .stepper-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stepper-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .stepper-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .stepper-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .stepper-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .stepper-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+      min-width: 34px;
+      text-align: center;
+    }
+
+    /* Step 2 Result Card */
+    .result-card {
+      margin-top: 22px;
+      background: #ffffff;
+      border: 2px solid var(--primary);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: 0 20px 44px rgba(15, 118, 110, 0.12);
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .result-card.visible {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .result-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .edit-link {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+      font-family: inherit;
+      padding: 4px 2px;
+    }
+
+    .callout-box {
+      background: linear-gradient(140deg, #0f766e 0%, #0b252c 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 22px 20px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .callout-headline {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .callout-headline span {
+      color: #5eead4;
+    }
+
+    .callout-sub {
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .spend-summary-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+    }
+
+    .spend-summary-bar span {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .spend-summary-bar strong {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .breakdown-list {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .breakdown-row {
+      display: grid;
+      grid-template-columns: 1.4fr 0.9fr 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .breakdown-row:last-child {
+      border-bottom: none;
+    }
+
+    .breakdown-row.head {
+      background: var(--surface);
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 10px 16px;
+    }
+
+    .breakdown-name strong {
+      display: block;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .breakdown-name small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+
+    .col-walkin {
+      text-align: right;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .col-save {
+      text-align: right;
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .disclaimer-text {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .cta-stack {
+      display: grid;
+      gap: 10px;
+    }
+
+    .verify-link-wrap {
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    .verify-link {
+      display: inline-block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      text-decoration: underline;
+      padding: 6px 4px;
+    }
+
+    /* Footer */
+    footer {
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 36px 0 28px;
+    }
+
+    .footer-links-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .footer-cta-link {
+      font-size: 0.9rem;
+      color: #e2e8f0;
+    }
+
+    .footer-cta-link a {
+      color: #5eead4;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .footer-meta {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .footer-entity-line {
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    .footer-legal-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .footer-legal-links a:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    @media (max-width: 639px) {
+      .nav-links {
+        display: none;
+      }
+
+      .nav .btn-sm {
+        padding: 9px 12px;
+        font-size: 0.8rem;
+      }
+
+      main {
+        padding: 30px 0 48px;
+      }
+
+      .page-header h1 {
+        font-size: 1.7rem;
+      }
+
+      .page-header p {
+        font-size: 0.95rem;
+      }
+
+      .card,
+      .result-card {
+        padding: 20px 16px;
+      }
+
+      .med-pills {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .steppers-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .callout-headline {
+        font-size: 1.25rem;
+      }
+
+      .breakdown-row {
+        grid-template-columns: 1.3fr 0.85fr 0.85fr;
+        gap: 6px;
+        padding: 12px;
+        font-size: 0.82rem;
+      }
+
+      .breakdown-row.head {
+        padding: 9px 12px;
+        font-size: 0.68rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="container nav">
+      <a href="../" class="brand">
+        <span class="brand-mark">G</span>
+        <span>GOYOH</span>
+      </a>
+      <nav class="nav-links">
+        <a href="../#included">What’s Included</a>
+        <a href="../#how-it-works">How It Works</a>
+        <a href="../#plans">₹499 Card</a>
+        <a href="./" class="active">Savings Calculator</a>
+      </nav>
+      <a href="../#plans" class="btn btn-primary btn-sm">Get ₹499 Card</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container calc-shell">
+      <div class="page-header">
+        <div class="eyebrow">Bengaluru Overpay Calculator</div>
+        <h1>How much are you overpaying for everyday health?</h1>
+        <p>
+          Health insurance is for the hospital. Check what routine medicines, doctor visits, and blood tests actually cost you in a year—with zero login.
+        </p>
+      </div>
+
+      <!-- Step 1: Inputs Card -->
+      <section class="card" id="inputsCard" aria-label="Health spend inputs">
+        <div class="step-heading">
+          <span class="step-tag">Step 1 • Your Everyday Spend</span>
+          <span style="font-size: 0.8rem; color: var(--muted); font-weight: 600;">Zero login • Instant math</span>
+        </div>
+
+        <form id="overpayForm" onsubmit="handleCalculate(event)">
+          <div class="input-group">
+            <label class="input-label" for="pincodeInput">Your Bengaluru Pincode (Optional)</label>
+            <p class="input-hint">Used to pre-fill your area if you verify nearby partners on WhatsApp.</p>
+            <input
+              type="text"
+              id="pincodeInput"
+              class="pincode-input"
+              inputmode="numeric"
+              maxlength="6"
+              pattern="[0-9]{6}"
+              placeholder="e.g., 560060 or 560102"
+              oninput="handleLiveInput()"
+            />
+          </div>
+
+          <div class="input-group">
+            <span class="input-label">Monthly Medicine Spend</span>
+            <p class="input-hint">Select your average household or monthly pharmacy bill.</p>
+            <div class="med-pills" role="group" aria-label="Monthly medicine spend">
+              <button type="button" class="med-pill" data-med="500" onclick="selectMedSpend(500, this)">₹500</button>
+              <button type="button" class="med-pill active" data-med="1000" onclick="selectMedSpend(1000, this)">₹1,000</button>
+              <button type="button" class="med-pill" data-med="2000" onclick="selectMedSpend(2000, this)">₹2,000</button>
+              <button type="button" class="med-pill" data-med="3000" onclick="selectMedSpend(3000, this)">₹3,000+</button>
+            </div>
+          </div>
+
+          <div class="input-group" style="margin-bottom: 24px;">
+            <span class="input-label">Doctor Visits &amp; Blood Tests per Year</span>
+            <div class="steppers-grid">
+              <div class="stepper-box">
+                <div>
+                  <div class="stepper-title">GP / Clinic visits per year</div>
+                  <div class="stepper-sub">Range: 0 to 12 visits</div>
+                </div>
+                <div class="stepper-controls">
+                  <button type="button" class="stepper-btn" id="visitMinusBtn" aria-label="Decrease GP visits" onclick="adjustStepper('visits', -1)">−</button>
+                  <span class="stepper-val" id="visitsVal">3</span>
+                  <button type="button" class="stepper-btn" id="visitPlusBtn" aria-label="Increase GP visits" onclick="adjustStepper('visits', 1)">+</button>
+                </div>
+              </div>
+
+              <div class="stepper-box">
+                <div>
+                  <div class="stepper-title">Full-body blood tests per year</div>
+                  <div class="stepper-sub">Range: 0 to 4 panels</div>
+                </div>
+                <div class="stepper-controls">
+                  <button type="button" class="stepper-btn" id="testMinusBtn" aria-label="Decrease blood tests" onclick="adjustStepper('tests', -1)">−</button>
+                  <span class="stepper-val" id="testsVal">1</span>
+                  <button type="button" class="stepper-btn" id="testPlusBtn" aria-label="Increase blood tests" onclick="adjustStepper('tests', 1)">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            Calculate My Hidden Loss
+          </button>
+        </form>
+      </section>
+
+      <!-- Step 2: Live Result Card -->
+      <section class="result-card" id="resultCard" aria-live="polite">
+        <div class="result-top">
+          <span class="step-tag">Step 2 • Annual Breakdown</span>
+          <button type="button" class="edit-link" onclick="scrollToInputs()">Edit inputs ↑</button>
+        </div>
+
+        <div class="callout-box">
+          <div class="callout-headline" id="calloutHeadline">
+            You're likely overpaying <span>₹2,801/year</span> in Bengaluru.
+          </div>
+          <div class="callout-sub" id="calloutSubline">
+            Net savings after ₹499/year card: ₹2,302 • Pays for itself in ~2 months
+          </div>
+        </div>
+
+        <div class="spend-summary-bar">
+          <span>Total Yearly Spend (Insurance pays ₹0)</span>
+          <strong id="totalSpendVal">₹15,300/year</strong>
+        </div>
+
+        <div class="breakdown-list">
+          <div class="breakdown-row head">
+            <div>Category</div>
+            <div style="text-align: right;">Walk-in Cost</div>
+            <div style="text-align: right;">GOYOH Savings</div>
+          </div>
+
+          <div class="breakdown-row">
+            <div class="breakdown-name">
+              <strong>Medicines</strong>
+              <small>10%–15% off branded, up to 20% off generics (15% conservative estimate)</small>
+            </div>
+            <div class="col-walkin" id="medWalkin">₹12,000</div>
+            <div class="col-save" id="medSavings">+₹1,800</div>
+          </div>
+
+          <div class="breakdown-row">
+            <div class="breakdown-name">
+              <strong>Full-Body Blood Tests</strong>
+              <small>Typical ₹1,500 walk-in vs ₹799 home panel</small>
+            </div>
+            <div class="col-walkin" id="testWalkin">₹1,500</div>
+            <div class="col-save" id="testSavings">+₹701</div>
+          </div>
+
+          <div class="breakdown-row">
+            <div class="breakdown-name">
+              <strong>Clinic Visits</strong>
+              <small>Typical ₹600 walk-in vs lower member fees</small>
+            </div>
+            <div class="col-walkin" id="visitWalkin">₹1,800</div>
+            <div class="col-save" id="visitSavings">+₹300</div>
+          </div>
+        </div>
+
+        <p class="disclaimer-text">
+          Estimates based on typical Bengaluru walk-in rates. Actual savings depend on prescriptions and partner location.
+        </p>
+
+        <div class="cta-stack">
+          <a href="../#plans" class="btn btn-primary" style="width: 100%;">
+            Get Your ₹499/Year Card
+          </a>
+          <a
+            id="shareWaBtn"
+            href="https://wa.me/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-ghost"
+            style="width: 100%;"
+          >
+            Share My Result on WhatsApp
+          </a>
+          <div class="verify-link-wrap">
+            <a
+              id="verifyPincodeLink"
+              href="https://wa.me/919353473594"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="verify-link"
+            >
+              Verify My Pincode on WhatsApp
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-links-row">
+        <div class="footer-cta-link">
+          <strong>For Companies (Teams of 20+):</strong>
+          <a href="https://wa.me/919353473594?text=Hi%20GOYOH!%20We%20want%20to%20enquire%20about%20custom%20corporate%20wellness%20plans%20for%20our%20team%20of%2020%2B." target="_blank" rel="noopener noreferrer">Custom corporate wellness plans</a>
+        </div>
+        <div class="footer-cta-link">
+          <strong>For Clinics &amp; Pharmacies:</strong>
+          <a href="../#plans" onclick="sessionStorage.setItem('open_partner_modal','1')">List your clinic or pharmacy</a>
+        </div>
+      </div>
+
+      <div class="footer-meta">
+        <span class="footer-entity-line">GOYOH Health Connect Pvt. Ltd. • Kengeri, Bengaluru • Support: +91 93534 73594</span>
+        <div class="footer-legal-links">
+          <a href="./">Savings Calculator</a>
+          <a href="../contact/">Contact</a>
+          <a href="../terms/">Terms</a>
+          <a href="../refund-policy/">Refunds</a>
+          <a href="../privacy-policy/">Privacy</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const state = {
+      monthlyMed: 1000,
+      visits: 3,
+      tests: 1,
+      calculated: false
+    };
+
+    function formatINR(num) {
+      return "₹" + Math.round(num).toLocaleString("en-IN");
+    }
+
+    function selectMedSpend(amount, btn) {
+      state.monthlyMed = amount;
+      document.querySelectorAll(".med-pill").forEach((b) => {
+        b.classList.toggle("active", b === btn);
+      });
+      if (state.calculated) updateResultCard();
+    }
+
+    function adjustStepper(field, delta) {
+      if (field === "visits") {
+        state.visits = Math.min(12, Math.max(0, state.visits + delta));
+        document.getElementById("visitsVal").textContent = state.visits;
+        document.getElementById("visitMinusBtn").disabled = state.visits <= 0;
+        document.getElementById("visitPlusBtn").disabled = state.visits >= 12;
+      } else if (field === "tests") {
+        state.tests = Math.min(4, Math.max(0, state.tests + delta));
+        document.getElementById("testsVal").textContent = state.tests;
+        document.getElementById("testMinusBtn").disabled = state.tests <= 0;
+        document.getElementById("testPlusBtn").disabled = state.tests >= 4;
+      }
+      if (state.calculated) updateResultCard();
+    }
+
+    function handleLiveInput() {
+      const pinEl = document.getElementById("pincodeInput");
+      pinEl.value = pinEl.value.replace(/\D/g, "").slice(0, 6);
+      if (state.calculated) updateResultCard();
+    }
+
+    function updateResultCard() {
+      const annualMed = state.monthlyMed * 12;
+      const medSavings = Math.round(annualMed * 0.15);
+
+      const annualTests = state.tests * 1500;
+      const testSavings = state.tests * (1500 - 799);
+
+      const annualVisits = state.visits * 600;
+      const visitSavings = state.visits * 100;
+
+      const totalSpend = annualMed + annualTests + annualVisits;
+      const totalSavings = medSavings + testSavings + visitSavings;
+      const netSavings = totalSavings - 499;
+
+      const savingsLabel = formatINR(totalSavings);
+      document.getElementById("calloutHeadline").innerHTML =
+        `You're likely overpaying <span>${savingsLabel}/year</span> in Bengaluru.`;
+
+      const sublineEl = document.getElementById("calloutSubline");
+      if (netSavings > 0) {
+        const paybackMonths = Math.max(1, Math.round(499 / (totalSavings / 12)));
+        const monthUnit = paybackMonths === 1 ? "month" : "months";
+        sublineEl.textContent =
+          `Net savings after ₹499/year card: ${formatINR(netSavings)} • Pays for itself in ~${paybackMonths} ${monthUnit}`;
+      } else if (totalSavings > 0) {
+        sublineEl.textContent =
+          `Estimated savings: ${savingsLabel}/year vs ₹499 card — 1 blood test or ₹1,000/mo medicines unlocks net positive savings`;
+      } else {
+        sublineEl.textContent =
+          "Increase medicines, clinic visits, or a home blood test above to see annual card payback";
+      }
+
+      document.getElementById("totalSpendVal").textContent = `${formatINR(totalSpend)}/year`;
+      document.getElementById("medWalkin").textContent = formatINR(annualMed);
+      document.getElementById("medSavings").textContent = `+${formatINR(medSavings)}`;
+      document.getElementById("testWalkin").textContent = formatINR(annualTests);
+      document.getElementById("testSavings").textContent = `+${formatINR(testSavings)}`;
+      document.getElementById("visitWalkin").textContent = formatINR(annualVisits);
+      document.getElementById("visitSavings").textContent = `+${formatINR(visitSavings)}`;
+
+      const shareText =
+        `Just checked on goyoh.in/check — I'm overpaying roughly ${savingsLabel}/year on medicines, blood tests & doctor visits because insurance pays ₹0 for OPD. Worth a look: https://goyoh.in/check`;
+      document.getElementById("shareWaBtn").href =
+        `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+
+      const pin = document.getElementById("pincodeInput").value.trim();
+      const verifyText = pin
+        ? `Hi GOYOH, please check partner coverage for my Bengaluru pincode: ${pin}`
+        : `Hi GOYOH, please check partner coverage for my Bengaluru pincode: `;
+      document.getElementById("verifyPincodeLink").href =
+        `https://wa.me/919353473594?text=${encodeURIComponent(verifyText)}`;
+    }
+
+    function handleCalculate(e) {
+      e.preventDefault();
+      state.calculated = true;
+      updateResultCard();
+      const card = document.getElementById("resultCard");
+      card.style.display = "block";
+      requestAnimationFrame(() => {
+        card.classList.add("visible");
+        card.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
+    function scrollToInputs() {
+      const inputsCard = document.getElementById("inputsCard");
+      inputsCard.scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => document.getElementById("pincodeInput")?.focus(), 250);
+    }
+
+    // Initialize stepper button bounds
+    adjustStepper("visits", 0);
+    adjustStepper("tests", 0);
+  </script>
+</body>
+</html>

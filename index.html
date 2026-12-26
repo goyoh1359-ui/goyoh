@@ -1192,6 +1192,7 @@
         <a href="#included">What’s Included</a>
         <a href="#how-it-works">How It Works</a>
         <a href="#plans">₹499 Card</a>
+        <a href="./check/">Savings Calculator</a>
       </nav>
       <button type="button" class="btn btn-primary btn-sm" onclick="openCardModal()">Get Your ₹499/Year Card</button>
     </div>
@@ -1561,6 +1562,7 @@
       <div class="footer-meta">
         <span class="footer-entity-line">GOYOH Health Connect Pvt. Ltd. • Kengeri, Bengaluru • Support: +91 93534 73594</span>
         <div class="footer-legal-links">
+          <a href="./check/">Savings Calculator</a>
           <a href="./contact/">Contact</a>
           <a href="./terms/">Terms</a>
           <a href="./refund-policy/">Refunds</a>
@@ -1726,6 +1728,11 @@
         closePartnerModal();
       }
     });
+
+    if (sessionStorage.getItem("open_partner_modal") === "1") {
+      sessionStorage.removeItem("open_partner_modal");
+      openPartnerModal();
+    }
   </script>
 </body>
 </html>
