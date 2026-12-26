@@ -33,6 +33,7 @@
       color: var(--text);
       background: var(--bg);
       line-height: 1.6;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -45,10 +46,17 @@
       width: 100%;
       max-width: 1060px;
       margin: 0 auto;
-      padding: 0 20px;
+      padding: 0 16px;
     }
 
-    @media (min-width: 768px) {
+    header .container,
+    .hero .container,
+    .trust-strip .container {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    @media (min-width: 640px) {
       header .container,
       .hero .container,
       .trust-strip .container {
@@ -1165,6 +1173,75 @@
     }
 
     @media (max-width: 639px) {
+      .nav {
+        height: 58px;
+        gap: 10px;
+      }
+
+      .brand {
+        font-size: 1.15rem;
+        gap: 8px;
+      }
+
+      .brand-mark {
+        width: 30px;
+        height: 30px;
+        font-size: 0.95rem;
+      }
+
+      .nav .btn-sm {
+        padding: 8px 12px;
+        font-size: 0.78rem;
+        white-space: nowrap;
+      }
+
+      .hero {
+        padding: 24px 0 36px;
+      }
+
+      .hero-grid {
+        gap: 24px;
+      }
+
+      .eyebrow {
+        font-size: 0.74rem;
+        padding: 4px 11px;
+        margin-bottom: 12px;
+      }
+
+      .hero h1 {
+        font-size: 1.82rem;
+        margin-bottom: 10px;
+      }
+
+      .hero-lead {
+        font-size: 0.96rem;
+        line-height: 1.52;
+        margin-bottom: 8px;
+      }
+
+      .hero-micro {
+        font-size: 0.82rem;
+        margin-bottom: 16px;
+      }
+
+      .hero-cta {
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .hero-cta .btn,
+      .verify-area-card .btn,
+      .pricing-card .btn {
+        width: 100%;
+        min-height: 48px;
+      }
+
+      .trust-line {
+        font-size: 0.78rem;
+      }
+
       .hero-card-stage {
         padding: 0;
         display: flex;
@@ -1174,6 +1251,7 @@
 
       .qr-card-visual {
         order: 1;
+        padding: 22px 20px;
       }
 
       .hero-float-row {
@@ -1182,14 +1260,14 @@
         flex-wrap: wrap;
         justify-content: center;
         align-items: center;
-        gap: 6px;
+        gap: 8px;
       }
 
       .float-pill {
         position: static;
         transform: none !important;
-        font-size: 0.68rem;
-        padding: 5px 9px;
+        font-size: 0.72rem;
+        padding: 6px 10px;
         box-shadow: 0 4px 12px rgba(11, 37, 44, 0.08);
       }
 
