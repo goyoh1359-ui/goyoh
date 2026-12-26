@@ -38,6 +38,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -50,7 +51,22 @@
       width: 100%;
       max-width: 1060px;
       margin: 0 auto;
-      padding: 0 20px;
+      padding: 0 16px;
+    }
+
+    @media (min-width: 640px) {
+      header .container {
+        max-width: 1280px;
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      header .container {
+        padding-left: 40px;
+        padding-right: 40px;
+      }
     }
 
     /* Header */
@@ -67,8 +83,17 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 68px;
+      min-height: 64px;
+      padding: 10px 0;
       gap: 16px;
+    }
+
+    .cta-mobile {
+      display: none;
+    }
+
+    .cta-desktop {
+      display: inline;
     }
 
     .brand {
@@ -565,6 +590,11 @@
       color: #e2e8f0;
     }
 
+    .footer-cta-link strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+
     .footer-cta-link a {
       color: #5eead4;
       font-weight: 700;
@@ -590,7 +620,9 @@
     .footer-legal-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      align-items: center;
+      gap: 8px 14px;
+      font-size: 0.75rem;
     }
 
     .footer-legal-links a:hover {
@@ -599,13 +631,41 @@
     }
 
     @media (max-width: 639px) {
+      .nav {
+        min-height: 0;
+        padding: 10px 0;
+        gap: 10px;
+      }
+
+      .brand {
+        font-size: 1.15rem;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .brand-mark {
+        width: 30px;
+        height: 30px;
+        font-size: 0.95rem;
+      }
+
+      .cta-mobile {
+        display: inline;
+      }
+
+      .cta-desktop {
+        display: none;
+      }
+
       .nav-links {
         display: none;
       }
 
       .nav .btn-sm {
-        padding: 9px 12px;
-        font-size: 0.8rem;
+        padding: 8px 14px;
+        font-size: 0.82rem;
+        white-space: nowrap;
+        flex-shrink: 0;
       }
 
       main {
@@ -666,7 +726,10 @@
         <a href="../#plans">₹499 Card</a>
         <a href="./" class="active">Savings Calculator</a>
       </nav>
-      <a href="../#plans" class="btn btn-primary btn-sm">Get ₹499 Card</a>
+      <a href="../#plans" class="btn btn-primary btn-sm">
+        <span class="cta-mobile">Get Card</span>
+        <span class="cta-desktop">Get Your ₹499/Year Card</span>
+      </a>
     </div>
   </header>
 

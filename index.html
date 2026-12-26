@@ -89,8 +89,17 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 68px;
+      min-height: 64px;
+      padding: 10px 0;
       gap: 16px;
+    }
+
+    .cta-mobile {
+      display: none;
+    }
+
+    .cta-desktop {
+      display: inline;
     }
 
     .brand {
@@ -655,22 +664,26 @@
 
     .compare-head {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-bottom: 16px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
 
     .compare-badge {
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 4px 10px;
+      letter-spacing: 0.04em;
+      padding: 6px 12px;
       border-radius: 999px;
       background: #f1f5f9;
       color: #475569;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .compare-panel.member .compare-badge {
@@ -1006,6 +1019,11 @@
       color: #e2e8f0;
     }
 
+    .footer-cta-link strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+
     .footer-cta-link a,
     .footer-cta-link button {
       background: none;
@@ -1037,7 +1055,9 @@
     .footer-legal-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      align-items: center;
+      gap: 8px 14px;
+      font-size: 0.75rem;
     }
 
     .footer-legal-links a:hover {
@@ -1129,12 +1149,15 @@
 
       .steps-flow {
         flex-direction: column;
-        gap: 10px;
+        gap: 0;
       }
 
       .step-arrow {
         transform: rotate(90deg);
-        padding: 2px 0;
+        margin: 12px auto;
+        padding: 0;
+        line-height: 1;
+        text-align: center;
       }
 
       .hero-card-stage {
@@ -1174,13 +1197,15 @@
 
     @media (max-width: 639px) {
       .nav {
-        height: 58px;
+        min-height: 0;
+        padding: 10px 0;
         gap: 10px;
       }
 
       .brand {
         font-size: 1.15rem;
         gap: 8px;
+        flex-shrink: 0;
       }
 
       .brand-mark {
@@ -1189,14 +1214,23 @@
         font-size: 0.95rem;
       }
 
+      .cta-mobile {
+        display: inline;
+      }
+
+      .cta-desktop {
+        display: none;
+      }
+
       .nav .btn-sm {
-        padding: 8px 12px;
-        font-size: 0.78rem;
+        padding: 8px 14px;
+        font-size: 0.82rem;
         white-space: nowrap;
+        flex-shrink: 0;
       }
 
       .hero {
-        padding: 24px 0 36px;
+        padding: 22px 0 34px;
       }
 
       .hero-grid {
@@ -1204,9 +1238,12 @@
       }
 
       .eyebrow {
-        font-size: 0.74rem;
-        padding: 4px 11px;
+        font-size: 0.66rem;
+        padding: 4px 10px;
+        gap: 6px;
         margin-bottom: 12px;
+        white-space: nowrap;
+        max-width: 100%;
       }
 
       .hero h1 {
@@ -1292,7 +1329,10 @@
         <a href="#plans">₹499 Card</a>
         <a href="./check/">Savings Calculator</a>
       </nav>
-      <button type="button" class="btn btn-primary btn-sm" onclick="openCardModal()">Get Your ₹499/Year Card</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="openCardModal()">
+        <span class="cta-mobile">Get Card</span>
+        <span class="cta-desktop">Get Your ₹499/Year Card</span>
+      </button>
     </div>
   </header>
 
@@ -1324,7 +1364,7 @@
       <div class="hero-card-stage">
         <div class="hero-float-row">
           <div class="float-pill float-pill-1">Lower Clinic Fees</div>
-          <div class="float-pill float-pill-2">Up to 20% Off Medicines</div>
+          <div class="float-pill float-pill-2">10%–15% Branded · Up to 20% Generics</div>
           <div class="float-pill float-pill-3">₹799 Full-Body Checkup</div>
         </div>
 
